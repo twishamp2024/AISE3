@@ -110,6 +110,8 @@ class InputManager {
 
   private readonly onWheel = (event: WheelEvent) => {
     if (!this.enabled) return;
+    // Panels scroll as they would on any page.
+    if (event.target instanceof Element && event.target.closest('[role="dialog"]')) return;
     event.preventDefault();
     const scale = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? PIXELS_PER_WHEEL_LINE : 1;
     this.zoom += event.deltaY * scale;

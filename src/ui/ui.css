@@ -219,10 +219,146 @@ kbd {
   line-height: 1.6;
 }
 
+.panel--inspection .noted {
+  color: var(--marigold);
+}
+
 @keyframes unfold {
   from {
     opacity: 0;
     clip-path: polygon(0 1.5rem, 2.25rem 0, 12% 0, 12% calc(100% - 2.25rem), 12% 100%, 0 100%);
+  }
+}
+
+/* Journal */
+
+.journal {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  width: min(58rem, 100%);
+  height: min(38rem, calc(100vh - 3rem));
+  background: linear-gradient(160deg, rgb(33 80 90 / 0.97), rgb(23 52 63 / 0.95) 55%);
+  clip-path: polygon(0 1.5rem, 2.25rem 0, 100% 0, 100% calc(100% - 2.25rem), calc(100% - 1.5rem) 100%, 0 100%);
+}
+
+.journal-contents {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding: 2.25rem 0 2.25rem 2.25rem;
+}
+
+.journal h2 {
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.journal nav {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 0.35rem;
+  width: 100%;
+}
+
+.journal-world {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1.5rem 0.5rem 0.75rem;
+  font: inherit;
+  text-align: left;
+  color: var(--mist);
+  background: none;
+  border: 0;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.8rem) 100%, 0.35rem 100%);
+  cursor: pointer;
+}
+
+/* A chip of that world's portal light. */
+.journal-world::before {
+  content: '';
+  flex: none;
+  width: 0.65rem;
+  height: 1rem;
+  background: var(--accent);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.journal-world:hover {
+  background: rgb(233 245 238 / 0.08);
+}
+
+.journal-world:focus-visible {
+  outline: 2px solid var(--marigold);
+  outline-offset: -4px;
+}
+
+.journal-world[aria-pressed='true'] {
+  background: rgb(233 245 238 / 0.15);
+}
+
+.journal-sheet {
+  display: grid;
+  align-content: start;
+  gap: 1.75rem;
+  padding: 2.5rem 3rem 3rem 2.5rem;
+  overflow-y: auto;
+  outline: none;
+  scrollbar-color: var(--mist-soft) transparent;
+}
+
+.journal-sheet p {
+  max-width: 34rem;
+  line-height: 1.6;
+}
+
+.journal h3,
+.journal h4 {
+  margin: 0;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.journal h3 {
+  font-size: 1.5rem;
+}
+
+.journal h4 {
+  font-size: 1.1875rem;
+  color: var(--marigold);
+}
+
+.journal-sheet .journal-about {
+  margin-top: -1.35rem;
+  color: var(--mist-soft);
+}
+
+.journal article {
+  display: grid;
+  gap: 0.6rem;
+}
+
+@media (max-width: 760px) {
+  .journal {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .journal-contents {
+    gap: 0.75rem;
+    padding: 1.75rem 1.5rem 0;
+  }
+
+  .journal nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .journal-sheet {
+    padding: 1.5rem;
   }
 }
 

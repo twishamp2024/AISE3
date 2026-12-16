@@ -1,3 +1,4 @@
+import { useJournalStore } from '@/systems/journal/journalStore';
 import { loadGame } from '@/systems/save/saveGame';
 import { useSessionStore } from '@/systems/session/sessionStore';
 import { isPlaceId, type PlaceId } from './catalogue';
@@ -33,7 +34,10 @@ export async function startGame(): Promise<void> {
 
   try {
     const definition = await loadPlace(id);
-    if (save) usePlaceStore.getState().restoreVisited(save.visited);
+    if (save) {
+      usePlaceStore.getState().restoreVisited(save.visited);
+      useJournalStore.getState().restore(save.journal);
+    }
     usePlaceStore.getState().enter(id, definition, arrival);
   } catch {
     useSessionStore.getState().setStartFailed(true);

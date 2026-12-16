@@ -7,6 +7,7 @@ const good = {
   revision: revisionOf('red-frontier'),
   pose: { position: [1, 2, 3], heading: 0.5 },
   visited: ['nexus', 'red-frontier'],
+  journal: [{ id: 'red-frontier.well', place: 'red-frontier', title: 'The well', text: ['Deep.'] }],
 };
 
 describe('parseSave', () => {
@@ -32,6 +33,19 @@ describe('parseSave', () => {
     const { revision, ...older } = good;
     expect(revision).toBeGreaterThan(0);
     expect(parseSave(older)).toEqual({ ...good, pose: null });
+  });
+
+  it('reads saves from before there was a journal', () => {
+    const { journal, ...older } = good;
+    expect(journal).toHaveLength(1);
+    expect(parseSave(older)).toEqual({ ...good, journal: [] });
+  });
+
+  it('keeps the sound journal entries and drops the rest', () => {
+    const [entry] = good.journal;
+    const broken = [null, 'a', { ...entry, place: 'atlantis' }, { ...entry, text: 'x' }, { ...entry, text: [1] }];
+    expect(parseSave({ ...good, journal: [...broken, entry] })?.journal).toEqual([entry]);
+    expect(parseSave({ ...good, journal: 'lost' })?.journal).toEqual([]);
   });
 
   it('drops visited places that no longer exist', () => {

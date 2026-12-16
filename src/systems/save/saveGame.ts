@@ -1,4 +1,5 @@
 import { usePlaceStore } from '@/systems/dimensions/placeStore';
+import { useJournalStore } from '@/systems/journal/journalStore';
 import { playerState } from '@/systems/player/playerState';
 import { useTravelStore } from '@/systems/portals/travelStore';
 import { useSessionStore } from '@/systems/session/sessionStore';
@@ -34,6 +35,7 @@ async function saveGame(): Promise<void> {
     revision: revisionOf(current),
     pose: { position: [position.x, position.y + 0.05, position.z], heading },
     visited: [...visited],
+    journal: [...useJournalStore.getState().entries],
   };
   try {
     await writeValue(KEY, data);

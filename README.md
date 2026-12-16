@@ -76,9 +76,14 @@ Outpost has five things to inspect, a door, a stove and a lantern. Iron District
 four things to inspect, a railway signal, and a main switch that starts the whole
 factory. Unknown Planet has six things to inspect, seven stones that wake at a touch,
 a chart of the worlds and flowers that shut when you hurry. Lights, doors, stones and
-machines reset when you leave: only your position and visited places are saved.
+machines reset when you leave: only your position, visited places and journal are
+saved.
 
-Photography, the journal, inventory and audio are not started.
+**The discovery journal works.** Anything you inspect is noted down the first time you
+look at it. Press J to read it back, one page for each world you have visited. It
+never says how much is left to find.
+
+Photography, inventory and audio are not started.
 
 ## Development commands
 
@@ -104,6 +109,7 @@ fail, the website keeps its last working version.
 | Shift | Run |
 | Space | Jump |
 | E | Interact, or close a panel |
+| J | Open or close your journal |
 | V | Switch first and third person |
 | Wheel | Zoom in third person |
 | C | Bring the third-person camera behind you |
@@ -130,8 +136,9 @@ src/
     interaction/  Finding, highlighting and using objects
     dimensions/   Catalogue of places, loading them, and where you arrive
     portals/      The gate, hologram, vortex and the journey between places
+    journal/      What the explorer has inspected, and how it is grouped into pages
     save/         Autosave to IndexedDB
-  ui/           Title, HUD, travel panel, inspection panel, pause screen
+  ui/           Title, HUD, travel, inspection and journal panels, pause screen
   world/
     shared/       Reusable pieces: terrain, sky, plants, clouds, instancing, blocks
     nexus/        The hub, with five portals
@@ -177,9 +184,15 @@ page. It stores where you stand and which places you have visited. A dimension c
 only be left through its one portal, so returning always starts there. The exact
 spot is restored when you reload the page.
 
+**The journal keeps the words, not just the ids.** `inspect()` opens a description and
+records it in one step. Entries carry their own title and text, so the journal can show
+every world without loading any of them. Looking again updates an entry if its text has
+changed. Something that changes, like the floating core on Unknown Planet, gets one
+entry per title. Saves from before the journal still load, with an empty one.
+
 **When you rebuild a place,** raise its number in `PLACE_REVISIONS`, in
 `systems/save/saveData.ts`. Anyone saved there restarts at its portal, so they
-never wake up inside a new wall. Their visited places are kept.
+never wake up inside a new wall. Their visited places and journal are kept.
 
 **Everything visible is made in code.** Colour is stored in the vertices, so most
 of the world shares one material and repeated objects are instanced.
@@ -204,8 +217,8 @@ check that the hanging stair can be climbed without jumping.
 
 ### Add something to interact with
 
-For something to read, wrap it in `Inspectable` and give it a title and text. For
-anything else, use `Interactable`:
+For something to read, wrap it in `Inspectable` and give it a title and text. The
+journal then records it by itself. For anything else, use `Interactable`:
 
 ```tsx
 <Interactable id="glade.well" prompt="Look into the well" position={[4, 1.5, 2]} onInteract={...}>

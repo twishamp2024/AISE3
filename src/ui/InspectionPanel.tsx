@@ -1,8 +1,10 @@
 import { closePanel } from '@/systems/session/panels';
+import { useJournalStore } from '@/systems/journal/journalStore';
 import { useInteractionStore } from '@/systems/interaction/interactionStore';
 
 export function InspectionPanel() {
   const inspection = useInteractionStore((state) => state.inspection);
+  const isNew = useJournalStore((state) => state.justAdded !== null);
   if (!inspection) return null;
   return (
     <section
@@ -14,6 +16,7 @@ export function InspectionPanel() {
       {inspection.text.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
+      {isNew && <p className="noted">Noted in your journal.</p>}
       <button type="button" className="action" onClick={closePanel}>
         Step away <kbd>E</kbd>
       </button>

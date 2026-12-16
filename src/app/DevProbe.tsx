@@ -4,6 +4,7 @@ import { cameraState } from '@/systems/camera/cameraState';
 import { useCameraStore } from '@/systems/camera/cameraStore';
 import { interactionTargets } from '@/systems/interaction/interactionRegistry';
 import { useInteractionStore } from '@/systems/interaction/interactionStore';
+import { useJournalStore } from '@/systems/journal/journalStore';
 import { usePlaceStore } from '@/systems/dimensions/placeStore';
 import { travelState } from '@/systems/portals/travelState';
 import { useTravelStore } from '@/systems/portals/travelStore';
@@ -16,7 +17,7 @@ export function DevProbe() {
   useEffect(() => {
     const probe = {
       gl, camera, scene, playerState, cameraState, interactionTargets,
-      useCameraStore, useInteractionStore, useSessionStore, usePlaceStore, useTravelStore, travelState,
+      useCameraStore, useInteractionStore, useSessionStore, usePlaceStore, useTravelStore, useJournalStore, travelState,
     };
     Object.assign(window, { elsewhere: probe });
   }, [gl, camera, scene]);

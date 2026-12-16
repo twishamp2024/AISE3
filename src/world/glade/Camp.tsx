@@ -10,7 +10,7 @@ import { useDisposable } from '@/art/useDisposable';
 import { ColliderGroup } from '@/config/collisionGroups';
 import { damp } from '@/lib/math';
 import { Interactable } from '@/systems/interaction/Interactable';
-import { useInteractionStore } from '@/systems/interaction/interactionStore';
+import { inspect } from '@/systems/interaction/inspect';
 import { Flames } from '@/world/shared/Flames';
 import { CAMP } from './layout';
 
@@ -96,7 +96,6 @@ const CRATE = { width: 1, depth: 0.7, height: 0.55 };
 
 function SupplyCrate() {
   const [open, setOpen] = useState(false);
-  const openInspection = useInteractionStore((state) => state.openInspection);
   const lid = useRef<Group>(null);
   const { width, depth, height } = CRATE;
 
@@ -137,7 +136,7 @@ function SupplyCrate() {
       focusOffset={[0, 0.55, 0]}
       onInteract={() => {
         if (!open) return setOpen(true);
-        openInspection({
+        inspect('glade.supply-crate', {
           title: 'Supply crate',
           text: [
             'A wool blanket, a flask that is somehow still warm, and a bundle of hand-drawn maps.',

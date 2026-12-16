@@ -8,7 +8,7 @@ import { createRandom } from '@/art/random';
 import { useDisposable } from '@/art/useDisposable';
 import { ColliderGroup } from '@/config/collisionGroups';
 import { Interactable } from '@/systems/interaction/Interactable';
-import { useInteractionStore } from '@/systems/interaction/interactionStore';
+import { inspect } from '@/systems/interaction/inspect';
 import { Blocks, type Block } from '@/world/shared/Blocks';
 import { Lantern } from '@/world/shared/Lantern';
 import { weatheredStone } from '@/world/shared/weatheredStone';
@@ -110,7 +110,6 @@ function buildColumnsAndFloor() {
 }
 
 function StandingStone() {
-  const openInspection = useInteractionStore((state) => state.openInspection);
   const geometry = useDisposable(() =>
     merge([
       paint(roughen(place(new CylinderGeometry(0.42, 0.56, 1.7, 5), { scale: [1, 1, 0.5] }), 0.04), stone),
@@ -130,7 +129,7 @@ function StandingStone() {
       focusOffset={[0, 1, 0]}
       reach={2.8}
       onInteract={() =>
-        openInspection({
+        inspect('glade.standing-stone', {
           title: 'The standing stone',
           text: [
             'Three shapes are cut into the face: a triangle, a square and a pentagon. Each has one more side than the last, as if someone was counting.',

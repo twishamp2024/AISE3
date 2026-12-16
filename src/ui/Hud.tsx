@@ -1,5 +1,6 @@
 import { useCameraStore } from '@/systems/camera/cameraStore';
 import { useInteractionStore } from '@/systems/interaction/interactionStore';
+import { useJournalStore } from '@/systems/journal/journalStore';
 import { useTravelStore } from '@/systems/portals/travelStore';
 import { useSessionStore } from '@/systems/session/sessionStore';
 
@@ -7,10 +8,11 @@ import { useSessionStore } from '@/systems/session/sessionStore';
 export function Hud() {
   const focus = useInteractionStore((state) => state.focus);
   const inspecting = useInteractionStore((state) => state.inspection !== null);
+  const writing = useJournalStore((state) => state.isOpen);
   const firstPerson = useCameraStore((state) => state.perspective === 'first');
   const dragging = useSessionStore((state) => state.lookMode === 'drag');
   const travelling = useTravelStore((state) => state.phase !== 'idle');
-  if (inspecting || travelling) return null;
+  if (inspecting || writing || travelling) return null;
 
   return (
     <div className="hud">
@@ -25,8 +27,8 @@ export function Hud() {
       </div>
       <p className="reminder">
         {dragging
-          ? 'Hold a mouse button to look around. Press V to switch view, Esc to pause.'
-          : 'Press V to switch view, Esc to pause.'}
+          ? 'Hold a mouse button to look around. Press V to switch view, J for your journal, Esc to pause.'
+          : 'Press V to switch view, J for your journal, Esc to pause.'}
       </p>
     </div>
   );

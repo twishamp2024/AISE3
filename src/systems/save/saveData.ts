@@ -1,5 +1,6 @@
 import { isPlaceId, type PlaceId } from '@/systems/dimensions/catalogue';
 import type { Pose } from '@/systems/dimensions/place';
+import type { JournalEntry } from '@/systems/journal/journalStore';
 
 /** Raise this when the format changes. Saves from other versions are ignored. */
 export const SAVE_VERSION = 2;
@@ -25,6 +26,15 @@ export interface SaveData {
   /** Null if the place has changed shape since. */
   pose: Pose | null;
   visited: PlaceId[];
+  journal: JournalEntry[];
+}
+
+const isText = (value: unknown): value is string => typeof value === 'string';
+
+function isEntry(value: unknown): value is JournalEntry {
+  if (typeof value !== 'object' || value === null) return false;
+  const { id, place, title, text } = value as Partial<Record<keyof JournalEntry, unknown>>;
+  return isText(id) && isPlaceId(place) && isText(title) && Array.isArray(text) && text.every(isText);
 }
 
 const isNumber = (value: unknown): value is number => Number.isFinite(value);
@@ -32,7 +42,7 @@ const isNumber = (value: unknown): value is number => Number.isFinite(value);
 /** Checks stored data before trusting it. Returns null if anything is off. */
 export function parseSave(value: unknown): SaveData | null {
   if (typeof value !== 'object' || value === null) return null;
-  const { version, place, revision = 0, pose, visited } = value as Partial<Record<keyof SaveData, unknown>>;
+  const { version, place, revision = 0, pose, visited, journal } = value as Partial<Record<keyof SaveData, unknown>>;
   if (version !== SAVE_VERSION || !isPlaceId(place)) return null;
   if (typeof pose !== 'object' || pose === null) return null;
 
@@ -47,5 +57,7 @@ export function parseSave(value: unknown): SaveData | null {
     revision: revisionOf(place),
     pose: revision === revisionOf(place) ? { position: [x, y, z], heading } : null,
     visited: Array.isArray(visited) ? visited.filter(isPlaceId) : [],
+    // Saves from before the journal existed simply have none.
+    journal: Array.isArray(journal) ? journal.filter(isEntry) : [],
   };
 }

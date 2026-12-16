@@ -2,6 +2,7 @@ import { lazy, Suspense, type ComponentType } from 'react';
 import { ArrivalCaption } from '@/ui/ArrivalCaption';
 import { Hud } from '@/ui/Hud';
 import { InspectionPanel } from '@/ui/InspectionPanel';
+import { JournalPanel } from '@/ui/JournalPanel';
 import { PauseScreen } from '@/ui/PauseScreen';
 import { TitleScreen } from '@/ui/TitleScreen';
 import { TravelPanel } from '@/ui/TravelPanel';
@@ -29,6 +30,7 @@ export function App() {
       {phase === 'exploring' && <Hud />}
       <ArrivalCaption />
       <InspectionPanel />
+      <JournalPanel />
       <TravelPanel />
     </>
   );

@@ -10,16 +10,17 @@ import { FrameOrder } from '@/config/frameOrder';
 import { viewDirection } from '@/systems/camera/cameraMath';
 import { cameraState } from '@/systems/camera/cameraState';
 import { input } from '@/systems/input/inputManager';
+import { useJournalStore } from '@/systems/journal/journalStore';
 import { playerState } from '@/systems/player/playerState';
 import { hasControl, isPanelOpen } from '@/systems/session/control';
-import { closePanel } from '@/systems/session/panels';
+import { closePanel, openJournal } from '@/systems/session/panels';
 import { releaseMouse } from '@/systems/session/pointerLock';
 import { useSessionStore } from '@/systems/session/sessionStore';
 import { chooseFocus } from './focus';
 import { interactionTargets, type InteractionTarget } from './interactionRegistry';
 import { useInteractionStore } from './interactionStore';
 
-/** Tracks what the explorer is facing, and handles E and Escape. */
+/** Tracks what the explorer is facing, and handles E, J and Escape. */
 export function InteractionSystem() {
   const { world, rapier } = useRapier();
   const ray = useMemo(
@@ -46,11 +47,13 @@ export function InteractionSystem() {
     const session = useSessionStore.getState();
     const interact = input.consumePress('interact');
     const cancel = input.consumePress('cancel');
+    const journal = input.consumePress('journal');
 
     if (isPanelOpen()) {
       // The hologram needs a deliberate choice, so E only closes plain panels.
       const reading = useInteractionStore.getState().inspection !== null;
-      if (cancel || (interact && reading)) closePanel();
+      const inJournal = useJournalStore.getState().isOpen;
+      if (cancel || (interact && reading) || (journal && inJournal)) closePanel();
       return null;
     }
     if (!hasControl()) {
@@ -60,6 +63,11 @@ export function InteractionSystem() {
     // With the pointer locked the browser handles Escape by releasing it.
     if (cancel && session.lookMode === 'drag') {
       session.setPhase('paused');
+      return null;
+    }
+
+    if (journal) {
+      openJournal();
       return null;
     }
 
