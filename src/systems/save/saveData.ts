@@ -1,16 +1,24 @@
 import { isPlaceId, type PlaceId } from '@/systems/dimensions/catalogue';
 import type { Pose } from '@/systems/dimensions/place';
 
-/**
- * Raise this when places change shape, so nobody resumes inside a new wall.
- * Saves from other versions are ignored.
- */
+/** Raise this when the format changes. Saves from other versions are ignored. */
 export const SAVE_VERSION = 2;
+
+/**
+ * Raise a place's number when it changes shape, so nobody resumes inside a new
+ * wall. Explorers start again at its portal, and keep everything else.
+ */
+const PLACE_REVISIONS: Partial<Record<PlaceId, number>> = { 'red-frontier': 1 };
+
+export const revisionOf = (place: PlaceId) => PLACE_REVISIONS[place] ?? 0;
 
 export interface SaveData {
   version: typeof SAVE_VERSION;
   place: PlaceId;
-  pose: Pose;
+  /** The shape of the place when this was saved. */
+  revision: number;
+  /** Null if the place has changed shape since. */
+  pose: Pose | null;
   visited: PlaceId[];
 }
 
@@ -19,7 +27,7 @@ const isNumber = (value: unknown): value is number => Number.isFinite(value);
 /** Checks stored data before trusting it. Returns null if anything is off. */
 export function parseSave(value: unknown): SaveData | null {
   if (typeof value !== 'object' || value === null) return null;
-  const { version, place, pose, visited } = value as Partial<Record<keyof SaveData, unknown>>;
+  const { version, place, revision = 0, pose, visited } = value as Partial<Record<keyof SaveData, unknown>>;
   if (version !== SAVE_VERSION || !isPlaceId(place)) return null;
   if (typeof pose !== 'object' || pose === null) return null;
 
@@ -31,7 +39,8 @@ export function parseSave(value: unknown): SaveData | null {
   return {
     version,
     place,
-    pose: { position: [x, y, z], heading },
+    revision: revisionOf(place),
+    pose: revision === revisionOf(place) ? { position: [x, y, z], heading } : null,
     visited: Array.isArray(visited) ? visited.filter(isPlaceId) : [],
   };
 }

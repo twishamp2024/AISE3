@@ -1,5 +1,7 @@
 import { PALETTE } from '@/art/palette';
+import { Inspectable } from '@/systems/interaction/Inspectable';
 import { Blocks, type Block } from '@/world/shared/Blocks';
+import { Lantern } from '@/world/shared/Lantern';
 import { TOWER } from './terrain';
 
 const DECK_HEIGHT = 5.4;
@@ -7,6 +9,7 @@ const DECK_WIDTH = 4.3;
 const STEP = 0.36;
 const STEPS = DECK_HEIGHT / STEP;
 const STAIR_RADIUS = 2.75;
+const SLATE = { x: -1.35, z: -0.1 };
 
 /** One turn of steps around the outside, ending level with the deck. */
 const stairs = Array.from({ length: STEPS }, (_, index): Block => {
@@ -43,6 +46,10 @@ const WATCHTOWER: Block[] = [
   ...legs,
   ...posts,
   { at: [0, DECK_HEIGHT - 0.2, 0], size: [DECK_WIDTH, 0.2, DECK_WIDTH], sides: 8, color: PALETTE.wood },
+  // A slate on a stand, facing west towards the settlement
+  { at: [SLATE.x, DECK_HEIGHT, SLATE.z], size: [0.12, 0.95, 0.12], color: PALETTE.woodDark },
+  { at: [SLATE.x, DECK_HEIGHT + 0.95, SLATE.z], size: [0.5, 0.06, 0.75], tilt: [0, -0.35], color: PALETTE.ink },
+  { at: [SLATE.x - 0.03, DECK_HEIGHT + 1.01, SLATE.z], size: [0.04, 0.012, 0.5], tilt: [0, -0.35], color: PALETTE.canvas, solid: false },
   { at: [0, DECK_HEIGHT + 2.5, 0], size: [5.2, 1.3, 5.2], sides: 8, taper: 0.1, color: PALETTE.canvasShade },
   { at: [0, 2.4, 1.0], size: [2.1, 0.14, 0.14], color: PALETTE.wood, solid: false },
   { at: [0, 2.4, -1.0], size: [2.1, 0.14, 0.14], color: PALETTE.wood, solid: false },
@@ -55,7 +62,23 @@ const WATCHTOWER: Block[] = [
 export function Watchtower() {
   return (
     <group position={[TOWER.x, TOWER.height, TOWER.z]}>
-      <Blocks blocks={WATCHTOWER} />
+      <Inspectable
+        id="red-frontier.slate"
+        prompt="Read the slate"
+        focusOffset={[SLATE.x, DECK_HEIGHT + 1.05, SLATE.z]}
+        bodyRadius={0.5}
+        markerOffset={0.4}
+        inspection={{
+          title: 'The lookout’s slate',
+          text: [
+            'A chalk tally of everything seen from up here: dust, dust, two birds, a very good sunset, dust.',
+            'Nobody seems to have been watching for trouble. At the bottom someone has added: “Lamp on means supper is ready.”',
+          ],
+        }}
+      >
+        <Blocks blocks={WATCHTOWER} />
+      </Inspectable>
+      <Lantern id="red-frontier.tower-lamp" position={[0.5, DECK_HEIGHT + 1.95, -0.9]} intensity={5} />
     </group>
   );
 }

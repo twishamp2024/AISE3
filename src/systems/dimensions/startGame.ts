@@ -27,7 +27,7 @@ export async function startGame(): Promise<void> {
     id = requested;
   } else if (save) {
     id = save.place;
-    arrival = { by: 'resume', pose: save.pose };
+    if (save.pose) arrival = { by: 'resume', pose: save.pose };
     useSessionStore.getState().setReturning(true);
   }
 

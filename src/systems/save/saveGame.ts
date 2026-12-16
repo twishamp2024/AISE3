@@ -3,7 +3,7 @@ import { playerState } from '@/systems/player/playerState';
 import { useTravelStore } from '@/systems/portals/travelStore';
 import { useSessionStore } from '@/systems/session/sessionStore';
 import { readValue, writeValue } from './database';
-import { parseSave, SAVE_VERSION, type SaveData } from './saveData';
+import { parseSave, revisionOf, SAVE_VERSION, type SaveData } from './saveData';
 
 const KEY = 'autosave';
 const INTERVAL_MS = 3000;
@@ -31,6 +31,7 @@ async function saveGame(): Promise<void> {
   const data: SaveData = {
     version: SAVE_VERSION,
     place: current,
+    revision: revisionOf(current),
     pose: { position: [position.x, position.y + 0.05, position.z], heading },
     visited: [...visited],
   };

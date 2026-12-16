@@ -10,6 +10,8 @@ import { Grove } from '@/world/shared/Grove';
 import { Motes } from '@/world/shared/Motes';
 import { cactusGeometry, grassGeometry, rockGeometry } from '@/world/shared/plantGeometry';
 import { scatterIn, type ScatterArea } from '@/world/shared/scatter';
+import { Settlement } from './Settlement';
+import { shelterAt, TOWN, TOWN_GROUND } from './settlementLayout';
 import { distanceToPath, height, PORTAL, RADIUS, TERRAIN, TOWER } from './terrain';
 import { Watchtower } from './Watchtower';
 
@@ -18,6 +20,7 @@ const ATMOSPHERE: AtmosphereSpec = {
   haze: { color: PALETTE.desertHorizon, near: 45, far: 270 },
   sun: { color: '#ffe3b8', intensity: 3 },
   ambient: { sky: '#ffe9d2', ground: '#cf9a7a', intensity: 2 },
+  shelter: (x, y, z) => shelterAt(x - TOWN.x, y - TOWN.y, z - TOWN.z),
   bodies: [{ at: [150, 190, -330], radius: 17, light: PALETTE.moon, shade: PALETTE.mesaLight, rough: 1 }],
 };
 
@@ -50,6 +53,7 @@ const AREA: ScatterArea = {
   within: { x: 0, z: 0, radius: RADIUS },
   distanceToPath,
   clear: [TOWER, { x: PORTAL.position[0], z: PORTAL.position[2] - 2, radius: 7 }],
+  floors: [TOWN_GROUND],
 };
 
 function layOutDesert() {
@@ -78,6 +82,7 @@ export function RedFrontier() {
       <Ground spec={TERRAIN} />
       <Boundary radius={RADIUS + 4} />
       <Watchtower />
+      <Settlement />
       <Grove geometry={hoodooGeometry} items={desert.hoodoos} solid="rock" />
       <Grove
         geometry={() => cactusGeometry(PALETTE.cactusLight, PALETTE.cactus)}

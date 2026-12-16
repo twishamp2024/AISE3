@@ -4,24 +4,25 @@ A peaceful, low-poly 3D exploration game for the browser: five small dimensions
 joined by portals. There are no enemies, timers or missions.
 
 **Status: milestone 3, filling in the dimensions.** The Nexus, portals, the
-destination hologram, the vortex, and saving all work. **Forgotten Ruins** has all
-its planned areas.
+destination hologram, the vortex, and saving all work. **Forgotten Ruins** and
+**Red Frontier** have all their planned areas.
 
-The other four dimensions are **first versions**. Each has its terrain,
+The other three dimensions are **first versions**. Each has its terrain,
 atmosphere, plants and one landmark. Still missing:
 
 | Dimension | Built | Not built yet |
 | --- | --- | --- |
 | Forgotten Ruins | Temple, corridor, courtyard, underground chamber, eastern remains, jungle | Nothing from the original plan |
-| Red Frontier | Watchtower, desert, rock formations, path | Abandoned settlement |
+| Red Frontier | Settlement, watchtower, desert, rock formations, paths | Nothing from the original plan |
 | Frozen Outpost | Cabin exterior, frozen lake, snowy forest | Cabin interior, mountain viewpoint |
 | Iron District | Factory exterior, railway, storage tanks | Factory interior, machinery, control room |
 | Unknown Planet | Landing pod, strange plants, rock formations | Unfamiliar structures |
 
-Forgotten Ruins has five things to inspect and three braziers to light. The other
-dimensions have none yet. Braziers go out when you leave: only your position and
-visited places are saved. Photography, the journal, inventory and audio are not
-started.
+Forgotten Ruins has five things to inspect and three braziers to light. Red
+Frontier has four things to inspect, three lanterns and a working wind pump. The
+other dimensions have none yet. Lights and the pump reset when you leave: only
+your position and visited places are saved. Photography, the journal, inventory
+and audio are not started.
 
 ## Run it
 
@@ -123,6 +124,10 @@ colliders. Each place is its own download of a few kilobytes.
 page. It stores where you stand and which places you have visited. A dimension can
 only be left through its one portal, so returning always starts there. The exact
 spot is restored when you reload the page.
+
+**When you rebuild a place,** raise its number in `PLACE_REVISIONS`, in
+`systems/save/saveData.ts`. Anyone saved there restarts at its portal, so they
+never wake up inside a new wall. Their visited places are kept.
 
 **Everything visible is made in code.** Colour is stored in the vertices, so most
 of the world shares one material and repeated objects are instanced.

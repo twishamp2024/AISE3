@@ -1,8 +1,8 @@
 import { CylinderCollider } from '@react-three/rapier';
-import { useMemo, useState } from 'react';
-import { CylinderGeometry, IcosahedronGeometry } from 'three';
+import { useMemo } from 'react';
+import { CylinderGeometry } from 'three';
 import { merge, paint, place, roughen } from '@/art/geometry';
-import { facetMaterial, flameMaterial } from '@/art/materials';
+import { facetMaterial } from '@/art/materials';
 import { PALETTE } from '@/art/palette';
 import { createRandom } from '@/art/random';
 import { useDisposable } from '@/art/useDisposable';
@@ -10,6 +10,7 @@ import { ColliderGroup } from '@/config/collisionGroups';
 import { Interactable } from '@/systems/interaction/Interactable';
 import { useInteractionStore } from '@/systems/interaction/interactionStore';
 import { Blocks, type Block } from '@/world/shared/Blocks';
+import { Lantern } from '@/world/shared/Lantern';
 import { weatheredStone } from '@/world/shared/weatheredStone';
 import { RUINS } from './layout';
 
@@ -148,42 +149,6 @@ function StandingStone() {
   );
 }
 
-/** Hangs in the corridor, which is dim enough for the light to matter. */
-function CorridorLantern() {
-  const [lit, setLit] = useState(false);
-  const { z, innerWidth } = CORRIDOR;
-  const geometry = useDisposable(() =>
-    merge([
-      place(paint(new CylinderGeometry(0.015, 0.015, 0.5, 4), PALETTE.iron), { at: [0, 0.45, 0] }),
-      place(paint(new CylinderGeometry(0.05, 0.17, 0.12, 6), PALETTE.brass), { at: [0, 0.2, 0] }),
-      place(paint(new CylinderGeometry(0.15, 0.12, 0.06, 6), PALETTE.brass), { at: [0, -0.17, 0] }),
-      ...[0, 1, 2].map((index) => {
-        const angle = (index / 3) * Math.PI * 2;
-        return place(paint(new CylinderGeometry(0.012, 0.012, 0.32, 3), PALETTE.brass), {
-          at: [Math.cos(angle) * 0.12, 0, Math.sin(angle) * 0.12],
-        });
-      }),
-    ]),
-  );
-  const core = useDisposable(() => new IcosahedronGeometry(0.085, 0));
-
-  return (
-    <Interactable
-      id="glade.corridor-lantern"
-      prompt={lit ? 'Put out the lantern' : 'Light the lantern'}
-      position={[-3, 2, z - innerWidth / 2 + 0.45]}
-      focusOffset={[0, 0, 0]}
-      bodyRadius={0.3}
-      onInteract={() => setLit(!lit)}
-    >
-      <mesh geometry={geometry} material={facetMaterial} castShadow />
-      <mesh geometry={core} material={flameMaterial} visible={lit} />
-      {/* Always present: adding or removing lights would recompile shaders. */}
-      <pointLight color={PALETTE.ember} intensity={lit ? 14 : 0} distance={11} position-z={0.2} />
-    </Interactable>
-  );
-}
-
 export function Ruins() {
   const columns = useDisposable(buildColumnsAndFloor);
   const position = useMemo(() => [RUINS.x, RUINS.height, RUINS.z] as const, []);
@@ -201,7 +166,8 @@ export function Ruins() {
         />
       ))}
       <StandingStone />
-      <CorridorLantern />
+      {/* The corridor is dim enough for the light to matter. */}
+      <Lantern id="glade.corridor-lantern" position={[-3, 2, CORRIDOR.z - CORRIDOR.innerWidth / 2 + 0.45]} />
     </group>
   );
 }

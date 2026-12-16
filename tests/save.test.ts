@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { parseSave, SAVE_VERSION } from '@/systems/save/saveData';
+import { parseSave, revisionOf, SAVE_VERSION } from '@/systems/save/saveData';
 
 const good = {
   version: SAVE_VERSION,
   place: 'red-frontier',
+  revision: revisionOf('red-frontier'),
   pose: { position: [1, 2, 3], heading: 0.5 },
   visited: ['nexus', 'red-frontier'],
 };
@@ -25,6 +26,12 @@ describe('parseSave', () => {
     ['a missing heading', { ...good, pose: { position: [1, 2, 3] } }],
   ])('rejects %s', (_, value) => {
     expect(parseSave(value)).toBeNull();
+  });
+
+  it('forgets only the position when the place has changed shape', () => {
+    const { revision, ...older } = good;
+    expect(revision).toBeGreaterThan(0);
+    expect(parseSave(older)).toEqual({ ...good, pose: null });
   });
 
   it('drops visited places that no longer exist', () => {

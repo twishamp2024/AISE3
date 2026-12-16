@@ -115,6 +115,10 @@ export const PALETTE = {
   desertTop: '#4f9aa8',
   desertMiddle: '#f0bf8d',
   desertHorizon: '#ffd9a0',
+  adobe: '#f0c596',
+  adobeShade: '#c98b63',
+  adobeFloor: '#b97a58',
+  turquoise: '#3fa39b',
   cactus: '#5c9468',
   cactusLight: '#83b374',
 
