@@ -5,10 +5,11 @@ joined by portals. There are no enemies, timers or missions.
 
 **Status: milestone 3, filling in the dimensions.** The Nexus, portals, the
 destination hologram, the vortex, and saving all work. **Forgotten Ruins**,
-**Red Frontier** and **Frozen Outpost** have all their planned areas.
+**Red Frontier**, **Frozen Outpost** and **Unknown Planet** have all their planned
+areas.
 
-The other two dimensions are **first versions**. Each has its terrain,
-atmosphere, plants and one landmark. Still missing:
+**Iron District** is a **first version**, with its terrain, atmosphere and factory
+exterior. Still missing:
 
 | Dimension | Built | Not built yet |
 | --- | --- | --- |
@@ -16,14 +17,15 @@ atmosphere, plants and one landmark. Still missing:
 | Red Frontier | Settlement, watchtower, desert, rock formations, paths | Nothing from the original plan |
 | Frozen Outpost | Research cabin inside and out, frozen lake, mountain trail and viewpoint, snowy forest | Nothing from the original plan |
 | Iron District | Factory exterior, railway, storage tanks | Factory interior, machinery, control room |
-| Unknown Planet | Landing pod, strange plants, rock formations | Unfamiliar structures |
+| Unknown Planet | Landing pod, stone circle, ribbed passage and chamber, hanging stair, strange plants, rock formations | Nothing from the original plan |
 
 Forgotten Ruins has five things to inspect and three braziers to light. Red
 Frontier has four things to inspect, three lanterns and a working wind pump. Frozen
-Outpost has five things to inspect, a door, a stove and a lantern. The other
-dimensions have none yet. Lights, doors and the pump reset when you leave: only
-your position and visited places are saved. Photography, the journal, inventory
-and audio are not started.
+Outpost has five things to inspect, a door, a stove and a lantern. Unknown Planet
+has six things to inspect, seven stones that wake at a touch, a chart of the worlds
+and flowers that shut when you hurry. Iron District has none yet. Lights, doors,
+stones and the pump reset when you leave: only your position and visited places are
+saved. Photography, the journal, inventory and audio are not started.
 
 ## Run it
 
@@ -145,6 +147,11 @@ and its drifting motes a `shelter` function that says how enclosed a point is.
 **Mountain trails are part of the terrain.** `levelTrail` cuts a climbing path into
 a hillside from a list of corners and heights. `tests/outpost.test.ts` checks that
 the one in Frozen Outpost is never too steep to walk.
+
+**Unknown Planet's structures share one plan.** `structuresLayout.ts` holds where
+every stone, slab and rib goes, with no scenery code in it. The terrain levels the
+ground from it, the models are built from it, and `tests/planet.test.ts` uses it to
+check that the hanging stair can be climbed without jumping.
 
 ### Add something to interact with
 

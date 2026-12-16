@@ -161,6 +161,11 @@ export const PALETTE = {
   alienTop: '#2c2f6b',
   alienMiddle: '#8f5fae',
   alienHorizon: '#ffb59c',
+  /** What the planet's unknown builders worked in. */
+  builder: '#655b9e',
+  builderLight: '#786db0',
+  builderDeep: '#4a4180',
+  builderPearl: '#d3c8ea',
   podHull: '#e9e4da',
   podTrim: '#e8824f',
 } as const;

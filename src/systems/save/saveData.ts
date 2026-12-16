@@ -11,6 +11,7 @@ export const SAVE_VERSION = 2;
 const PLACE_REVISIONS: Partial<Record<PlaceId, number>> = {
   'red-frontier': 1,
   'frozen-outpost': 1,
+  'unknown-planet': 1,
 };
 
 export const revisionOf = (place: PlaceId) => PLACE_REVISIONS[place] ?? 0;

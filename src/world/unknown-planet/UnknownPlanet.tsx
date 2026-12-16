@@ -15,8 +15,14 @@ import { Instances } from '@/world/shared/Instances';
 import { Motes } from '@/world/shared/Motes';
 import { giantCapGeometry, grassGeometry } from '@/world/shared/plantGeometry';
 import { scatterIn, type ScatterArea } from '@/world/shared/scatter';
+import { Chamber } from './Chamber';
 import { LandingPod } from './LandingPod';
-import { height, POD, PORTAL, RADIUS, TERRAIN } from './terrain';
+import { LitPaths } from './LitPaths';
+import { BLOOMS, ShyBlooms } from './ShyBlooms';
+import { SkyStair } from './SkyStair';
+import { StoneCircle } from './StoneCircle';
+import { CHAMBER, CIRCLE, PASSAGE, shelterAt, STAIR } from './structuresLayout';
+import { distanceToPath, height, POD, PORTAL, RADIUS, TERRAIN } from './terrain';
 
 const ATMOSPHERE: AtmosphereSpec = {
   sky: { top: PALETTE.alienTop, middle: PALETTE.alienMiddle, horizon: PALETTE.alienHorizon },
@@ -24,6 +30,7 @@ const ATMOSPHERE: AtmosphereSpec = {
   sun: { color: '#ffdcd0', intensity: 2.5 },
   ambient: { sky: '#dccbff', ground: '#8f7ab0', intensity: 2.3 },
   stars: 110,
+  shelter: shelterAt,
   bodies: [
     {
       at: [-130, 165, -360], radius: 46,
@@ -91,7 +98,7 @@ function FloatingRocks() {
           paint(roughen(new IcosahedronGeometry(size, 1), size * 0.2, index), ({ normal }) =>
             normal.y > 0.4 ? PALETTE.alienSoilLight : PALETTE.alienRock,
           ),
-          { at: [Math.cos(angle) * distance, 9 + random() * 9, Math.sin(angle) * distance] },
+          { at: [Math.cos(angle) * distance, 14 + random() * 9, Math.sin(angle) * distance] },
         );
       }),
     );
@@ -111,7 +118,13 @@ function FloatingRocks() {
 const AREA: ScatterArea = {
   height,
   within: { x: 0, z: 0, radius: RADIUS },
-  clear: [POD, { x: PORTAL.position[0], z: PORTAL.position[2] - 2, radius: 7 }],
+  distanceToPath,
+  clear: [
+    POD, CIRCLE, CHAMBER, STAIR,
+    ...BLOOMS.map(([x, z]) => ({ x, z, radius: 1.2 })),
+    { x: PORTAL.position[0], z: PORTAL.position[2] - 2, radius: 7 },
+  ],
+  floors: [PASSAGE],
 };
 
 function growGarden() {
@@ -123,9 +136,9 @@ function growGarden() {
     caps,
     horns,
     bulbs: scatterIn(AREA, {
-      seed: 63, count: 150, spacing: 1, scale: [0.7, 1.7], avoid: [...caps, ...horns], avoidDistance: 1,
+      seed: 63, count: 150, spacing: 1, scale: [0.7, 1.7], avoid: [...caps, ...horns], avoidDistance: 1, pathClearance: 1,
     }),
-    grass: scatterIn(AREA, { seed: 64, count: 900, scale: [0.8, 2] }),
+    grass: scatterIn(AREA, { seed: 64, count: 900, scale: [0.8, 2], pathClearance: 0.8 }),
   };
 }
 
@@ -136,10 +149,15 @@ export function UnknownPlanet() {
     <>
       <Atmosphere spec={ATMOSPHERE} />
       <DistantPeaks spec={SPIRES} />
-      <Motes color={PALETTE.alienGlow} count={90} drift={[0.1, 0.35, 0]} />
+      <Motes color={PALETTE.alienGlow} count={90} drift={[0.1, 0.35, 0]} shelter={shelterAt} />
       <Ground spec={TERRAIN} />
       <Boundary radius={RADIUS + 4} />
+      <LitPaths />
       <LandingPod />
+      <StoneCircle />
+      <Chamber />
+      <SkyStair />
+      <ShyBlooms />
       <FloatingRocks />
       <Grove
         geometry={() =>
