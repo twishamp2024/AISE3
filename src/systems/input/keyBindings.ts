@@ -9,6 +9,7 @@ export type Action =
   | 'journal'
   | 'togglePerspective'
   | 'resetCamera'
+  | 'toggleSound'
   | 'cancel';
 
 /** Physical key codes, so WASD keeps its shape on non-QWERTY keyboards. */
@@ -23,6 +24,7 @@ export const KEY_BINDINGS: Record<Action, readonly string[]> = {
   journal: ['KeyJ'],
   togglePerspective: ['KeyV'],
   resetCamera: ['KeyC'],
+  toggleSound: ['KeyM'],
   cancel: ['Escape'],
 };
 
@@ -37,5 +39,6 @@ export const CONTROL_HINTS: readonly { keys: string; does: string }[] = [
   { keys: 'V', does: 'Switch first and third person' },
   { keys: 'Wheel', does: 'Zoom in third person' },
   { keys: 'C', does: 'Bring the camera behind you' },
+  { keys: 'M', does: 'Turn the sound off or on' },
   { keys: 'Esc', does: 'Pause, or close a panel' },
 ];

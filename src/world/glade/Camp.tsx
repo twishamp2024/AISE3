@@ -9,6 +9,7 @@ import { PALETTE } from '@/art/palette';
 import { useDisposable } from '@/art/useDisposable';
 import { ColliderGroup } from '@/config/collisionGroups';
 import { damp } from '@/lib/math';
+import { playCue } from '@/systems/audio/soundEngine';
 import { Interactable } from '@/systems/interaction/Interactable';
 import { inspect } from '@/systems/interaction/inspect';
 import { Flames } from '@/world/shared/Flames';
@@ -79,6 +80,7 @@ function Campfire() {
       prompt={lit ? 'Put out the campfire' : 'Light the campfire'}
       position={[-0.4, 0, -1.6]}
       focusOffset={[0, 0.5, 0]}
+      sound={lit ? 'hush' : 'spark'}
       onInteract={() => setLit(!lit)}
     >
       <mesh geometry={hearth} material={facetMaterial} castShadow receiveShadow />
@@ -135,7 +137,10 @@ function SupplyCrate() {
       rotation={-0.5}
       focusOffset={[0, 0.55, 0]}
       onInteract={() => {
-        if (!open) return setOpen(true);
+        if (!open) {
+          playCue('door');
+          return setOpen(true);
+        }
         inspect('glade.supply-crate', {
           title: 'Supply crate',
           text: [

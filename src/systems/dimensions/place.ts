@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import type { SoundscapeSpec } from '@/systems/audio/soundscape';
 import type { DimensionId, PlaceId } from './catalogue';
 
 /** Where the explorer stands, and which way they face. */
@@ -23,6 +24,8 @@ export interface PlaceDefinition {
   /** Where a new game begins. Without it, arrivals use the portal. */
   start?: Pose;
   waterLevel?: number;
+  /** The wind, music and life of this place, and what its ground is made of. */
+  soundscape: SoundscapeSpec;
 }
 
 /** How the explorer came to be here. */

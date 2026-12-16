@@ -6,6 +6,7 @@ import { facetMaterial } from '@/art/materials';
 import { PALETTE } from '@/art/palette';
 import { useDisposable } from '@/art/useDisposable';
 import { damp, moveTowards } from '@/lib/math';
+import { SoundSource } from '@/systems/audio/SoundSource';
 import { Interactable } from '@/systems/interaction/Interactable';
 import { Blocks, type Block } from '@/world/shared/Blocks';
 
@@ -119,12 +120,14 @@ export function WindPump({ position }: { position: readonly [number, number, num
       </group>
       <mesh ref={water} geometry={surface} material={facetMaterial} position={[TX, 0.13, 0]} visible={false} receiveShadow />
       <mesh ref={stream} geometry={falling} material={facetMaterial} position={[-2.2, 0.58, 0]} visible={false} />
+      <SoundSource loop="windPump" active={running} position={[-1.2, 1.6, 0]} level={0.22} reach={20} ease={3} windsUp />
       <Interactable
         id="red-frontier.wind-pump"
         prompt={running ? 'Set the brake' : 'Release the brake'}
         position={[0, 0, 1.35]}
         focusOffset={[0, 0.9, 0]}
         bodyRadius={0.5}
+        sound="clunk"
         onInteract={() => setRunning(!running)}
       >
         <mesh geometry={lever} material={facetMaterial} rotation-x={running ? 0.5 : -0.25} castShadow />

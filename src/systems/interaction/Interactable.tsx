@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Vector3, type Group } from 'three';
+import { playCue, type Cue } from '@/systems/audio/soundEngine';
 import { interactionTargets, type InteractionTarget } from './interactionRegistry';
 
 interface InteractableProps {
@@ -7,6 +8,8 @@ interface InteractableProps {
   id: string;
   prompt: string;
   onInteract: () => void;
+  /** Played when the object is used. */
+  sound?: Cue;
   position?: readonly [number, number, number];
   rotation?: number;
   /** Where to look, relative to this object. */
@@ -22,6 +25,7 @@ export function Interactable({
   id,
   prompt,
   onInteract,
+  sound,
   position = [0, 0, 0],
   rotation = 0,
   focusOffset = [0, 1, 0],
@@ -59,7 +63,10 @@ export function Interactable({
   useEffect(() => {
     if (!target.current) return;
     target.current.prompt = prompt;
-    target.current.onInteract = onInteract;
+    target.current.onInteract = () => {
+      if (sound !== undefined) playCue(sound);
+      onInteract();
+    };
   });
 
   return (

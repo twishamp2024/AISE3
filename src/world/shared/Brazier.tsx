@@ -34,6 +34,7 @@ export function Brazier({ id, position, color }: BrazierProps) {
       position={position}
       focusOffset={[0, HEIGHT + 0.15, 0]}
       markerOffset={0.85}
+      sound={lit ? 'hush' : 'spark'}
       onInteract={() => setLit(!lit)}
     >
       <mesh geometry={geometry} material={facetMaterial} castShadow receiveShadow />

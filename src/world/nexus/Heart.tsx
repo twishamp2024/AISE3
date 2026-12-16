@@ -6,6 +6,7 @@ import { facetMaterial, radiantMaterial } from '@/art/materials';
 import { PALETTE } from '@/art/palette';
 import { createRandom } from '@/art/random';
 import { useDisposable } from '@/art/useDisposable';
+import { SoundSource } from '@/systems/audio/SoundSource';
 import { CATALOGUE, DIMENSION_IDS } from '@/systems/dimensions/catalogue';
 
 /** A crystal holding the colours of all five worlds. */
@@ -49,6 +50,7 @@ export function Heart() {
 
   return (
     <>
+      <SoundSource loop="heart" position={[0, 3.35, 0]} level={0.08} reach={16} />
       <group ref={crystal}>
         <mesh geometry={heart} material={radiantMaterial} castShadow />
       </group>

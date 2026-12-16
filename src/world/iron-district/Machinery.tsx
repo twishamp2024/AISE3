@@ -8,6 +8,7 @@ import { PALETTE } from '@/art/palette';
 import { useDisposable } from '@/art/useDisposable';
 import { ColliderGroup } from '@/config/collisionGroups';
 import { damp } from '@/lib/math';
+import { SoundSource } from '@/systems/audio/SoundSource';
 import { Blocks, blockSpanning, type Block } from '@/world/shared/Blocks';
 import { CONVEYOR, FIRST_CASTING, FLOOR } from './factoryLayout';
 
@@ -210,6 +211,10 @@ export function Machinery({ running }: { running: boolean }) {
       <group ref={wheel} position={[WHEEL.x, WHEEL.y, WHEEL.z]}>
         <mesh geometry={wheelShape} material={facetMaterial} castShadow receiveShadow />
       </group>
+      <SoundSource
+        loop="engine" active={running} position={[WHEEL.x, WHEEL.y, WHEEL.z]}
+        level={0.3} reach={30} ease={4} windsUp
+      />
       <mesh ref={rod} geometry={rodShape} material={facetMaterial} castShadow />
       <mesh ref={piston} geometry={pistonShape} material={facetMaterial} position={[0, WHEEL.y, ROD_Z]} castShadow />
       {[bigGear, smallGear].map((geometry, index) => (

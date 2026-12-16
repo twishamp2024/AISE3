@@ -54,6 +54,7 @@ export function WorldChart() {
     <Interactable
       id="unknown-planet.chart"
       prompt={awake ? 'Fold the chart away' : 'Wake the chart'}
+      sound="hologram"
       onInteract={() => setAwake(!awake)}
       focusOffset={[0, 1.2, 0]}
       bodyRadius={0.8}

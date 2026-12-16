@@ -7,6 +7,7 @@ import { CAMERA } from '@/config/camera';
 import { FrameOrder } from '@/config/frameOrder';
 import { PHYSICS_TIMESTEP } from '@/config/player';
 import { CameraRig } from '@/systems/camera/CameraRig';
+import { SoundDirector } from '@/systems/audio/SoundDirector';
 import { InteractionSystem } from '@/systems/interaction/InteractionSystem';
 import { useGameInput } from '@/systems/session/useGameInput';
 import { PlaceHost } from '@/systems/dimensions/PlaceHost';
@@ -55,6 +56,7 @@ export default function GameCanvas() {
         </Physics>
       </Suspense>
       <TravelDirector />
+      <SoundDirector />
       {import.meta.env.DEV && <DevProbe />}
     </Canvas>
   );

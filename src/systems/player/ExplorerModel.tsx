@@ -29,6 +29,7 @@ export function ExplorerModel() {
 
   useFrame((_, delta) => {
     const pose = animation.update(playerState, Math.min(delta, 0.05));
+    playerState.footfalls = animation.footfalls;
     body.current.position.y = JOINT.hipHeight + pose.bodyHeight;
     torso.current.rotation.set(pose.lean, pose.twist, 0);
     head.current.rotation.set(pose.headTilt, -pose.twist, 0);

@@ -83,7 +83,11 @@ saved.
 look at it. Press J to read it back, one page for each world you have visited. It
 never says how much is left to find.
 
-Photography, inventory and audio are not started.
+**Every place has its own sound.** Wind, birds, dripping water, slow music, footsteps
+that match the ground, and sounds for the things you use. It starts when you select
+Start exploring. Press M to turn it off, or set the volume on the pause screen.
+
+Photography and inventory are not started.
 
 ## Development commands
 
@@ -113,6 +117,7 @@ fail, the website keeps its last working version.
 | V | Switch first and third person |
 | Wheel | Zoom in third person |
 | C | Bring the third-person camera behind you |
+| M | Turn the sound off or on |
 | Esc | Pause, or close a panel |
 
 At a portal, press E, choose a world, then select Travel here. The hologram also
@@ -137,6 +142,7 @@ src/
     dimensions/   Catalogue of places, loading them, and where you arrive
     portals/      The gate, hologram, vortex and the journey between places
     journal/      What the explorer has inspected, and how it is grouped into pages
+    audio/        Sound made in code: the mixer, each kind of sound, footsteps, settings
     save/         Autosave to IndexedDB
   ui/           Title, HUD, travel, inspection and journal panels, pause screen
   world/
@@ -147,8 +153,8 @@ src/
 tests/          Unit tests for the pure logic
 ```
 
-Inventory and audio will each get their own folder when they are built. There are
-no empty placeholders for them.
+Inventory will get its own folder when it is built. There is no empty placeholder
+for it.
 
 ## How it works
 
@@ -193,6 +199,13 @@ entry per title. Saves from before the journal still load, with an empty one.
 **When you rebuild a place,** raise its number in `PLACE_REVISIONS`, in
 `systems/save/saveData.ts`. Anyone saved there restarts at its portal, so they
 never wake up inside a new wall. Their visited places and journal are kept.
+
+**Every sound is made in code too.** There are no audio files. `waveforms.ts` and
+`loops.ts` work out raw sound as numbers, `voices.ts` shapes short sounds, and
+`soundEngine.ts` mixes them through a limiter so nothing can startle. Each place
+describes its wind, chords, calls and ground in its own `soundscape.ts`. Indoors, the
+`shelter` function muffles the world outside. To make an object hum or crackle, put a
+`SoundSource` inside it. To give an `Interactable` a sound when used, set its `sound`.
 
 **Everything visible is made in code.** Colour is stored in the vertices, so most
 of the world shares one material and repeated objects are instanced.

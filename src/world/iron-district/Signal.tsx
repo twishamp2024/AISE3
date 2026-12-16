@@ -64,6 +64,7 @@ export function Signal({ position }: { position: readonly [number, number, numbe
         position={[0.55, 0.3, 0]}
         focusOffset={[0, 0.7, 0]}
         bodyRadius={0.5}
+        sound="clunk"
         onInteract={() => setClear(!clear)}
       >
         <group ref={lever} rotation-x={-0.4}>

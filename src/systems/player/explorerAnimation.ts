@@ -24,6 +24,8 @@ const LEG_LENGTH = 0.86;
  * covered, so feet keep pace with the ground at any speed.
  */
 export class ExplorerAnimation {
+  /** Counts up as each foot lands. */
+  footfalls = 0;
   private stride = 0;
   private time = 0;
   private walk = 0;
@@ -37,7 +39,10 @@ export class ExplorerAnimation {
     const run = smoothstep(PLAYER.walkSpeed, PLAYER.runSpeed, motion.speed);
     const swing = lerp(0.55, 0.95, run);
     const cycleLength = 4 * swing * LEG_LENGTH;
-    this.stride = (this.stride + (motion.speed * dt * Math.PI * 2) / cycleLength) % (Math.PI * 2);
+    const stride = this.stride + (motion.speed * dt * Math.PI * 2) / cycleLength;
+    // A foot lands when its leg is furthest forward, twice in every cycle.
+    if (Math.floor(stride / Math.PI - 0.5) > Math.floor(this.stride / Math.PI - 0.5)) this.footfalls++;
+    this.stride = stride % (Math.PI * 2);
 
     const { walk, air } = this;
     const step = walk * (1 - air);

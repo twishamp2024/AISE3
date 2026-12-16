@@ -6,6 +6,7 @@ import { facetMaterial, radiantMaterial } from '@/art/materials';
 import { useDisposable } from '@/art/useDisposable';
 import { ColliderGroup } from '@/config/collisionGroups';
 import { damp } from '@/lib/math';
+import { SoundSource } from '@/systems/audio/SoundSource';
 import { CATALOGUE, type PlaceId } from '@/systems/dimensions/catalogue';
 import type { PortalPlacement } from '@/systems/dimensions/place';
 import { Interactable } from '@/systems/interaction/Interactable';
@@ -85,6 +86,7 @@ export function Portal({ id, place, placement }: PortalProps) {
       <mesh geometry={gate} material={facetMaterial} castShadow receiveShadow />
       <mesh geometry={stones} material={radiantMaterial} />
       <mesh ref={swirl} geometry={surface} material={material} position-y={centerHeight} />
+      <SoundSource loop="portal" position={[0, centerHeight, 0]} level={0.07} reach={10} />
       {choosing && <Hologram place={place} leadsTo={leadsTo} />}
 
       <CuboidCollider

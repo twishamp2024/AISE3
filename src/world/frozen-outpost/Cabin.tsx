@@ -5,6 +5,7 @@ import { facetMaterial } from '@/art/materials';
 import { PALETTE } from '@/art/palette';
 import { useDisposable } from '@/art/useDisposable';
 import { ColliderGroup } from '@/config/collisionGroups';
+import { playCue } from '@/systems/audio/soundEngine';
 import { Interactable } from '@/systems/interaction/Interactable';
 import { playerState } from '@/systems/player/playerState';
 import { Blocks, blockSpanning, type Block } from '@/world/shared/Blocks';
@@ -200,6 +201,7 @@ function FrontDoor() {
     const [doorX, doorZ] = toWorld(x, HALF.z + 0.2);
     const { position } = playerState;
     if (open && Math.hypot(position.x - doorX, position.z - doorZ) < CLOSING_ROOM) return;
+    playCue('door');
     setOpen(!open);
   }
 

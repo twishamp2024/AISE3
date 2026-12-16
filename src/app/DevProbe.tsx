@@ -1,5 +1,8 @@
 import { useThree } from '@react-three/fiber';
 import { useEffect } from 'react';
+import { soundEngine } from '@/systems/audio/soundEngine';
+import { soundSources } from '@/systems/audio/soundSources';
+import { useSoundStore } from '@/systems/audio/soundStore';
 import { cameraState } from '@/systems/camera/cameraState';
 import { useCameraStore } from '@/systems/camera/cameraStore';
 import { interactionTargets } from '@/systems/interaction/interactionRegistry';
@@ -18,6 +21,7 @@ export function DevProbe() {
     const probe = {
       gl, camera, scene, playerState, cameraState, interactionTargets,
       useCameraStore, useInteractionStore, useSessionStore, usePlaceStore, useTravelStore, useJournalStore, travelState,
+      soundEngine, soundSources, useSoundStore,
     };
     Object.assign(window, { elsewhere: probe });
   }, [gl, camera, scene]);

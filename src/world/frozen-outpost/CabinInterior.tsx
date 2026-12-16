@@ -118,6 +118,7 @@ function Stove({ lit, onToggle }: { lit: boolean; onToggle: () => void }) {
       focusOffset={[0, 0.75, 0.2]}
       bodyRadius={0.8}
       markerOffset={0.75}
+      sound={lit ? 'hush' : 'spark'}
       onInteract={onToggle}
     >
       <Blocks blocks={STOVE} />

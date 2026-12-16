@@ -5,6 +5,7 @@ import { flameMaterial } from '@/art/materials';
 import { PALETTE } from '@/art/palette';
 import { useDisposable } from '@/art/useDisposable';
 import { damp } from '@/lib/math';
+import { SoundSource } from '@/systems/audio/SoundSource';
 
 interface FlamesProps {
   lit: boolean;
@@ -40,6 +41,7 @@ export function Flames({ lit, intensity, reach }: FlamesProps) {
         <mesh geometry={flame} material={flameMaterial} position={[0.15, 0.32, 0.08]} />
         <mesh geometry={flame} material={flameMaterial} position={[-0.13, 0.3, -0.09]} />
       </group>
+      <SoundSource loop="fire" active={lit} position={[0, 0.4, 0]} level={0.2} reach={reach} />
       {/* Always present: adding or removing lights would recompile shaders. */}
       <pointLight ref={light} color={PALETTE.flame} intensity={0} distance={reach} position-y={0.7} />
     </>

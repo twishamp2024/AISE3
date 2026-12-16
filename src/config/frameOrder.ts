@@ -13,6 +13,8 @@ export const FrameOrder = {
   physics: -40,
   /** Read the interpolated position and pose the character. */
   character: -30,
+  /** Work out how sheltered the explorer is, for light and sound. */
+  surroundings: -25,
   /** Place the camera from the character's final position. */
   camera: -20,
   /** Choose the focused object using the final camera. */

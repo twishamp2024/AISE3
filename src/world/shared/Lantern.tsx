@@ -39,6 +39,7 @@ export function Lantern({ id, position, intensity = 14, startsLit = false }: Lan
       position={position}
       focusOffset={[0, 0, 0]}
       bodyRadius={0.3}
+      sound={lit ? 'hush' : 'spark'}
       onInteract={() => setLit(!lit)}
     >
       <mesh geometry={geometry} material={facetMaterial} castShadow />

@@ -8,6 +8,7 @@ import { PALETTE } from '@/art/palette';
 import { useDisposable } from '@/art/useDisposable';
 import { ColliderGroup } from '@/config/collisionGroups';
 import { damp } from '@/lib/math';
+import { playCue } from '@/systems/audio/soundEngine';
 import { Inspectable } from '@/systems/interaction/Inspectable';
 import { Interactable } from '@/systems/interaction/Interactable';
 import { Blocks, type Block } from '@/world/shared/Blocks';
@@ -31,11 +32,12 @@ interface TineProps {
   plan: TinePlan;
   id: string;
   awake: boolean;
+  note: number;
   onTouch: () => void;
 }
 
 /** A standing stone that lights up when touched. */
-function Tine({ plan: { at, yaw, tall, lean }, id, awake, onTouch }: TineProps) {
+function Tine({ plan: { at, yaw, tall, lean }, id, awake, note, onTouch }: TineProps) {
   const tip = useRef<Group>(null);
   const shaft = shaftHeight(tall);
   const body = useDisposable(() =>
@@ -62,6 +64,7 @@ function Tine({ plan: { at, yaw, tall, lean }, id, awake, onTouch }: TineProps) 
       position={[at[0], 0, at[1]]}
       rotation={yaw}
       focusOffset={[0, 1.35, 0.35]}
+      sound={awake ? note - 12 : note}
       onInteract={onTouch}
     >
       <group rotation-x={lean}>
@@ -127,12 +130,18 @@ function Core({ awake }: { awake: readonly boolean[] }) {
   );
 }
 
+/** One note for each stone. Any order makes a tune. */
+const NOTES = [62, 64, 66, 69, 71, 74, 76] as const;
+
 /** Touch the stones in any order, or not at all. Nothing depends on it. */
 export function StoneCircle() {
   const [awake, setAwake] = useState<readonly boolean[]>(() => TINES.map(() => false));
   const whole = awake.every(Boolean);
-  const toggle = (touched: number) =>
-    setAwake((before) => before.map((value, index) => (index === touched ? !value : value)));
+  const toggle = (touched: number) => {
+    const next = awake.map((value, index) => (index === touched ? !value : value));
+    if (next.every(Boolean)) playCue('bloom');
+    setAwake(next);
+  };
 
   return (
     <group position={[CIRCLE.x, CIRCLE.height, CIRCLE.z]}>
@@ -142,6 +151,7 @@ export function StoneCircle() {
           plan={plan}
           id={`unknown-planet.stone-${index + 1}`}
           awake={awake[index]}
+          note={NOTES[index]}
           onTouch={() => toggle(index)}
         />
       ))}

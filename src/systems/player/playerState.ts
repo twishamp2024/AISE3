@@ -16,5 +16,9 @@ export const playerState = {
   speed: 0,
   verticalSpeed: 0,
   grounded: true,
+  /** Steps taken so far, counted as each foot lands. */
+  footfalls: 0,
+  /** How far indoors the explorer is, from 0 to 1. */
+  shelter: 0,
   body: null as RapierRigidBody | null,
 };

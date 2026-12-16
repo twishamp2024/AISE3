@@ -169,6 +169,7 @@ export function ControlRoom({ running, onSwitch }: ControlRoomProps) {
         position={[SWITCH.x, SWITCH.y, BOARD_Z]}
         focusOffset={[0, 0, 0.2]}
         bodyRadius={0.45}
+        sound="clunk"
         onInteract={onSwitch}
       >
         <group ref={lever} rotation-x={-0.75}>

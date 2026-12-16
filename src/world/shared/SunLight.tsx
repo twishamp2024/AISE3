@@ -26,8 +26,7 @@ const center = new Vector3();
 export function SunLight({
   sun,
   ambient,
-  shelter,
-}: Pick<AtmosphereSpec, 'sun' | 'ambient' | 'shelter'>) {
+}: Pick<AtmosphereSpec, 'sun' | 'ambient'>) {
   const light = useRef<DirectionalLight>(null);
   const softLight = useRef<HemisphereLight>(null);
 
@@ -40,9 +39,8 @@ export function SunLight({
   }, []);
 
   useFrame(({ scene }, delta) => {
-    if (shelter && softLight.current) {
-      const { x, y, z } = playerState.position;
-      const target = ambient.intensity * (1 - SHELTER_DIMMING * shelter(x, y, z));
+    if (softLight.current) {
+      const target = ambient.intensity * (1 - SHELTER_DIMMING * playerState.shelter);
       softLight.current.intensity = damp(softLight.current.intensity, target, ADJUST_RATE, delta);
     }
     if (!light.current) return;
