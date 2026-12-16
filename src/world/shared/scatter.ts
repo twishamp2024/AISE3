@@ -1,4 +1,5 @@
 import { createRandom } from '@/art/random';
+import { distanceToRect, type Rect } from '@/lib/geometry2d';
 import type { Instance } from './Instances';
 import { slopeAt, type HeightAt } from './terrainMesh';
 
@@ -14,6 +15,8 @@ export interface ScatterArea {
   within: Circle;
   /** Landmarks to keep clear. */
   clear: readonly Circle[];
+  /** Built-over ground, such as a paved floor. Nothing ever creeps inside. */
+  floors?: readonly Rect[];
   distanceToPath?: (x: number, z: number) => number;
   /** Lowest ground that items may stand on, to keep them out of water. */
   minHeight?: number;
@@ -51,7 +54,7 @@ export function scatterIn(area: ScatterArea, rule: ScatterRule): Instance[] {
     avoid = [],
     avoidDistance = 0,
   } = rule;
-  const { within, clear, distanceToPath } = area;
+  const { within, clear, floors = [], distanceToPath } = area;
   const random = createRandom(rule.seed);
   const items: Instance[] = [];
 
@@ -65,6 +68,7 @@ export function scatterIn(area: ScatterArea, rule: ScatterRule): Instance[] {
     if (height < minHeight || slopeAt(area.height, x, z) > maxSlope) continue;
     if (distanceToPath && distanceToPath(x, z) < pathClearance) continue;
     if (clear.some((c) => Math.hypot(x - c.x, z - c.z) < c.radius + landmarkMargin)) continue;
+    if (floors.some((floor) => distanceToRect(x, z, floor) < Math.max(landmarkMargin, 0.15))) continue;
     if (spacing > 0 && near(x, z, items, spacing)) continue;
     if (avoidDistance > 0 && near(x, z, avoid, avoidDistance)) continue;
 

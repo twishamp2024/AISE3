@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
-import { Vector3, type DirectionalLight } from 'three';
+import { Vector3, type DirectionalLight, type HemisphereLight } from 'three';
+import { damp } from '@/lib/math';
 import { playerState } from '@/systems/player/playerState';
 import type { AtmosphereSpec } from './Atmosphere';
 
@@ -11,14 +12,24 @@ const TEXEL = (SHADOW_REACH * 2) / SHADOW_MAP_SIZE;
 
 export const SUN_DIRECTION = new Vector3(0.62, 0.7, 0.42).normalize();
 
+/** Soft light lost when fully indoors. */
+const SHELTER_DIMMING = 0.42;
+/** How quickly eyes adjust, as an exponential rate. */
+const ADJUST_RATE = 2.5;
+
 const UP = new Vector3(0, 1, 0);
 const lightRight = new Vector3().crossVectors(UP, SUN_DIRECTION).normalize();
 const lightUp = new Vector3().crossVectors(SUN_DIRECTION, lightRight).normalize();
 const center = new Vector3();
 
 /** Sunlight whose single shadow map follows the explorer. */
-export function SunLight({ sun, ambient }: Pick<AtmosphereSpec, 'sun' | 'ambient'>) {
+export function SunLight({
+  sun,
+  ambient,
+  shelter,
+}: Pick<AtmosphereSpec, 'sun' | 'ambient' | 'shelter'>) {
   const light = useRef<DirectionalLight>(null);
+  const softLight = useRef<HemisphereLight>(null);
 
   useEffect(() => {
     const { current } = light;
@@ -28,7 +39,12 @@ export function SunLight({ sun, ambient }: Pick<AtmosphereSpec, 'sun' | 'ambient
     };
   }, []);
 
-  useFrame(({ scene }) => {
+  useFrame(({ scene }, delta) => {
+    if (shelter && softLight.current) {
+      const { x, y, z } = playerState.position;
+      const target = ambient.intensity * (1 - SHELTER_DIMMING * shelter(x, y, z));
+      softLight.current.intensity = damp(softLight.current.intensity, target, ADJUST_RATE, delta);
+    }
     if (!light.current) return;
     // Moving in whole shadow texels stops shadow edges from shimmering.
     const along = center.copy(playerState.position).dot(SUN_DIRECTION);
@@ -47,7 +63,7 @@ export function SunLight({ sun, ambient }: Pick<AtmosphereSpec, 'sun' | 'ambient
 
   return (
     <>
-      <hemisphereLight args={[ambient.sky, ambient.ground, ambient.intensity]} />
+      <hemisphereLight ref={softLight} args={[ambient.sky, ambient.ground, ambient.intensity]} />
       <directionalLight
         ref={light}
         color={sun.color}

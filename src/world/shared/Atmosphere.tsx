@@ -9,6 +9,8 @@ export interface AtmosphereSpec {
   sun: { color: string; intensity: number };
   /** Soft light from above and bounced from the ground. */
   ambient: { sky: string; ground: string; intensity: number };
+  /** How far indoors a point is, from 0 to 1. Soft light dims to match. */
+  shelter?: (x: number, y: number, z: number) => number;
   bodies?: readonly CelestialBody[];
   stars?: number;
 }
@@ -17,7 +19,7 @@ export function Atmosphere({ spec }: { spec: AtmosphereSpec }) {
   return (
     <>
       <fog attach="fog" args={[spec.haze.color, spec.haze.near, spec.haze.far]} />
-      <SunLight sun={spec.sun} ambient={spec.ambient} />
+      <SunLight sun={spec.sun} ambient={spec.ambient} shelter={spec.shelter} />
       <Sky colors={spec.sky} bodies={spec.bodies} stars={spec.stars} />
     </>
   );

@@ -3,22 +3,25 @@
 A peaceful, low-poly 3D exploration game for the browser: five small dimensions
 joined by portals. There are no enemies, timers or missions.
 
-**Status: milestone 2, portal travel.** The Nexus, portals, the destination
-hologram, the vortex, and saving all work.
+**Status: milestone 3, filling in the dimensions.** The Nexus, portals, the
+destination hologram, the vortex, and saving all work. **Forgotten Ruins** has all
+its planned areas.
 
-The five dimensions are **first versions**. Each has its terrain, atmosphere,
-plants and one landmark. Still missing:
+The other four dimensions are **first versions**. Each has its terrain,
+atmosphere, plants and one landmark. Still missing:
 
 | Dimension | Built | Not built yet |
 | --- | --- | --- |
-| Forgotten Ruins | Temple, jungle | Stone corridors, courtyard, underground chamber |
+| Forgotten Ruins | Temple, corridor, courtyard, underground chamber, eastern remains, jungle | Nothing from the original plan |
 | Red Frontier | Watchtower, desert, rock formations, path | Abandoned settlement |
 | Frozen Outpost | Cabin exterior, frozen lake, snowy forest | Cabin interior, mountain viewpoint |
 | Iron District | Factory exterior, railway, storage tanks | Factory interior, machinery, control room |
 | Unknown Planet | Landing pod, strange plants, rock formations | Unfamiliar structures |
 
-Nothing in the dimensions can be inspected yet. Photography, the journal,
-inventory and audio are not started.
+Forgotten Ruins has five things to inspect and three braziers to light. The other
+dimensions have none yet. Braziers go out when you leave: only your position and
+visited places are saved. Photography, the journal, inventory and audio are not
+started.
 
 ## Run it
 
@@ -124,7 +127,19 @@ spot is restored when you reload the page.
 **Everything visible is made in code.** Colour is stored in the vertices, so most
 of the world shares one material and repeated objects are instanced.
 
+**The underground chamber needs no hole in the ground.** Terrain is a height for
+every point, so it cannot have caves. Instead, the ground under the courtyard dips
+into a pit, and the paving is the chamber's ceiling. The sizes in
+`world/forgotten-ruins/courtyardLayout.ts` keep the sides of the pit out of sight,
+and `tests/ruins.test.ts` checks them.
+
+**Soft light dims indoors.** A place can give its atmosphere a `shelter` function
+that says how enclosed a point is.
+
 ### Add something to interact with
+
+For something to read, wrap it in `Inspectable` and give it a title and text. For
+anything else, use `Interactable`:
 
 ```tsx
 <Interactable id="glade.well" prompt="Look into the well" position={[4, 1.5, 2]} onInteract={...}>

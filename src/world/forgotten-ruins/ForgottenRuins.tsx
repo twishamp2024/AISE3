@@ -15,14 +15,20 @@ import {
   rockGeometry,
 } from '@/world/shared/plantGeometry';
 import { scatterIn, type ScatterArea } from '@/world/shared/scatter';
+import { Chamber } from './Chamber';
+import { Corridor } from './Corridor';
+import { Courtyard } from './Courtyard';
+import { COURT, shelterAt } from './courtyardLayout';
+import { Remains, REMAINS } from './Remains';
 import { Temple } from './Temple';
-import { distanceToPath, height, PORTAL, RADIUS, TEMPLE, TERRAIN } from './terrain';
+import { distanceToPath, FLOORS, height, PORTAL, RADIUS, TEMPLE, TERRAIN } from './terrain';
 
 const ATMOSPHERE: AtmosphereSpec = {
   sky: { top: PALETTE.jungleSky, middle: '#b5dcb9', horizon: PALETTE.jungleMist },
   haze: { color: PALETTE.jungleMist, near: 30, far: 190 },
   sun: { color: '#fff0c4', intensity: 2.8 },
   ambient: { sky: '#d3f0dc', ground: '#a3ab7c', intensity: 2.2 },
+  shelter: (x, y, z) => shelterAt(x - COURT.x, y - COURT.y, z - COURT.z),
 };
 
 const HILLS: PeaksSpec = {
@@ -39,13 +45,14 @@ const AREA: ScatterArea = {
   height,
   within: { x: 0, z: 0, radius: RADIUS + 2 },
   distanceToPath,
-  clear: [TEMPLE, { x: PORTAL.position[0], z: PORTAL.position[2] - 2, radius: 7 }],
+  clear: [TEMPLE, { x: PORTAL.position[0], z: PORTAL.position[2] - 2, radius: 7 }, ...REMAINS],
+  floors: FLOORS,
 };
 
 function growJungle() {
-  const palms = scatterIn(AREA, { seed: 21, count: 42, spacing: 3, scale: [0.9, 1.5], maxSlope: 0.9 });
+  const palms = scatterIn(AREA, { seed: 21, count: 42, spacing: 3, scale: [0.9, 1.5], maxSlope: 0.9, landmarkMargin: 1 });
   const broadleaves = scatterIn(AREA, {
-    seed: 22, count: 40, spacing: 3.8, scale: [1.1, 1.8], maxSlope: 0.9, avoid: palms, avoidDistance: 2.6,
+    seed: 22, count: 40, spacing: 3.8, scale: [1.1, 1.8], maxSlope: 0.9, landmarkMargin: 2, avoid: palms, avoidDistance: 2.6,
   });
   const trees = [...palms, ...broadleaves];
   return {
@@ -74,6 +81,12 @@ export function ForgottenRuins() {
       <Ground spec={TERRAIN} />
       <Boundary radius={RADIUS + 4} />
       <Temple />
+      <group position={[COURT.x, COURT.y, COURT.z]}>
+        <Courtyard />
+        <Corridor />
+        <Chamber />
+      </group>
+      <Remains />
       <Grove
         geometry={() => palmGeometry(PALETTE.jungleLeafLight, PALETTE.jungleLeaf)}
         items={jungle.palms}

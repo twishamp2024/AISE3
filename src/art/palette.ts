@@ -104,6 +104,7 @@ export const PALETTE = {
   jungleMist: '#dcebc4',
   templeStone: '#c9bd9f',
   templeShade: '#9b8f7d',
+  templeDeep: '#776d63',
 
   // Red Frontier
   rust: '#cf7448',

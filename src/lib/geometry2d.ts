@@ -13,3 +13,17 @@ export function distanceToLine(x: number, z: number, line: Line): number {
   }
   return nearest;
 }
+
+export interface Rect {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+/** Distance to the edge of a rectangle. Negative inside it. */
+export function distanceToRect(x: number, z: number, { minX, maxX, minZ, maxZ }: Rect): number {
+  const dx = Math.max(minX - x, x - maxX);
+  const dz = Math.max(minZ - z, z - maxZ);
+  return dx > 0 && dz > 0 ? Math.hypot(dx, dz) : Math.max(dx, dz);
+}

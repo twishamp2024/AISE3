@@ -5,7 +5,7 @@ import type { Pose } from '@/systems/dimensions/place';
  * Raise this when places change shape, so nobody resumes inside a new wall.
  * Saves from other versions are ignored.
  */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface SaveData {
   version: typeof SAVE_VERSION;

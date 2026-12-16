@@ -24,6 +24,20 @@ export interface Block {
   solid?: boolean;
 }
 
+type Span = readonly [from: number, to: number];
+
+/** Describes a block by its edges, which suits walls and floors that must meet. */
+export const blockSpanning = (
+  [x0, x1]: Span,
+  [y0, y1]: Span,
+  [z0, z1]: Span,
+  look: Pick<Block, 'color' | 'wear' | 'solid'>,
+): Block => ({
+  at: [(x0 + x1) / 2, y0, (z0 + z1) / 2],
+  size: [x1 - x0, y1 - y0, z1 - z0],
+  ...look,
+});
+
 const rotationOf = ({ yaw = 0, tilt = [0, 0] }: Block): [number, number, number] => [
   tilt[0],
   yaw,

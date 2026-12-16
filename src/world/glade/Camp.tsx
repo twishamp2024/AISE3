@@ -1,16 +1,17 @@
 import { useFrame } from '@react-three/fiber';
 import { ConvexHullCollider, CuboidCollider, CylinderCollider } from '@react-three/rapier';
 import { useMemo, useRef, useState } from 'react';
-import { BufferAttribute, BufferGeometry, CylinderGeometry, IcosahedronGeometry, OctahedronGeometry } from 'three';
-import type { Group, PointLight } from 'three';
+import { BufferAttribute, BufferGeometry, CylinderGeometry, IcosahedronGeometry } from 'three';
+import type { Group } from 'three';
 import { merge, paint, place, roughen, taperedBox } from '@/art/geometry';
-import { facetMaterial, flameMaterial, sheetMaterial } from '@/art/materials';
+import { facetMaterial, sheetMaterial } from '@/art/materials';
 import { PALETTE } from '@/art/palette';
 import { useDisposable } from '@/art/useDisposable';
 import { ColliderGroup } from '@/config/collisionGroups';
 import { damp } from '@/lib/math';
 import { Interactable } from '@/systems/interaction/Interactable';
 import { useInteractionStore } from '@/systems/interaction/interactionStore';
+import { Flames } from '@/world/shared/Flames';
 import { CAMP } from './layout';
 
 const TENT = { halfWidth: 1.5, height: 1.95, halfLength: 1.7 };
@@ -55,10 +56,6 @@ function Tent() {
 
 function Campfire() {
   const [lit, setLit] = useState(true);
-  const flames = useRef<Group>(null);
-  const light = useRef<PointLight>(null);
-  const strength = useRef(1);
-
   const hearth = useDisposable(() =>
     merge([
       ...Array.from({ length: 8 }, (_, index) => {
@@ -76,21 +73,6 @@ function Campfire() {
       ),
     ]),
   );
-  const flame = useDisposable(() => new OctahedronGeometry(0.2).scale(1, 1.9, 1));
-
-  useFrame(({ clock }, delta) => {
-    strength.current = damp(strength.current, lit ? 1 : 0, 6, delta);
-    const time = clock.elapsedTime;
-    const flicker = 0.9 + Math.sin(time * 9) * 0.06 + Math.sin(time * 15.7) * 0.05;
-    if (light.current) light.current.intensity = 7 * strength.current * flicker;
-    flames.current?.children.forEach((child, index) => {
-      const sway = Math.sin(time * (5 + index) + index * 2);
-      child.visible = strength.current > 0.02;
-      child.scale.setScalar(Math.max(0.001, strength.current * (0.85 - index * 0.2 + sway * 0.1)));
-      child.rotation.y = time * (0.9 + index * 0.4);
-    });
-  });
-
   return (
     <Interactable
       id="glade.campfire"
@@ -100,12 +82,7 @@ function Campfire() {
       onInteract={() => setLit(!lit)}
     >
       <mesh geometry={hearth} material={facetMaterial} castShadow receiveShadow />
-      <group ref={flames}>
-        <mesh geometry={flame} material={flameMaterial} position={[0, 0.42, 0]} />
-        <mesh geometry={flame} material={flameMaterial} position={[0.15, 0.32, 0.08]} />
-        <mesh geometry={flame} material={flameMaterial} position={[-0.13, 0.3, -0.09]} />
-      </group>
-      <pointLight ref={light} color={PALETTE.flame} distance={9} position-y={0.7} />
+      <Flames lit={lit} intensity={7} reach={9} />
       <CylinderCollider
         args={[0.14, 0.62]}
         position={[0, 0.14, 0]}

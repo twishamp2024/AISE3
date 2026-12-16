@@ -1,6 +1,7 @@
 import { BufferAttribute, BufferGeometry, type ColorRepresentation } from 'three';
 import { paint } from '@/art/geometry';
 import { hashPoint } from '@/art/random';
+import { distanceToRect, type Rect } from '@/lib/geometry2d';
 import { lerp, smoothstep } from '@/lib/math';
 
 export type HeightAt = (x: number, z: number) => number;
@@ -90,6 +91,11 @@ export interface LevelArea {
 export function levelGround(current: number, x: number, z: number, area: LevelArea): number {
   const distance = Math.hypot(x - area.x, z - area.z);
   return lerp(area.height, current, smoothstep(area.radius * 0.75, area.radius * 1.25, distance));
+}
+
+/** Flattens a rectangle of ground, blending into what surrounds it over `margin`. */
+export function levelRect(current: number, x: number, z: number, area: Rect, height: number, margin: number): number {
+  return lerp(height, current, smoothstep(0, margin, distanceToRect(x, z, area)));
 }
 
 /**
