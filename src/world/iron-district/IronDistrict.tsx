@@ -11,14 +11,17 @@ import { Motes } from '@/world/shared/Motes';
 import { bushGeometry, grassGeometry, rockGeometry } from '@/world/shared/plantGeometry';
 import { scatterIn, type ScatterArea } from '@/world/shared/scatter';
 import { Factory } from './Factory';
+import { HALL, HALL_GROUND, shelterAt } from './factoryLayout';
 import { Railway } from './Railway';
-import { height, PORTAL, RADIUS, RAILS_Z, TERRAIN, YARD_HEIGHT } from './terrain';
+import { Signal } from './Signal';
+import { distanceToPath, height, PORTAL, RADIUS, RAILS_Z, TERRAIN, YARD_HEIGHT } from './terrain';
 
 const ATMOSPHERE: AtmosphereSpec = {
   sky: { top: PALETTE.smogTop, middle: PALETTE.smogMiddle, horizon: PALETTE.smogHorizon },
   haze: { color: PALETTE.smogHorizon, near: 30, far: 200 },
   sun: { color: '#ffdfae', intensity: 2.7 },
   ambient: { sky: '#e8dccb', ground: '#a8968a', intensity: 2.2 },
+  shelter: (x, y, z) => shelterAt(x - HALL.x, y - YARD_HEIGHT, z - HALL.z),
 };
 
 /** The rest of the district, as far as anyone can see. */
@@ -49,13 +52,19 @@ const STORAGE: Block[] = [
   { at: [-11.7, 0, 12.3], size: [0.8, 1.1, 0.8], sides: 9, color: PALETTE.scarf },
 ];
 
+const SIGNAL_X = 6.5;
+
 const AREA: ScatterArea = {
   height,
   within: { x: 0, z: 0, radius: RADIUS },
-  distanceToPath: (_, z) => Math.abs(z - RAILS_Z),
+  floors: [HALL_GROUND],
+  distanceToPath: (x, z) => Math.min(Math.abs(z - RAILS_Z), distanceToPath(x, z)),
   clear: [
     { x: PORTAL.position[0], z: PORTAL.position[2] - 2, radius: 6 },
-    ...[-12, -4, 4, 12].map((x) => ({ x, z: -19, radius: 7.5 })),
+    // Chimneys
+    { x: -14.4, z: -21, radius: 2 },
+    { x: 14.6, z: -21, radius: 2 },
+    { x: SIGNAL_X, z: RAILS_Z + 2.5, radius: 1.5 },
     { x: 21, z: -5, radius: 6 },
     { x: 12.7, z: 9.2, radius: 2 },
     { x: -11.6, z: 11.6, radius: 2 },
@@ -81,6 +90,7 @@ export function IronDistrict() {
       <Boundary radius={RADIUS + 4} />
       <Factory />
       <Railway />
+      <Signal position={[SIGNAL_X, YARD_HEIGHT, RAILS_Z + 2.3]} />
       <group position-y={YARD_HEIGHT}>
         <Blocks blocks={STORAGE} />
       </group>

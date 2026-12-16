@@ -58,29 +58,27 @@ place here is saved separately from the website.
 
 ## Status
 
-**Milestone 3, filling in the dimensions.** The Nexus, portals, the
-destination hologram, the vortex, and saving all work. **Forgotten Ruins**,
-**Red Frontier**, **Frozen Outpost** and **Unknown Planet** have all their planned
-areas.
+**Milestone 3, filling in the dimensions, is complete.** The Nexus, portals, the
+destination hologram, the vortex, and saving all work, and all five dimensions have
+their planned areas:
 
-**Iron District** is a **first version**, with its terrain, atmosphere and factory
-exterior. Still missing:
-
-| Dimension | Built | Not built yet |
-| --- | --- | --- |
-| Forgotten Ruins | Temple, corridor, courtyard, underground chamber, eastern remains, jungle | Nothing from the original plan |
-| Red Frontier | Settlement, watchtower, desert, rock formations, paths | Nothing from the original plan |
-| Frozen Outpost | Research cabin inside and out, frozen lake, mountain trail and viewpoint, snowy forest | Nothing from the original plan |
-| Iron District | Factory exterior, railway, storage tanks | Factory interior, machinery, control room |
-| Unknown Planet | Landing pod, stone circle, ribbed passage and chamber, hanging stair, strange plants, rock formations | Nothing from the original plan |
+| Dimension | What is there |
+| --- | --- |
+| Forgotten Ruins | Temple, corridor, courtyard, underground chamber, eastern remains, jungle |
+| Red Frontier | Settlement, watchtower, desert, rock formations, paths |
+| Frozen Outpost | Research cabin inside and out, frozen lake, mountain trail and viewpoint, snowy forest |
+| Iron District | Factory inside and out, machinery, control room, railway and signal, storage tanks |
+| Unknown Planet | Landing pod, stone circle, ribbed passage and chamber, hanging stair, strange plants, rock formations |
 
 Forgotten Ruins has five things to inspect and three braziers to light. Red
 Frontier has four things to inspect, three lanterns and a working wind pump. Frozen
-Outpost has five things to inspect, a door, a stove and a lantern. Unknown Planet
-has six things to inspect, seven stones that wake at a touch, a chart of the worlds
-and flowers that shut when you hurry. Iron District has none yet. Lights, doors,
-stones and the pump reset when you leave: only your position and visited places are
-saved. Photography, the journal, inventory and audio are not started.
+Outpost has five things to inspect, a door, a stove and a lantern. Iron District has
+four things to inspect, a railway signal, and a main switch that starts the whole
+factory. Unknown Planet has six things to inspect, seven stones that wake at a touch,
+a chart of the worlds and flowers that shut when you hurry. Lights, doors, stones and
+machines reset when you leave: only your position and visited places are saved.
+
+Photography, the journal, inventory and audio are not started.
 
 ## Development commands
 
