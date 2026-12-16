@@ -5,11 +5,22 @@ joined by portals. There are no enemies, timers or missions.
 
 ## Play it in your browser
 
-There is no online version yet, so the game runs from your own computer. It is free,
-needs no account, and takes a few minutes to set up the first time.
+**[Play The Infinite Elsewhere](https://twishamp2024.github.io/AISE3/)**
 
-**You need** a desktop or laptop with a keyboard and mouse. Chrome is the only
-browser tested so far. Phones and tablets are not supported.
+Open the link and select **Start exploring**. It is free, with nothing to install
+and no account. See [Controls](#controls) for the keys.
+
+You need a desktop or laptop with a keyboard and mouse. Chrome is the only browser
+tested so far. Phones and tablets are not supported. The game saves your place in
+the browser you play in, and nowhere else.
+
+If the game is blank or very slow, turn on hardware acceleration in your browser's
+settings, then restart the browser.
+
+### Run it on your own computer
+
+You only need this to play without the website or to change the game. It takes a few
+minutes to set up the first time.
 
 1. **Install Node.js**, the free program that runs the game. Get the version marked
    LTS from [nodejs.org](https://nodejs.org). It must be 22.12 or newer.
@@ -36,15 +47,14 @@ browser tested so far. Phones and tablets are not supported.
    [http://localhost:5173](http://localhost:5173). Keep the terminal open while you
    play.
 
-To stop, press Ctrl + C in the terminal. To play again, repeat steps 3, 5 and 6. The
-game saves your place in that browser. See [Controls](#controls) for the keys.
+To stop, press Ctrl + C in the terminal. To play again, repeat steps 3, 5 and 6. Your
+place here is saved separately from the website.
 
 | If this happens | Try this |
 | --- | --- |
 | `npm` is not found | Install Node.js, then close the terminal and open a new one |
 | `package.json` is not found | The terminal is in the wrong folder. Repeat step 3 with the folder that contains `package.json` |
 | The page does not load | Check the terminal is still open, and use the exact address it printed |
-| The game is blank or very slow | Turn on hardware acceleration in your browser's settings, then restart the browser |
 
 ## Status
 
@@ -80,6 +90,12 @@ saved. Photography, the journal, inventory and audio are not started.
 | `npm run check` | Type-check, lint and unit tests |
 | `npm run build` | Type-check and build to `dist/` |
 | `npm run preview` | Serve the production build |
+
+### Publishing
+
+Every push to `main` updates the website, through `.github/workflows/publish.yml`
+and GitHub Pages. It type-checks, lints, tests and builds first. If any of those
+fail, the website keeps its last working version.
 
 ## Controls
 
