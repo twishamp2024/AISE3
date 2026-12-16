@@ -11,11 +11,12 @@ interface LanternProps {
   /** Centre of the glass. The chain reaches 0.7 m above it. */
   position: readonly [number, number, number];
   intensity?: number;
+  startsLit?: boolean;
 }
 
 /** A hanging brass lantern the explorer can light and put out. */
-export function Lantern({ id, position, intensity = 14 }: LanternProps) {
-  const [lit, setLit] = useState(false);
+export function Lantern({ id, position, intensity = 14, startsLit = false }: LanternProps) {
+  const [lit, setLit] = useState(startsLit);
   const geometry = useDisposable(() =>
     merge([
       place(paint(new CylinderGeometry(0.015, 0.015, 0.5, 4), PALETTE.iron), { at: [0, 0.45, 0] }),

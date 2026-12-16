@@ -8,7 +8,10 @@ export const SAVE_VERSION = 2;
  * Raise a place's number when it changes shape, so nobody resumes inside a new
  * wall. Explorers start again at its portal, and keep everything else.
  */
-const PLACE_REVISIONS: Partial<Record<PlaceId, number>> = { 'red-frontier': 1 };
+const PLACE_REVISIONS: Partial<Record<PlaceId, number>> = {
+  'red-frontier': 1,
+  'frozen-outpost': 1,
+};
 
 export const revisionOf = (place: PlaceId) => PLACE_REVISIONS[place] ?? 0;
 

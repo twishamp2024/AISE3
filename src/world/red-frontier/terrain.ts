@@ -32,7 +32,7 @@ export function height(x: number, z: number): number {
   return levelGround(y, x, z, PORTAL_SITE);
 }
 
-export const distanceToPath = (x: number, z: number) => 
+export const distanceToPath = (x: number, z: number) =>
   Math.min(...PATHS.map((path) => distanceToLine(x, z, path)));
 
 export const TERRAIN: TerrainSpec = {

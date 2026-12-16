@@ -98,6 +98,29 @@ export function levelRect(current: number, x: number, z: number, area: Rect, hei
   return lerp(height, current, smoothstep(0, margin, distanceToRect(x, z, area)));
 }
 
+/** Corners of a trail that climbs: where they are, and how high. */
+export type Trail = readonly (readonly [x: number, z: number, height: number])[];
+
+/** Cuts a climbing trail into a hillside, or banks it up where the ground is low. */
+export function levelTrail(
+  current: number, x: number, z: number, trail: Trail, halfWidth: number, margin: number,
+): number {
+  let nearest = Infinity;
+  let height = current;
+  for (let i = 1; i < trail.length; i++) {
+    const [ax, az, from] = trail[i - 1];
+    const [bx, bz, to] = trail[i];
+    const [dx, dz] = [bx - ax, bz - az];
+    const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+    const distance = Math.hypot(x - ax - dx * t, z - az - dz * t);
+    if (distance < nearest) {
+      nearest = distance;
+      height = lerp(from, to, t);
+    }
+  }
+  return lerp(height, current, smoothstep(halfWidth, halfWidth + margin, nearest));
+}
+
 /**
  * A steep ridge around a place. It is too steep to climb, so the edge of the
  * world reads as landscape and not as an invisible wall.

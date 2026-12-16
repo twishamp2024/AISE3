@@ -21,10 +21,14 @@ interface MotesProps {
   /** Metres per second. Snow falls, dust blows sideways, spores rise. */
   drift?: readonly [x: number, y: number, z: number];
   sway?: number;
+  /** How far indoors a point is. Nothing drifts where this is above zero. */
+  shelter?: (x: number, y: number, z: number) => number;
 }
 
 /** Small facets adrift in the air, always around the explorer. */
-export function Motes({ color, count = 46, size = 0.028, drift = [0.25, 0, 0], sway = 0.4 }: MotesProps) {
+export function Motes({
+  color, count = 46, size = 0.028, drift = [0.25, 0, 0], sway = 0.4, shelter,
+}: MotesProps) {
   const mesh = useRef<InstancedMesh>(null);
   const geometry = useDisposable(() => new TetrahedronGeometry(size));
   const material = useDisposable(() => new MeshBasicMaterial({ color }));
@@ -56,7 +60,8 @@ export function Motes({ color, count = 46, size = 0.028, drift = [0.25, 0, 0], s
       );
       const near = point.distanceTo(camera.position);
       matrix.makeRotationY(travelled + phase);
-      matrix.scale(scale.setScalar(smoothstep(CLEAR_OF_CAMERA / 2, CLEAR_OF_CAMERA, near)));
+      const indoors = shelter && shelter(point.x, point.y, point.z) > 0;
+      matrix.scale(scale.setScalar(indoors ? 0 : smoothstep(CLEAR_OF_CAMERA / 2, CLEAR_OF_CAMERA, near)));
       matrix.setPosition(point);
       mesh.current!.setMatrixAt(index, matrix);
     });

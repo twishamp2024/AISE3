@@ -4,23 +4,24 @@ A peaceful, low-poly 3D exploration game for the browser: five small dimensions
 joined by portals. There are no enemies, timers or missions.
 
 **Status: milestone 3, filling in the dimensions.** The Nexus, portals, the
-destination hologram, the vortex, and saving all work. **Forgotten Ruins** and
-**Red Frontier** have all their planned areas.
+destination hologram, the vortex, and saving all work. **Forgotten Ruins**,
+**Red Frontier** and **Frozen Outpost** have all their planned areas.
 
-The other three dimensions are **first versions**. Each has its terrain,
+The other two dimensions are **first versions**. Each has its terrain,
 atmosphere, plants and one landmark. Still missing:
 
 | Dimension | Built | Not built yet |
 | --- | --- | --- |
 | Forgotten Ruins | Temple, corridor, courtyard, underground chamber, eastern remains, jungle | Nothing from the original plan |
 | Red Frontier | Settlement, watchtower, desert, rock formations, paths | Nothing from the original plan |
-| Frozen Outpost | Cabin exterior, frozen lake, snowy forest | Cabin interior, mountain viewpoint |
+| Frozen Outpost | Research cabin inside and out, frozen lake, mountain trail and viewpoint, snowy forest | Nothing from the original plan |
 | Iron District | Factory exterior, railway, storage tanks | Factory interior, machinery, control room |
 | Unknown Planet | Landing pod, strange plants, rock formations | Unfamiliar structures |
 
 Forgotten Ruins has five things to inspect and three braziers to light. Red
-Frontier has four things to inspect, three lanterns and a working wind pump. The
-other dimensions have none yet. Lights and the pump reset when you leave: only
+Frontier has four things to inspect, three lanterns and a working wind pump. Frozen
+Outpost has five things to inspect, a door, a stove and a lantern. The other
+dimensions have none yet. Lights, doors and the pump reset when you leave: only
 your position and visited places are saved. Photography, the journal, inventory
 and audio are not started.
 
@@ -138,8 +139,12 @@ into a pit, and the paving is the chamber's ceiling. The sizes in
 `world/forgotten-ruins/courtyardLayout.ts` keep the sides of the pit out of sight,
 and `tests/ruins.test.ts` checks them.
 
-**Soft light dims indoors.** A place can give its atmosphere a `shelter` function
-that says how enclosed a point is.
+**Soft light dims indoors, and snow stays out.** A place can give its atmosphere
+and its drifting motes a `shelter` function that says how enclosed a point is.
+
+**Mountain trails are part of the terrain.** `levelTrail` cuts a climbing path into
+a hillside from a list of corners and heights. `tests/outpost.test.ts` checks that
+the one in Frozen Outpost is never too steep to walk.
 
 ### Add something to interact with
 
