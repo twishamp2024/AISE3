@@ -1,0 +1,41 @@
+import { loadGame } from '@/systems/save/saveGame';
+import { useSessionStore } from '@/systems/session/sessionStore';
+import { isPlaceId, type PlaceId } from './catalogue';
+import { loadPlace } from './loadPlace';
+import type { Arrival } from './place';
+import { usePlaceStore } from './placeStore';
+
+/** Development only: `?place=glade` opens a place directly. */
+function requestedPlace(): PlaceId | null {
+  if (!import.meta.env.DEV) return null;
+  const id = new URLSearchParams(window.location.search).get('place');
+  return isPlaceId(id) ? id : null;
+}
+
+let started = false;
+
+/** Puts the explorer back where they left off, or in the Nexus. */
+export async function startGame(): Promise<void> {
+  if (started) return;
+  started = true;
+
+  const save = await loadGame();
+  const requested = requestedPlace();
+  let id: PlaceId = 'nexus';
+  let arrival: Arrival = { by: 'start' };
+  if (requested) {
+    id = requested;
+  } else if (save) {
+    id = save.place;
+    arrival = { by: 'resume', pose: save.pose };
+    useSessionStore.getState().setReturning(true);
+  }
+
+  try {
+    const definition = await loadPlace(id);
+    if (save) usePlaceStore.getState().restoreVisited(save.visited);
+    usePlaceStore.getState().enter(id, definition, arrival);
+  } catch {
+    useSessionStore.getState().setStartFailed(true);
+  }
+}

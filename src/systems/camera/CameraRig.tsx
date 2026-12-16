@@ -1,0 +1,172 @@
+import { useFrame, useThree } from '@react-three/fiber';
+import { useRapier } from '@react-three/rapier';
+import { useEffect, useMemo, useRef } from 'react';
+import { Euler, Quaternion, type PerspectiveCamera } from 'three';
+import { CAMERA } from '@/config/camera';
+import { QueryGroup } from '@/config/collisionGroups';
+import { FrameOrder } from '@/config/frameOrder';
+import { angleDelta, damp, dampAngle, lerp, moveTowards, smoothstep } from '@/lib/math';
+import { input } from '@/systems/input/inputManager';
+import { setExplorerVisible } from '@/systems/player/explorerMaterial';
+import { playerState } from '@/systems/player/playerState';
+import { hasControl } from '@/systems/session/control';
+import { useSessionStore } from '@/systems/session/sessionStore';
+import { clampPitch, nextClearDistance, viewDirection, zoomBy, type Vec3 } from './cameraMath';
+import { cameraShot } from './cameraShot';
+import { cameraState } from './cameraState';
+import { useCameraStore } from './cameraStore';
+
+const IDENTITY = { x: 0, y: 0, z: 0, w: 1 };
+
+/** The title screen circles the explorer slowly from a little further away. */
+const TITLE_ORBIT = { radiansPerSecond: 0.05, distance: 7.5 };
+
+/** A dropped frame should not make the switch skip its transition. */
+const MAX_FRAME_TIME = 0.05;
+
+/** Seconds to move into or out of a framed view. */
+const SHOT_DURATION = 0.55;
+
+const shotRotation = new Quaternion();
+const shotEuler = new Euler(0, 0, 0, 'YXZ');
+
+function readLookInput(dt: number): void {
+  const look = input.consumeLook();
+  const wheel = input.consumeZoom();
+  const toggle = input.consumePress('togglePerspective');
+  const recentre = input.consumePress('resetCamera');
+  // Input is read even when it is ignored, so it cannot pile up behind a panel.
+  if (!hasControl()) return;
+
+  if (toggle) useCameraStore.getState().togglePerspective();
+  const { perspective } = useCameraStore.getState();
+  if (perspective === 'third') {
+    cameraState.zoomTarget = zoomBy(cameraState.zoomTarget, wheel);
+    if (recentre) cameraState.resetting = true;
+  } else {
+    cameraState.resetting = false;
+  }
+
+  if (look.x !== 0 || look.y !== 0) {
+    cameraState.resetting = false;
+    cameraState.yaw -= look.x * CAMERA.sensitivity;
+    cameraState.pitch -= look.y * CAMERA.sensitivity;
+  }
+
+  if (cameraState.resetting) {
+    const { defaultPitch } = CAMERA.thirdPerson;
+    cameraState.yaw = dampAngle(cameraState.yaw, playerState.heading, CAMERA.resetRate, dt);
+    cameraState.pitch = damp(cameraState.pitch, defaultPitch, CAMERA.resetRate, dt);
+    if (Math.abs(angleDelta(cameraState.yaw, playerState.heading)) < 0.005) {
+      cameraState.resetting = false;
+    }
+  }
+}
+
+/**
+ * One camera for both perspectives. They share an anchor and a view direction
+ * and differ only in how far back the camera sits, so switching is a dolly.
+ */
+export function CameraRig() {
+  const camera = useThree((state) => state.camera) as PerspectiveCamera;
+  const { world, rapier } = useRapier();
+  const ball = useMemo(() => new rapier.Ball(CAMERA.collisionRadius), [rapier]);
+  const anchorHeight = useRef<number | null>(null);
+
+  useEffect(() => {
+    camera.rotation.order = 'YXZ';
+    return () => setExplorerVisible(true);
+  }, [camera]);
+
+  // Leaving the title screen swings the camera behind the explorer.
+  useEffect(
+    () =>
+      useSessionStore.subscribe((state, previous) => {
+        if (previous.phase === 'title' && state.phase !== 'title') cameraState.resetting = true;
+      }),
+    [],
+  );
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, MAX_FRAME_TIME);
+    if (useSessionStore.getState().phase === 'title') {
+      cameraState.yaw += TITLE_ORBIT.radiansPerSecond * dt;
+      return;
+    }
+    readLookInput(dt);
+  }, FrameOrder.look);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, MAX_FRAME_TIME);
+    const onTitle = useSessionStore.getState().phase === 'title';
+    const target = useCameraStore.getState().perspective === 'third' ? 1 : 0;
+    cameraState.blend = moveTowards(cameraState.blend, target, dt / CAMERA.switchDuration);
+    cameraState.pitch = clampPitch(cameraState.pitch, cameraState.blend);
+    const blend = smoothstep(0, 1, cameraState.blend);
+
+    const { position } = playerState;
+    const height = position.y + CAMERA.anchorHeight;
+    // Snap on the first frame and after a respawn instead of gliding there.
+    const snap = anchorHeight.current === null || Math.abs(height - anchorHeight.current) > 3;
+    anchorHeight.current = snap
+      ? height
+      : damp(anchorHeight.current!, height, CAMERA.heightSmoothing, dt);
+    const anchor = { x: position.x, y: anchorHeight.current, z: position.z };
+
+    const direction = viewDirection(cameraState.yaw, cameraState.pitch);
+    const wanted = onTitle ? TITLE_ORBIT.distance : cameraState.zoomTarget;
+    cameraState.zoom = damp(cameraState.zoom, wanted, onTitle ? 100 : CAMERA.zoomSmoothing, dt);
+    cameraState.clearDistance = nextClearDistance(
+      cameraState.clearDistance,
+      sweep(anchor, direction, cameraState.zoom, QueryGroup.cameraSolids),
+      sweep(anchor, direction, cameraState.zoom, QueryGroup.cameraFoliage),
+      dt,
+    );
+
+    const distance = cameraState.clearDistance * blend;
+    camera.position.set(
+      anchor.x - direction.x * distance,
+      anchor.y - direction.y * distance,
+      anchor.z - direction.z * distance,
+    );
+    camera.rotation.set(cameraState.pitch, cameraState.yaw, 0);
+
+    const shotTarget = cameraShot.active ? 1 : 0;
+    cameraShot.weight = moveTowards(cameraShot.weight, shotTarget, dt / SHOT_DURATION);
+    const shot = smoothstep(0, 1, cameraShot.weight);
+    if (shot > 0) {
+      camera.position.lerp(cameraShot.position, shot);
+      shotRotation.setFromEuler(shotEuler.set(0, cameraShot.yaw, 0));
+      camera.quaternion.slerp(shotRotation, shot);
+    }
+
+    const ownFov = lerp(CAMERA.firstPerson.fov, CAMERA.thirdPerson.fov, blend);
+    const fov = lerp(ownFov, CAMERA.thirdPerson.fov, shot);
+    if (camera.fov !== fov) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+    camera.updateMatrixWorld();
+    // A framed view passes the explorer, so the body would block it.
+    setExplorerVisible(distance > CAMERA.hideBodyWithin && shot < 0.3);
+  }, FrameOrder.camera);
+
+  /** Sweeps a ball backwards from the explorer to find how far it can travel. */
+  function sweep(anchor: Vec3, direction: Vec3, wanted: number, against: number): number {
+    const backwards = { x: -direction.x, y: -direction.y, z: -direction.z };
+    const hit = world.castShape(
+      anchor,
+      IDENTITY,
+      backwards,
+      ball,
+      0,
+      wanted,
+      true,
+      undefined,
+      against,
+    );
+    return hit ? hit.time_of_impact : wanted;
+  }
+
+  return null;
+}

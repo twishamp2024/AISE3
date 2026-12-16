@@ -1,0 +1,163 @@
+# The Infinite Elsewhere
+
+A peaceful, low-poly 3D exploration game for the browser: five small dimensions
+joined by portals. There are no enemies, timers or missions.
+
+**Status: milestone 2, portal travel.** The Nexus, portals, the destination
+hologram, the vortex, and saving all work.
+
+The five dimensions are **first versions**. Each has its terrain, atmosphere,
+plants and one landmark. Still missing:
+
+| Dimension | Built | Not built yet |
+| --- | --- | --- |
+| Forgotten Ruins | Temple, jungle | Stone corridors, courtyard, underground chamber |
+| Red Frontier | Watchtower, desert, rock formations, path | Abandoned settlement |
+| Frozen Outpost | Cabin exterior, frozen lake, snowy forest | Cabin interior, mountain viewpoint |
+| Iron District | Factory exterior, railway, storage tanks | Factory interior, machinery, control room |
+| Unknown Planet | Landing pod, strange plants, rock formations | Unfamiliar structures |
+
+Nothing in the dimensions can be inspected yet. Photography, the journal,
+inventory and audio are not started.
+
+## Run it
+
+Needs Node 22.12 or newer and a desktop browser.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run check` | Type-check, lint and unit tests |
+| `npm run build` | Type-check and build to `dist/` |
+| `npm run preview` | Serve the production build |
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| W A S D | Walk, relative to the camera |
+| Mouse | Look around |
+| Shift | Run |
+| Space | Jump |
+| E | Interact, or close a panel |
+| V | Switch first and third person |
+| Wheel | Zoom in third person |
+| C | Bring the third-person camera behind you |
+| Esc | Pause, or close a panel |
+
+At a portal, press E, choose a world, then select Travel here. The hologram also
+works with Tab, Space and Enter.
+
+If a browser refuses pointer lock, hold a mouse button to look around instead.
+
+## Project structure
+
+```text
+src/
+  app/          Canvas, physics world, screen switching
+  config/       Tuning: player, camera, collision groups, frame order
+  art/          Palette, shared materials, code-built geometry helpers
+  lib/          Small pure maths helpers
+  systems/
+    input/        DOM events to game actions
+    session/      Title, exploring and paused states; pointer lock
+    player/       The player entity, movement, character model and animation
+    camera/       One rig for both perspectives
+    interaction/  Finding, highlighting and using objects
+    dimensions/   Catalogue of places, loading them, and where you arrive
+    portals/      The gate, hologram, vortex and the journey between places
+    save/         Autosave to IndexedDB
+  ui/           Title, HUD, travel panel, inspection panel, pause screen
+  world/
+    shared/       Reusable pieces: terrain, sky, plants, clouds, instancing, blocks
+    nexus/        The hub, with five portals
+    <dimension>/  One folder per dimension
+    glade/        The milestone 1 island, kept for testing
+tests/          Unit tests for the pure logic
+```
+
+Inventory and audio will each get their own folder when they are built. There are
+no empty placeholders for them.
+
+## How it works
+
+**State lives in two places.** Zustand stores hold things the interface shows,
+such as the perspective or the current prompt. Anything that changes every frame
+(`playerState`, `cameraState`) is a plain object that systems read in the frame
+loop, so moving around never re-renders React.
+
+**Each frame runs in a fixed order**, set in `src/config/frameOrder.ts`: look,
+physics, character, camera, interaction, draw. Physics steps at 60 Hz and is
+interpolated, so motion stays smooth at any refresh rate.
+
+**Both perspectives are one camera.** They share an anchor point at eye height
+and one view direction. They differ only in how far back the camera sits, so V
+moves it along a straight line for 250 ms and nothing about the player changes.
+
+**Camera collision** sweeps a small ball from the explorer towards the camera. It
+pulls in at once for anything solid, glides in behind leaves, and eases back out.
+High canopies affect only the camera. The edges of each place and the bridge rails
+block only the explorer.
+
+**A journey is a small state machine** in `src/systems/portals/journey.ts`:
+choosing, departing, crossing, arriving. It is pure and unit-tested.
+`TravelDirector` runs it and swaps places while the vortex covers the view. The
+destination downloads during the departure. If that fails, you return to the
+hologram with a message and can try again.
+
+**One place exists at a time.** Leaving unmounts it, which frees its geometry and
+colliders. Each place is its own download of a few kilobytes.
+
+**The game saves itself** every three seconds, and when you pause or hide the
+page. It stores where you stand and which places you have visited. A dimension can
+only be left through its one portal, so returning always starts there. The exact
+spot is restored when you reload the page.
+
+**Everything visible is made in code.** Colour is stored in the vertices, so most
+of the world shares one material and repeated objects are instanced.
+
+### Add something to interact with
+
+```tsx
+<Interactable id="glade.well" prompt="Look into the well" position={[4, 1.5, 2]} onInteract={...}>
+  <mesh ... />
+</Interactable>
+```
+
+Keep each `id` unique and stable, because saved progress will refer to it.
+
+### Add a place
+
+1. Add its id, name, description and colour to `systems/dimensions/catalogue.ts`.
+2. Make `src/world/<id>/` and default-export a `PlaceDefinition` from `index.ts`.
+   `src/world/red-frontier` is a good one to copy.
+3. Register the import in `systems/dimensions/loadPlace.ts`.
+
+Build from the pieces in `world/shared`, and create geometry with `useDisposable`
+so it is freed when the player leaves. If you change the shape of a place, raise
+`SAVE_VERSION` so nobody resumes inside a new wall.
+
+## Decisions and trade-offs
+
+- **Kinematic character controller**, not a physics-driven capsule. It gives
+  precise steps, slopes and stopping, but the explorer cannot push loose objects
+  unless that is added on purpose.
+- **No model or texture files.** `CLAUDE.md` rules out external assets, so there
+  is no GLTF pipeline. Detailed shapes take more code to make.
+- **TypeScript 6, not 7.** `typescript-eslint` does not support version 7 yet.
+- **Adaptive resolution.** Pixel ratio drops on slower graphics hardware and
+  recovers when there is headroom.
+
+In development, `?place=red-frontier` opens a place directly. `?place=glade` opens
+the original island, which no portal leads to.
+
+In development, `window.elsewhere` exposes live state for testing. It is left out
+of production builds.
