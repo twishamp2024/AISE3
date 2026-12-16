@@ -3,7 +3,52 @@
 A peaceful, low-poly 3D exploration game for the browser: five small dimensions
 joined by portals. There are no enemies, timers or missions.
 
-**Status: milestone 3, filling in the dimensions.** The Nexus, portals, the
+## Play it in your browser
+
+There is no online version yet, so the game runs from your own computer. It is free,
+needs no account, and takes a few minutes to set up the first time.
+
+**You need** a desktop or laptop with a keyboard and mouse. Chrome is the only
+browser tested so far. Phones and tablets are not supported.
+
+1. **Install Node.js**, the free program that runs the game. Get the version marked
+   LTS from [nodejs.org](https://nodejs.org). It must be 22.12 or newer.
+2. **Download the game.** Get the
+   [ZIP file](https://github.com/twishamp2024/AISE3/archive/refs/heads/main.zip)
+   and unzip it. You will have a folder called `AISE3-main`.
+3. **Open a terminal in that folder.** On Windows, open the folder, type `cmd` in the
+   address bar and press Enter. On a Mac, open Terminal, type `cd` and a space, drag
+   the folder onto the window and press Return.
+4. **Install the game's parts.** You only do this once, and it needs the internet.
+   Lines marked `warn` are harmless:
+
+   ```bash
+   npm install
+   ```
+
+5. **Start the game:**
+
+   ```bash
+   npm run dev
+   ```
+
+6. **Open the address it prints** in your browser, usually
+   [http://localhost:5173](http://localhost:5173). Keep the terminal open while you
+   play.
+
+To stop, press Ctrl + C in the terminal. To play again, repeat steps 3, 5 and 6. The
+game saves your place in that browser. See [Controls](#controls) for the keys.
+
+| If this happens | Try this |
+| --- | --- |
+| `npm` is not found | Install Node.js, then close the terminal and open a new one |
+| `package.json` is not found | The terminal is in the wrong folder. Repeat step 3 with the folder that contains `package.json` |
+| The page does not load | Check the terminal is still open, and use the exact address it printed |
+| The game is blank or very slow | Turn on hardware acceleration in your browser's settings, then restart the browser |
+
+## Status
+
+**Milestone 3, filling in the dimensions.** The Nexus, portals, the
 destination hologram, the vortex, and saving all work. **Forgotten Ruins**,
 **Red Frontier**, **Frozen Outpost** and **Unknown Planet** have all their planned
 areas.
@@ -27,17 +72,7 @@ and flowers that shut when you hurry. Iron District has none yet. Lights, doors,
 stones and the pump reset when you leave: only your position and visited places are
 saved. Photography, the journal, inventory and audio are not started.
 
-## Run it
-
-Needs Node 22.12 or newer and a desktop browser.
-
-```bash
-npm install
-```
-
-```bash
-npm run dev
-```
+## Development commands
 
 | Command | What it does |
 | --- | --- |
