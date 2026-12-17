@@ -72,7 +72,7 @@ their planned areas:
 | --- | --- |
 | Forgotten Ruins | Temple, corridor, courtyard, underground chamber, eastern remains, jungle |
 | Red Frontier | Settlement, a well that can be climbed down, watchtower, desert, rock formations, paths |
-| Frozen Outpost | Research cabin inside and out, frozen lake, mountain trail and viewpoint, snowy forest |
+| Frozen Outpost | Research cabin inside and out, with a radio and a bunk to use, frozen lake, mountain trail and viewpoint, snowy forest |
 | Iron District | Factory inside and out, machinery, control room, railway and signal, storage tanks |
 | Unknown Planet | Landing pod, stone circle, ribbed passage and chamber, hanging stair, strange plants, rock formations |
 
@@ -151,6 +151,10 @@ fail, the website keeps its last working version.
 
 At a rope, press E to climb. You can look around on the way, and pause.
 
+On the bunk in Frozen Outpost, press E, choose Sit or Lie down, and press E again to get
+up. The radio on the desk works with the mouse, or with Tab, Enter and the arrow keys. It
+keeps playing after you step away from it, and stops when you leave the world.
+
 At a portal, press E, choose a world, then select Travel here. The hologram also
 works with Tab, Space and Enter.
 
@@ -171,13 +175,15 @@ src/
     camera/       One rig for both perspectives
     interaction/  Finding, highlighting and using objects
     climbing/     Ropes and ladders, within a place or from one place to another
+    resting/      Sitting and lying down, and getting up again
     dimensions/   Registry of places, loading them, and where you arrive
     extensions/   How content is registered, started, stopped and told about events
     portals/      The gate, hologram, vortex and the journey between places
     photography/  The explorer's camera, taking photos and storing them
     journal/      What the explorer has inspected, and how it is grouped into pages
     inventory/    The things you can carry: their models, what each does, and the bag
-    audio/        Sound made in code: the mixer, each kind of sound, footsteps, settings
+    audio/        Sound made in code: the mixer, each kind of sound, footsteps, settings.
+                  Also the radio, which plays recordings through the same mixer
     save/         Autosave to IndexedDB
   base/         What every world shares: the journal and bag panels, and common sounds
   modding/      Reads mods, which are JSON, and builds worlds, items and sounds from them
@@ -191,6 +197,7 @@ src/
     well/         The well's shaft and rope, which both of its worlds build
     glade/        The milestone 1 island, kept for testing
 mods/           Two example mods, which the game does not include
+songs/          The recordings that the cabin's radio plays
 templates/      Two small mods to start your own from
 tools/          Puts the mods on the website as zips when the game is built
 docs/           Guides for players, mod makers and developers
@@ -255,13 +262,18 @@ in the world's `content.ts`, and place a `Find`.
 there restarts at its portal, so they never wake up inside a new wall. Everything
 else they have is kept. If a place is missing altogether, they restart in the Nexus.
 
-**Every sound is made in code too.** There are no audio files. `waveforms.ts` and
+**Every sound is made in code too,** apart from the songs on the radio. `waveforms.ts` and
 `loops.ts` work out raw sound as numbers, `voices.ts` shapes short sounds, and
 `soundEngine.ts` mixes them through a limiter so nothing can startle. Each place
 describes its wind, chords, calls and ground in its own `soundscape.ts`, and any sound
 only it uses in `sounds.ts`. Indoors, the
 `shelter` function muffles the world outside. To make an object hum or crackle, put a
 `SoundSource` inside it. To give an `Interactable` a sound when used, set its `sound`.
+
+**The radio plays every recording in `songs/`,** in the order of their names, and makes each
+title from the file name. To change what it plays, add, remove or rename files there. One
+media element streams one song at a time through the same mixer as everything else, so two
+can never overlap, the game's volume and mute apply, and nothing downloads before Play.
 
 **Everything visible is made in code.** Colour is stored in the vertices, so most
 of the world shares one material and repeated objects are instanced.

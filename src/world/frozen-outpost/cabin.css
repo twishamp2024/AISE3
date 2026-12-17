@@ -1,0 +1,164 @@
+/* What belongs to the cabin is made of its planks, steel and brass. The shared
+   buttons and sliders take their colours from here. */
+.cabin-panel {
+  --deep: #2b2733;
+  --deep-facet: #453a3f;
+  --mist: #f2e2c0;
+  --mist-soft: #dcc7a2;
+  --marigold: #e3ad4f;
+  --marigold-shade: #c98f3d;
+
+  position: fixed;
+  z-index: 5;
+  color: var(--mist);
+  background:
+    linear-gradient(rgb(43 39 51 / 0.45) 2px, transparent 2px) 0 0 / 100% 3.1rem,
+    linear-gradient(160deg, #6f4b3a, #573a30 70%);
+  clip-path: polygon(0 0.9rem, 1.3rem 0, 100% 0, 100% calc(100% - 1.3rem), calc(100% - 0.9rem) 100%, 0 100%);
+  animation: warm-up 200ms ease-out;
+}
+
+.cabin-panel h2 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.cabin-panel .quiet kbd {
+  margin-left: 0.4rem;
+}
+
+/* Radio */
+
+.radio {
+  right: clamp(1rem, 5vw, 5rem);
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  gap: 0.9rem;
+  width: min(21rem, calc(100% - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 1.4rem 1.6rem 1.5rem;
+  overflow-y: auto;
+}
+
+.radio-dial {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.8rem 1rem;
+  font-size: 0.9375rem;
+  color: var(--mist-soft);
+  background: var(--deep);
+  border: 3px solid #7b8894;
+  border-bottom-color: #555f6b;
+  border-right-color: #555f6b;
+}
+
+.radio-dial .radio-title {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: #ffb347;
+  overflow-wrap: anywhere;
+}
+
+.radio .sound {
+  grid-template-columns: 3.6rem 1fr 2.4rem;
+}
+
+.radio .sound label {
+  margin-right: 0;
+}
+
+.radio .sound span {
+  text-align: right;
+}
+
+.radio .sound input:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.radio-knobs {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+}
+
+.radio-knobs button {
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  padding: 0;
+  color: var(--deep);
+  background: linear-gradient(135deg, #a3aeb8 50%, #7b8894 50.5%);
+  border: 0;
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  cursor: pointer;
+}
+
+.radio-knobs .radio-play {
+  width: 3.7rem;
+  height: 3.7rem;
+  background: linear-gradient(135deg, var(--marigold) 50%, var(--marigold-shade) 50.5%);
+}
+
+.radio-knobs button:hover:not(:disabled),
+.radio-knobs button:focus-visible {
+  outline: none;
+  background: var(--mist);
+}
+
+.radio-knobs button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.radio-knobs svg {
+  width: 45%;
+  fill: currentcolor;
+}
+
+.radio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.3rem 1rem;
+}
+
+/* Bunk */
+
+.bunk {
+  left: 50%;
+  bottom: 9vh;
+  translate: -50% 0;
+  display: grid;
+  gap: 0.8rem;
+  max-width: calc(100% - 2rem);
+  padding: 1rem 1.5rem 1.2rem;
+}
+
+.bunk-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.1rem;
+}
+
+.bunk .action {
+  padding: 0.5rem 1.4rem 0.5rem 1.2rem;
+}
+
+@keyframes warm-up {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cabin-panel {
+    animation: none;
+  }
+}

@@ -11,16 +11,13 @@ import { Blocks, type Block } from '@/world/shared/Blocks';
 import { Flames } from '@/world/shared/Flames';
 import { Lantern } from '@/world/shared/Lantern';
 import { Smoke } from '@/world/shared/Smoke';
+import { Bunk } from './Bunk';
+import { DESK } from './cabinLayout';
+import { Radio } from './Radio';
 
-const DESK = { x: 1.5, z: -2.08, top: 0.78 };
 const RACK = { x: 3.12, z: 0.5, length: 2.1 };
 
 const FURNITURE: Block[] = [
-  // Bunk, with a folded blanket
-  { at: [-2.85, 0, 1.45], size: [1.05, 0.42, 2.05], color: PALETTE.woodDark },
-  { at: [-2.85, 0.42, 1.45], size: [0.98, 0.14, 1.96], color: PALETTE.canvas },
-  { at: [-2.85, 0.5, 1.15], size: [1.04, 0.12, 1.3], color: PALETTE.scarf, solid: false },
-  { at: [-2.85, 0.56, 2.15], size: [0.75, 0.15, 0.4], color: PALETTE.snowField, solid: false },
   // Table by the window, with two stools and two mugs
   { at: [-0.9, 0.7, 0.95], size: [1.15, 0.08, 0.8], color: PALETTE.wood },
   { at: [-0.9, 0, 0.95], size: [0.16, 0.7, 0.16], color: PALETTE.woodDark },
@@ -102,14 +99,6 @@ const CHART: Block[] = [
   { at: [0.08, 0.14, 0.045], size: [0.13, 0.03, 0], sides: 8, tilt: [Math.PI / 2, 0], color: PALETTE.scarf, solid: false },
 ];
 
-const RADIO: Block[] = [
-  { at: [0, 0, 0], size: [0.72, 0.4, 0.34], color: PALETTE.steel },
-  { at: [-0.14, 0.1, 0.16], size: [0.34, 0.22, 0.04], color: PALETTE.ink, solid: false },
-  { at: [0.2, 0.22, 0.16], size: [0.13, 0.05, 0], sides: 8, tilt: [Math.PI / 2, 0], color: PALETTE.brass, solid: false },
-  { at: [0.2, 0.08, 0.16], size: [0.08, 0.05, 0], sides: 8, tilt: [Math.PI / 2, 0], color: PALETTE.brass, solid: false },
-  { at: [0.3, 0.4, -0.1], size: [0.02, 0.6, 0.02], color: PALETTE.steelDark, solid: false },
-];
-
 function Stove({ lit, onToggle }: { lit: boolean; onToggle: () => void }) {
   return (
     <Interactable
@@ -150,27 +139,11 @@ export function CabinInterior({ chimneyTop }: { chimneyTop: readonly [number, nu
       <mesh geometry={pencils} material={facetMaterial} castShadow />
       <Stove lit={fire} onToggle={() => setFire(!fire)} />
       <Smoke position={chimneyTop} rising={fire} />
-      {/* Over the edge of the bunk */}
-      <Find item="scarf" id="frozen-outpost.scarf" position={[-2.54, 0.68, 1.1]} rotation={Math.PI / 2} />
+      {/* Over the edge of the bunk, at the foot, clear of anyone resting on it */}
+      <Find item="scarf" id="frozen-outpost.scarf" position={[-2.52, 0.68, 0.72]} rotation={Math.PI / 2} />
       <Lantern id="frozen-outpost.lantern" position={[-0.9, 2, 0.4]} intensity={5} startsLit />
-      <Inspectable
-        id="frozen-outpost.radio"
-        prompt="Listen to the radio"
-        position={[2.05, DESK.top, -2.15]}
-        rotation={-0.2}
-        focusOffset={[0, 0.25, 0.1]}
-        bodyRadius={0.6}
-        markerOffset={0.45}
-        inspection={{
-          title: 'The radio',
-          text: [
-            'Soft static. Then, a long way off, somebody reading out the weather: light rain over the ruins, clear skies on the frontier, two moons tonight.',
-            'They finish the way they must finish every night. “And at the outpost, snow. Sleep well, whoever is there.”',
-          ],
-        }}
-      >
-        <Blocks blocks={RADIO} />
-      </Inspectable>
+      <Bunk />
+      <Radio />
       <Inspectable
         id="frozen-outpost.ice-cores"
         prompt="Study the ice cores"

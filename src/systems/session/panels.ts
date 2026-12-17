@@ -6,7 +6,7 @@ import { captureMouse, releaseMouse } from './pointerLock';
 /** Closes whichever panel is open and hands the mouse back to the game. */
 export function closePanel(): void {
   if (useTravelStore.getState().phase === 'choosing') useTravelStore.getState().close();
-  useInteractionStore.getState().closeInspection();
+  useInteractionStore.getState().close();
   usePanelStore.getState().setOpen(null);
   captureMouse();
 }

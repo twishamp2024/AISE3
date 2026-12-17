@@ -10,7 +10,7 @@ import { Viewfinder } from './Viewfinder';
 /** Kept almost empty on purpose, so the world has the screen to itself. */
 export function Hud() {
   const focus = useInteractionStore((state) => state.focus);
-  const inspecting = useInteractionStore((state) => state.inspection !== null);
+  const inspecting = useInteractionStore((state) => state.inspection !== null || state.controls !== null);
   const reading = usePanelStore((state) => state.open !== null);
   const firstPerson = useCameraStore((state) => state.perspective === 'first');
   const dragging = useSessionStore((state) => state.lookMode === 'drag');

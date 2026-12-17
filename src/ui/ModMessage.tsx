@@ -14,7 +14,7 @@ export function ModMessage() {
   const message = useMessageStore((state) => state.message);
   const clear = useMessageStore((state) => state.clear);
   const exploring = useSessionStore((state) => state.phase === 'exploring');
-  const inspecting = useInteractionStore((state) => state.inspection !== null);
+  const inspecting = useInteractionStore((state) => state.inspection !== null || state.controls !== null);
   const reading = usePanelStore((state) => state.open !== null);
   const travelling = useTravelStore((state) => state.phase !== 'idle');
   const photographing = usePhotoStore((state) => state.raised);

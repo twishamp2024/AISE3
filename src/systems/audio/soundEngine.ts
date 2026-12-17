@@ -3,6 +3,7 @@ import { lerp } from '@/lib/math';
 import type { Surface } from './footing';
 import { makeLoop } from './loops';
 import { createMixer, OPEN_AIR, type Mixer } from './mixer';
+import { Music, type MusicEvents } from './music';
 import type { SoundSourceState } from './soundSources';
 import { loops, voices } from './sounds';
 import { Soundscape, type SoundscapeSpec } from './soundscape';
@@ -39,6 +40,7 @@ export class SoundEngine {
   private heard = false;
   private readonly loops = new Map<string, AudioBuffer>();
   private readonly sources = new Map<SoundSourceState, PlayingSource>();
+  private music: Music | null = null;
   private vortex: { gain: GainNode; tone: BiquadFilterNode } | null = null;
   private readonly targets = new WeakMap<AudioParam, number>();
   private volume = 1;
@@ -55,6 +57,7 @@ export class SoundEngine {
       this.startSoundscape();
     }
     if (this.context.state !== 'running') void this.context.resume().catch(() => {});
+    this.music?.release();
   }
 
   get awake(): boolean {
@@ -63,10 +66,12 @@ export class SoundEngine {
 
   /** Saves power while the page is hidden. */
   sleep(): void {
+    this.music?.hold();
     if (this.context?.state === 'running') void this.context.suspend().catch(() => {});
   }
 
   close(): void {
+    this.closeMusic();
     void this.context?.close().catch(() => {});
     this.context = this.mixer = this.soundscape = this.vortex = null;
     this.sources.clear();
@@ -88,6 +93,19 @@ export class SoundEngine {
     this.soundscape?.stop(0.8);
     this.soundscape = null;
     this.startSoundscape();
+  }
+
+  /** Somewhere to play recordings, which take turns. Null if there is no sound yet. */
+  openMusic(position: readonly [number, number, number], events: MusicEvents): Music | null {
+    if (!this.context || !this.mixer) return null;
+    this.closeMusic();
+    this.music = new Music(this.context, this.mixer.nearby, position, events);
+    return this.music;
+  }
+
+  closeMusic(): void {
+    this.music?.close();
+    this.music = null;
   }
 
   /** Fades the current place in or out, for example during a journey. */

@@ -20,6 +20,8 @@ import { input } from '@/systems/input/inputManager';
 import type { Pose } from '@/systems/dimensions/place';
 import { isUsing } from '@/systems/inventory/bagStore';
 import { travelState } from '@/systems/portals/travelState';
+import { abandonRest, eyesMoved, stepRest } from '@/systems/resting/rester';
+import { isResting } from '@/systems/resting/restState';
 import { hasControl } from '@/systems/session/control';
 import { ExplorerModel } from './ExplorerModel';
 import { headingOf, Locomotion, moveDirection } from './locomotion';
@@ -40,6 +42,9 @@ const MOST_CLIMB_STEPS = 4;
 
 /** Pace for walking out of a portal, as a share of walking speed. */
 const STEP_OUT_PACE = 0.75;
+
+/** How quickly the eyes follow the head down to a seat, as a rate. */
+const EYE_RATE = 14;
 
 /** Wading slows the explorer gradually, from ankle to waist depth. */
 function wadingFactor(feetHeight: number, waterLevel: number | undefined): number {
@@ -69,6 +74,9 @@ export function Player({ spawn, waterLevel }: PlayerProps) {
     }
     return () => {
       playerState.body = null;
+      abandonRest();
+      playerState.rest = null;
+      playerState.eyesMoved.set(0, 0, 0);
     };
   }, [spawn, entry]);
 
@@ -94,11 +102,34 @@ export function Player({ spawn, waterLevel }: PlayerProps) {
     playerState.climb = run?.phase === 'climbing' ? { along: run.along, ...run.path.posture(run.along) } : null;
   }
 
+  /** Sits or lies down, inside whatever is solid about the furniture. */
+  function rest(dt: number): void {
+    if (!body.current) return;
+    locomotion.stop();
+    input.consumePress('jump');
+    const motion = stepRest(body.current.translation(), playerState.heading, dt);
+    if (!motion) {
+      playerState.speed = 0;
+      return;
+    }
+    const [x, y, z] = motion.position;
+    body.current.setNextKinematicTranslation({ x, y, z });
+    playerState.heading = motion.heading;
+    playerState.speed = motion.speed;
+    playerState.verticalSpeed = 0;
+    playerState.grounded = true;
+    playerState.rest = isResting() ? motion.posture : null;
+  }
+
   useBeforePhysicsStep(() => {
     if (!body.current || !collider.current || !controller.current) return;
     const dt = PHYSICS_TIMESTEP;
     if (isClimbing()) {
       climb(dt);
+      return;
+    }
+    if (isResting()) {
+      rest(dt);
       return;
     }
     const feet = body.current.translation();
@@ -175,11 +206,13 @@ export function Player({ spawn, waterLevel }: PlayerProps) {
     }
   });
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     climbSteps.current = 0;
     if (!visual.current) return;
     visual.current.getWorldPosition(playerState.position);
     visual.current.rotation.y = playerState.heading;
+    const eyes = eyesMoved(playerState.rest, playerState.heading);
+    playerState.eyesMoved.lerp(eyes, 1 - Math.exp(-EYE_RATE * Math.min(delta, 0.05)));
   }, FrameOrder.character);
 
   const halfCylinder = PLAYER.height / 2 - PLAYER.radius;

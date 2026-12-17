@@ -7,6 +7,7 @@ import { ModMessage } from '@/ui/ModMessage';
 import { PauseScreen } from '@/ui/PauseScreen';
 import { TitleScreen } from '@/ui/TitleScreen';
 import { TravelPanel } from '@/ui/TravelPanel';
+import { useInteractionStore } from '@/systems/interaction/interactionStore';
 import { panels, usePanelStore } from '@/systems/session/panelStore';
 import { useSessionStore } from '@/systems/session/sessionStore';
 import { WorldBoundary } from './WorldBoundary';
@@ -21,6 +22,7 @@ const GameCanvas = lazy<ComponentType>(() =>
 export function App() {
   const phase = useSessionStore((state) => state.phase);
   const open = usePanelStore((state) => state.open);
+  const Controls = useInteractionStore((state) => state.controls);
   const Panel = open !== null && panels.has(open) && panels.get(open).Panel;
 
   return (
@@ -38,6 +40,7 @@ export function App() {
       <ArrivalCaption />
       <ModMessage />
       <InspectionPanel />
+      {Controls && <Controls />}
       {Panel && <Panel />}
       <TravelPanel />
       <ModScreen />

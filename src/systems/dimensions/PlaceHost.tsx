@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Player } from '@/systems/player/Player';
 import { Portal } from '@/systems/portals/Portal';
+import { useInteractionStore } from '@/systems/interaction/interactionStore';
 import { blame } from '@/systems/extensions/mods';
 import { modOf } from '@/systems/extensions/ids';
 import { additionsTo } from './additions';
@@ -15,7 +16,11 @@ function CurrentPlace({ id, definition }: { id: PlaceId; definition: PlaceDefini
   const { World, portals, waterLevel } = definition;
 
   // Runs after every child has mounted, so the place is complete by now.
-  useEffect(() => usePlaceStore.getState().setReady(true), []);
+  useEffect(() => {
+    usePlaceStore.getState().setReady(true);
+    // What an object had on screen goes when the object does.
+    return () => useInteractionStore.getState().close();
+  }, []);
 
   return (
     <>

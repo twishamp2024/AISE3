@@ -14,6 +14,8 @@ import { gameEvents } from '@/systems/extensions/events';
 import { input } from '@/systems/input/inputManager';
 import { usePhotoStore } from '@/systems/photography/photoStore';
 import { playerState } from '@/systems/player/playerState';
+import { standUp } from '@/systems/resting/rester';
+import { restState } from '@/systems/resting/restState';
 import { canLook, hasControl, isPanelOpen } from '@/systems/session/control';
 import { closePanel, openPanel } from '@/systems/session/panels';
 import { panels, usePanelStore } from '@/systems/session/panelStore';
@@ -22,6 +24,8 @@ import { useSessionStore } from '@/systems/session/sessionStore';
 import { chooseFocus } from './focus';
 import { interactionTargets, type InteractionTarget } from './interactionRegistry';
 import { useInteractionStore } from './interactionStore';
+
+const RESTING = 'resting';
 
 /** Tracks what the explorer is facing, and handles E, Escape and the keys of panels. */
 export function InteractionSystem() {
@@ -55,7 +59,8 @@ export function InteractionSystem() {
 
     if (isPanelOpen()) {
       // The hologram needs a deliberate choice, so E only closes plain panels.
-      const reading = useInteractionStore.getState().inspection !== null;
+      const { inspection, controls } = useInteractionStore.getState();
+      const reading = inspection !== null || controls !== null;
       const again = asked !== undefined && asked.id === usePanelStore.getState().open;
       if (cancel || (interact && reading) || again) closePanel();
       return null;
@@ -65,13 +70,21 @@ export function InteractionSystem() {
       session.setPhase('paused');
       return null;
     }
-    if (!hasControl()) {
+    const { run } = restState;
+    if (!hasControl() && !(run && canLook())) {
       if (focus) setFocus(null);
       return null;
     }
 
     if (asked) {
       openPanel(asked.id);
+      return null;
+    }
+    // Somebody sitting down can read, but the only thing in reach is getting up.
+    if (run) {
+      const offered = run.phase === 'settling' ? { id: RESTING, prompt: run.rest.leave } : null;
+      if (offered?.prompt !== focus?.prompt) setFocus(offered);
+      if (interact) standUp();
       return null;
     }
     // Through the camera, E takes a photo instead.

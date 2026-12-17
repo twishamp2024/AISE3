@@ -75,6 +75,26 @@ the game. Your bag, journal and photos do not.
 Press Esc and use the Sound slider. Press M to turn all sound off or on. The game
 remembers what you choose.
 
+### How do I play music?
+
+There is a radio on the desk in the cabin in Frozen Outpost, ahead and to the right of the
+portal. Walk up to it and press E, then use the buttons to play, pause or change the song.
+The sliders move within the song and set the radio's own volume. The songs follow one
+another, and carry on after you step away.
+
+To hear the weather instead, select **Listen to the weather**. The music pauses for it.
+
+### Why can I not hear the radio?
+
+- Press M. All sound may be off.
+- Go back towards the cabin. The music fades as you walk away, and stops when you leave the
+  world.
+
+### Can I sit down or lie down?
+
+Yes, on the bunk in the cabin in Frozen Outpost. Press E beside it and choose **Sit** or
+**Lie down**. Stay as long as you like, and look around while you do. Press E to get up.
+
 ## Travelling
 
 ### How do I go to another world?
@@ -225,7 +245,8 @@ cannot be brought back.
 
 You do not need to. The game saves every few seconds, and whenever you pause. To be
 sure before closing it, stand still on the ground and press Esc. If you close it while
-climbing, you start again from where you last stood.
+climbing, you start again from where you last stood. If you close it while resting on the
+bunk, you start again beside it.
 
 ### What is saved?
 

@@ -12,6 +12,7 @@ import { input } from '@/systems/input/inputManager';
 import { usePhotoStore } from '@/systems/photography/photoStore';
 import { setExplorerVisible } from '@/systems/player/explorerMaterial';
 import { playerState } from '@/systems/player/playerState';
+import { steerRestView } from '@/systems/resting/restView';
 import { canLook, hasControl } from '@/systems/session/control';
 import { useSessionStore } from '@/systems/session/sessionStore';
 import { clampPitch, fovThrough, lensBy, nextClearDistance, viewDirection, zoomBy, type Vec3 } from './cameraMath';
@@ -61,6 +62,7 @@ function readLookInput(dt: number): void {
     cameraState.pitch -= look.y * sensitivity;
   }
   steerClimbView(look.x !== 0 || look.y !== 0, dt);
+  steerRestView(look.x !== 0 || look.y !== 0, toggle, dt);
 
   if (cameraState.resetting) {
     const { defaultPitch } = CAMERA.thirdPerson;
@@ -115,8 +117,8 @@ export function CameraRig() {
     cameraState.pitch = clampPitch(cameraState.pitch, cameraState.blend);
     const blend = smoothstep(0, 1, cameraState.blend);
 
-    const { position } = playerState;
-    const height = position.y + CAMERA.anchorHeight;
+    const { position, eyesMoved } = playerState;
+    const height = position.y + CAMERA.anchorHeight + eyesMoved.y;
     // Snap on the first frame and after a respawn instead of gliding there.
     const snap = anchorHeight.current === null || Math.abs(height - anchorHeight.current) > 3;
     // Between two worlds on a rope the height jumps, but nothing may seem to.
@@ -125,7 +127,7 @@ export function CameraRig() {
       ? height + carried
       : damp(anchorHeight.current!, height, CAMERA.heightSmoothing, dt);
     trailing.current = anchorHeight.current - height;
-    const anchor = { x: position.x, y: anchorHeight.current, z: position.z };
+    const anchor = { x: position.x + eyesMoved.x, y: anchorHeight.current, z: position.z + eyesMoved.z };
 
     const direction = viewDirection(cameraState.yaw, cameraState.pitch);
     const wanted = onTitle ? TITLE_ORBIT.distance : cameraState.zoomTarget;

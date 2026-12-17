@@ -1,5 +1,6 @@
 import type { RapierRigidBody } from '@react-three/rapier';
 import { Vector3 } from 'three';
+import type { Posture } from '@/systems/resting/restState';
 
 /**
  * Live state of the single player entity, shared by both perspectives.
@@ -24,5 +25,9 @@ export const playerState = {
   gloom: 0,
   /** What a climb asks of the body, or null when not on a rope. */
   climb: null as { along: number; tuck: number; reach: number } | null,
+  /** How the body is held while sitting or lying down, or null when on its feet. */
+  rest: null as Posture | null,
+  /** How far the eyes are from where they would be standing up. */
+  eyesMoved: new Vector3(),
   body: null as RapierRigidBody | null,
 };

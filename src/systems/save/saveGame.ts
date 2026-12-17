@@ -6,6 +6,7 @@ import { useBagStore } from '@/systems/inventory/bagStore';
 import { useJournalStore } from '@/systems/journal/journalStore';
 import { playerState } from '@/systems/player/playerState';
 import { useTravelStore } from '@/systems/portals/travelStore';
+import { standingBeside } from '@/systems/resting/rester';
 import { useSessionStore } from '@/systems/session/sessionStore';
 import { readValue, writeValue } from './database';
 import { isForgotten } from './forgotten';
@@ -87,10 +88,13 @@ async function saveGame(): Promise<void> {
   if (!available || !current || !ready || !exploring || !settled) return;
 
   const { position, heading } = playerState;
+  // Nobody should wake up inside a bunk, so a rest is saved as standing beside it.
+  const pose = standingBeside() ?? { position: [position.x, position.y, position.z], heading };
+  const [x, y, z] = pose.position;
   const here = {
     place: current,
     revision: revisionOf(current),
-    pose: { position: [position.x, position.y + 0.05, position.z] as [number, number, number], heading },
+    pose: { position: [x, y + 0.05, z] as [number, number, number], heading: pose.heading },
   };
   const abroad = modOf(current) !== null;
   if (!abroad) home = here;

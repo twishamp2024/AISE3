@@ -8,6 +8,8 @@ the source code. Both go through the same registries. This page says how, and wh
 | Make a mod | [Making a mod](making-mods.md), then the [reference](modding-api.md) |
 | Add official content, such as a world or an item | [What exists](#what-exists) |
 | Add a rope, a ladder or a way between two worlds | [Climbing](#climbing) |
+| Add something to sit or lie on | [Resting](#resting) |
+| Give an object its own controls | [Objects with controls](#objects-with-controls) |
 | Let mods do something new | [Extending the modding API](#extending-the-modding-api) |
 | Change how mods are loaded or contained | [Loading mods](#loading-mods) |
 
@@ -212,6 +214,35 @@ explorer and the camera fit.
 - The autosave waits. The last save is from solid ground.
 - Pausing holds the explorer still.
 
+## Resting
+
+Everything is in `src/systems/resting/`, and works as climbing does.
+
+| File | What it does |
+| --- | --- |
+| `restState.ts` | What a rest is, and the one in progress, if any. `isResting()` asks |
+| `rester.ts` | Starts a rest, moves it on by one physics step, and says how the body is held |
+| `restView.ts` | Turns the view to suit, until the player looks around |
+
+To add one, describe a `Rest` and call `beginRest`. `src/world/frozen-outpost/bunkRest.ts`
+has two:
+
+- `beside` is clear floor to start from and get up to. The explorer walks there first, so
+  nothing may stand in between. Keep the `reach` of the object short.
+- `spots` are taken in order and left in reverse. Lying down goes by way of sitting. Nothing
+  checks for walls on the way.
+- `views` is where each perspective looks at first. Yaw is measured from the way the explorer
+  faces.
+
+While resting, `hasControl()` is false and `canLook()` stays true, as on a rope. The autosave
+goes on, and records standing at `beside`. Leaving the place ends the rest at once.
+
+## Objects with controls
+
+`openControls(Component)` in `interactionStore` shows a panel that belongs to one object, such
+as the radio. It frees the mouse, and E or Esc closes it, as with a description. Give it
+`role="dialog"`, and move the focus to its first button.
+
 ## Mods as data
 
 Everything is in `src/modding/`. It downloads only if a mod is installed.
@@ -375,7 +406,7 @@ because someone would have to look after the list.
   to cause one that we know of.
 - Mods cannot change how the explorer looks or moves, add panels, or add new effects to items.
   Each would need its own format.
-- Mods cannot add climbs.
+- Mods cannot add climbs, rests or objects with controls.
 - Mods are not signed, and nothing looks for updates. Players add a new version by hand.
 - The host is **not** a security boundary. Extensions are trusted code that ships
   with the game. Mods go through it only as data, and their scripts go to the sandbox.
@@ -415,8 +446,8 @@ registered again.
 **A mod names only the API version, not the game's.** Two numbers that mean nearly the same
 would sooner or later disagree. Anything a mod can rely on is part of the API.
 
-**Mods cannot contain pictures, models or recordings.** The game has none itself, and a mod made
-only of shapes cannot break the art style or hide anything in a file.
+**Mods cannot contain pictures, models or recordings.** The only ones in the game are the songs
+on the cabin's radio, and a mod made only of shapes cannot break the art style or hide anything in a file.
 
 ## Milestones
 

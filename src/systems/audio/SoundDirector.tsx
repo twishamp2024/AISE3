@@ -48,8 +48,8 @@ export function SoundDirector() {
       useSoundStore.subscribe((state) => soundEngine.setVolume(gainFor(state))),
       usePlaceStore.subscribe(({ definition }) => soundEngine.setPlace(definition?.soundscape ?? null)),
       useSessionStore.subscribe(({ phase }) => soundEngine.setPaused(phase === 'paused')),
-      useInteractionStore.subscribe(({ inspection }, before) => {
-        if ((inspection === null) !== (before.inspection === null)) soundEngine.play('page');
+      useInteractionStore.subscribe(({ inspection, controls }, before) => {
+        if (inspection !== before.inspection || controls !== before.controls) soundEngine.play('page');
       }),
       usePanelStore.subscribe(({ open }, before) => {
         if (open !== before.open) soundEngine.play('page');

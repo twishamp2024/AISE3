@@ -1,4 +1,5 @@
 import { PLAYER } from '@/config/player';
+import type { Posture } from '@/systems/resting/restState';
 import { clamp, damp, lerp, smoothstep } from '@/lib/math';
 
 /** Joint angles in radians, plus vertical offsets in metres. */
@@ -15,9 +16,13 @@ export interface Pose {
   rightArm: number;
   armSpread: number;
   elbows: number;
+  /** Tips the whole body onto its back, about the hips. */
+  recline: number;
 }
 
 const LEG_LENGTH = 0.86;
+/** The hips are this high when standing. */
+const HIP_HEIGHT = LEG_LENGTH;
 /** Rope that passes through the hands in one full reach of both arms. */
 const HAND_OVER_HAND = 1.15;
 
@@ -27,6 +32,8 @@ export interface Motion {
   verticalSpeed: number;
   /** Set on a rope: how far along it, legs drawn up, and arms overhead. */
   climb?: { along: number; tuck: number; reach: number } | null;
+  /** Set while sitting or lying down. */
+  rest?: Posture | null;
 }
 
 /**
@@ -83,7 +90,9 @@ export class ExplorerAnimation {
       rightArm: left * swing * 0.85 * step + 0.3 * air,
       armSpread: 0.09 + breath * 0.012 + air * 0.55,
       elbows: 0.15 + lerp(0.2, 1.15, run) * step + 0.4 * air,
+      recline: 0,
     };
+    if (motion.rest) return blend(pose, resting(motion.rest, Math.sin(this.time * 1.4)), motion.rest.settled);
     return this.rope < 0.001 ? pose : blend(pose, climbing(this.held), this.rope);
   }
 }
@@ -106,7 +115,42 @@ function climbing({ along, tuck, reach }: { along: number; tuck: number; reach: 
     // Inwards, to where the rope is.
     armSpread: -0.42,
     elbows: 0.45,
+    recline: 0,
   };
+}
+
+/** Sitting with hands on knees, or on the back with hands folded and one knee up, or between the two. */
+function resting({ recline, hips }: Posture, breath: number): Pose {
+  const sitting: Pose = {
+    bodyHeight: hips - HIP_HEIGHT,
+    lean: -0.06 + breath * 0.008,
+    twist: 0,
+    headTilt: 0.04 + breath * 0.012,
+    leftThigh: 1.12,
+    rightThigh: 1.06,
+    leftKnee: -1.14,
+    rightKnee: -1.0,
+    leftArm: 0.5,
+    rightArm: 0.48,
+    armSpread: 0.05,
+    elbows: 0.3 + breath * 0.01,
+    recline: 0,
+  };
+  const lying: Pose = {
+    ...sitting,
+    lean: breath * 0.006,
+    headTilt: -0.2 + breath * 0.008,
+    leftThigh: 0.02,
+    rightThigh: 0.62,
+    leftKnee: -0.04,
+    rightKnee: -1.24,
+    leftArm: 0.2,
+    rightArm: 0.17,
+    armSpread: -0.2,
+    elbows: 0.32 + breath * 0.02,
+    recline: Math.PI / 2,
+  };
+  return blend(sitting, lying, recline);
 }
 
 function blend(from: Pose, to: Pose, amount: number): Pose {
