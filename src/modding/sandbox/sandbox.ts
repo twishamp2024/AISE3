@@ -6,6 +6,8 @@
  *   data, cookies and page are out of reach.
  * - Its content policy, which the worker inherits, refuses every network
  *   request, and code that arrives as text.
+ * - What it has no use for is removed first, such as starting more workers,
+ *   which would carry on unwatched, and the empty storage some browsers give it.
  * - The worker has its own thread, so an endless loop cannot stop the game.
  *
  * All that crosses over is text, through one channel. Never add
@@ -18,6 +20,9 @@ const POLICY = "default-src 'none'; script-src 'unsafe-inline' blob:; worker-src
 const PRELUDE = `
 self.onmessage = ({ data: { id, code, saved }, ports: [port] }) => {
   self.onmessage = null;
+  for (const name of ['Worker', 'SharedWorker', 'BroadcastChannel', 'caches', 'indexedDB']) {
+    for (let at = self; at; at = Object.getPrototypeOf(at)) delete at[name];
+  }
   const handlers = new Map();
   const send = (kind, value) => port.postMessage(JSON.stringify({ kind, value }));
   const complain = (error) => send('error', String((error && error.stack) || error).slice(0, 600));

@@ -3,7 +3,7 @@
 The game is becoming a platform: developers add content without editing the engine,
 and players will install mods. This page says what exists, what is planned, and why.
 
-Milestones 1 to 6 are built. Players can add mods from a file or a folder.
+Milestones 1 to 7 are built. Players can add mods from a file or a folder.
 
 ## What exists
 
@@ -180,8 +180,23 @@ explorer, and worlds never change shape while somebody is in them.
 The list compares what is stored with what the game started with, so it can say what a
 restart will change. The loader and the list use the same `survey`, so they cannot disagree.
 
-If the world itself breaks, `WorldBoundary` goes back to the title screen. The player can
-still open the Mod Manager there and switch off the mod that did it.
+### When a mod breaks
+
+| What breaks | What happens | Where |
+| --- | --- | --- |
+| Its files | It does not start, and the rest do | `survey.ts`, `loader.ts` |
+| Something it adds to a world | That is left out | `Contained` in `PlaceHost` |
+| A world of its own | The explorer goes to the Nexus, even in mid-journey | `rescue.ts` |
+| Its script | The script ends, and the rest of the mod stays | `runScript.ts` |
+| Anything else that is drawn | The title screen comes back | `WorldBoundary` |
+| The whole page freezes | The next start leaves all mods out, once | `safeStart.ts` |
+
+`safeStart.ts` leaves a note in `localStorage` before a place is built, and removes it ten
+seconds after. A frozen page cannot remove it. Closing or hiding the page removes it too, so
+neither looks like a crash.
+
+The physics engine throws on some long, thin shapes, and no simple rule says which. `Solid`
+tries each shape from a mod before using it.
 
 ### Scripts
 
@@ -218,8 +233,10 @@ not start has its save neither read nor written.
 
 - Descriptions, portal holograms and the photo viewfinder belong to the engine, and are not
   registered panels.
-- A mod's world that crashes while it is drawn still ends the session. The title screen
-  survives, so the mod can be switched off. Milestone 7 deals with the rest.
+- The limit on what is added to a world is for each mod. Many mods adding to one world could
+  still make it slow.
+- An error in a `useFrame` is not contained, because React does not see it. Mods have no way
+  to cause one that we know of.
 - Mods are not signed, and nothing looks for updates. Players add a new version by hand.
 - The host is **not** a security boundary. Extensions are trusted code that ships
   with the game. Mods go through it only as data, and their scripts go to the sandbox.
@@ -238,7 +255,7 @@ every mod low-poly and limits what one can break. The cost is that mods cannot u
 their own shaders, React or Three.js.
 
 **Mod scripts run in a worker inside a sandboxed frame.** An ordinary worker is
-not enough. Tested in Chrome 156:
+not enough. Tested in Chrome 156 and in WebKit, Safari's engine:
 
 | A script tries to | Ordinary worker | Worker in a sandboxed frame |
 | --- | --- | --- |
@@ -246,7 +263,7 @@ not enough. Tested in Chrome 156:
 | Make a network request | Allowed | Blocked |
 | Load code from an address | Allowed | Blocked |
 
-An endless loop in the sandbox did not slow the page. Firefox and Safari are untested.
+An endless loop in the sandbox did not stop the page. Firefox is untested.
 Browsers cannot limit a worker's memory, so a hostile mod could still exhaust the tab.
 
 **Each mod's progress is saved apart from the main save.** The main save
@@ -266,5 +283,5 @@ registered again.
 | 4 | Mod loader and sandbox: manifests, dependencies, load order, failures | Done |
 | 5 | Example mods: a new dimension, and a content mod | Done |
 | 6 | Mod Manager | Done |
-| 7 | Hardening: hostile and crashing mods, limits, other browsers | Next |
-| 8 | Modding guides, templates and distribution | Planned |
+| 7 | Hardening: hostile and crashing mods, limits, other browsers | Done, except Firefox |
+| 8 | Modding guides, templates and distribution | Next |

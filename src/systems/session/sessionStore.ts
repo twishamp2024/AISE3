@@ -23,6 +23,8 @@ interface SessionState {
   stopped: 'download' | 'crash' | null;
   /** How many mods are switched on but did not start. */
   modsFailed: number;
+  /** True if the mods were left out, because the game stopped suddenly last time. */
+  modsPaused: boolean;
   /** True while the Mod Manager is open. */
   managingMods: boolean;
   setPhase: (phase: SessionPhase) => void;
@@ -38,6 +40,7 @@ export const useSessionStore = create<SessionState>((set) => ({
   returning: false,
   stopped: null,
   modsFailed: 0,
+  modsPaused: false,
   managingMods: false,
   setPhase: (phase) => set({ phase }),
   setLookMode: (lookMode) => set({ lookMode }),

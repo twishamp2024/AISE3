@@ -1,4 +1,4 @@
-import { ConvexHullCollider } from '@react-three/rapier';
+import { ConvexHullCollider, useRapier } from '@react-three/rapier';
 import { useMemo } from 'react';
 import type { BufferGeometry } from 'three';
 import { facetMaterial, radiantMaterial } from '@/art/materials';
@@ -48,8 +48,21 @@ export const hullsOf = (parts: readonly ModelPart[], placement: Placement): Floa
     return [corners];
   });
 
+/**
+ * The physics engine refuses some slivers, and which ones depends on more than
+ * their size. Giving it one it refuses would stop the whole game, so they are
+ * tried first. Explorers walk through those that fail.
+ */
+export function usable(hull: Float32Array, { ColliderDesc }: Pick<ReturnType<typeof useRapier>['rapier'], 'ColliderDesc'>): boolean {
+  const raw = ColliderDesc.convexHull(hull)?.shape.intoRaw();
+  raw?.free();
+  return raw !== undefined;
+}
+
 export function Solid({ hulls }: { hulls: readonly Float32Array[] }) {
-  return hulls.map((hull, index) => (
+  const { rapier } = useRapier();
+  const sound = useMemo(() => hulls.filter((hull) => usable(hull, rapier)), [hulls, rapier]);
+  return sound.map((hull, index) => (
     <ConvexHullCollider key={index} args={[hull]} collisionGroups={ColliderGroup.solid} />
   ));
 }

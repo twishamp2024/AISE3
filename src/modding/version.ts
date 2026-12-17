@@ -1,7 +1,7 @@
 /**
  * The version of everything a mod can rely on: its file formats and
- * permissions. It stays below 1 until mods have been tested against hostile
- * files and in more browsers.
+ * permissions. It stays below 1 until mods have been tried in Firefox, and the
+ * guides for authors are written.
  *
  * - Raise the last number for fixes that no mod can notice.
  * - Raise the middle one when something is added. Below 1, also when something breaks.

@@ -29,6 +29,11 @@ export const SCRIPT_LIMITS = {
   message: 32_000,
   messagesPerSecond: 100,
   say: 140,
+  /** More than this in a minute is a nuisance. */
+  saysPerMinute: 20,
+  /** After this many complaints, the rest are dropped. */
+  complaints: 50,
+  complaint: 600,
   /** Seconds between sounds. */
   playGap: 0.1,
   /** Seconds between checks that it still answers, and how many it may miss. */
@@ -54,6 +59,8 @@ export function runScript(
   let received = 0;
   let lastPlayed = -Infinity;
   let missed = 0;
+  let complaints = 0;
+  let says: number[] = [];
 
   const end = () => {
     if (!running) return;
@@ -67,6 +74,12 @@ export function runScript(
     services.stopped(reason);
   };
 
+  const complain = (about: unknown) => {
+    if (++complaints > SCRIPT_LIMITS.complaints) return;
+    services.complain(typeof about === 'string' ? about.slice(0, SCRIPT_LIMITS.complaint) : 'Something went wrong.');
+    if (complaints === SCRIPT_LIMITS.complaints) services.complain('It has complained too often. Nothing more will be listed.');
+  };
+
   const receive = (data: unknown) => {
     if (!running) return;
     const now = performance.now();
@@ -76,7 +89,7 @@ export function runScript(
     }
     if (++received > SCRIPT_LIMITS.messagesPerSecond) return stop('Its script was stopped, because it asked for too much at once.');
     if (typeof data !== 'string') return;
-    if (data.length > SCRIPT_LIMITS.message) return services.complain(`A message was ignored. The most is ${SCRIPT_LIMITS.message} characters.`);
+    if (data.length > SCRIPT_LIMITS.message) return complain(`A message was ignored. The most is ${SCRIPT_LIMITS.message} characters.`);
     let message: unknown;
     try {
       message = JSON.parse(data);
@@ -86,27 +99,43 @@ export function runScript(
     if (typeof message !== 'object' || message === null) return;
     const { kind: asked, value = null } = message as { kind?: unknown; value?: unknown };
     const kind = check(KIND, asked, 'kind');
-    if (kind.ok) obey(kind.value, value, now);
+    if (!kind.ok) return;
+    try {
+      obey(kind.value, value, now);
+    } catch {
+      // Such as a value nested so deeply that it cannot be written down.
+      stop('Its script was stopped, because it sent something the game cannot read.');
+    }
   };
 
   function obey(kind: 'say' | 'play' | 'save' | 'error' | 'broken' | 'pong', value: unknown, now: number): void {
     switch (kind) {
       case 'pong': missed = 0; break;
-      case 'error': services.complain(String(value)); break;
+      case 'error': complain(value); break;
       case 'broken':
-        services.complain(String(value));
+        complain(value);
         stop('Its script has a mistake in it and could not start.');
         break;
-      case 'save': services.save(JSON.stringify(value)); break;
+      case 'save': {
+        // Written again, it can be longer than it was in the message.
+        const json = JSON.stringify(value);
+        if (json.length <= SCRIPT_LIMITS.message) services.save(json);
+        else complain(`mod.save was ignored. The most is ${SCRIPT_LIMITS.message} characters.`);
+        break;
+      }
       case 'say': {
         const said = check(SAY, value, 'mod.say');
-        if (said.ok) services.say(said.value);
-        else services.complain(`${said.problems[0].where} ${said.problems[0].message}`);
+        says = says.filter((time) => now - time < 60_000);
+        if (says.length >= SCRIPT_LIMITS.saysPerMinute) complain(`mod.say was ignored. The most is ${SCRIPT_LIMITS.saysPerMinute} in a minute.`);
+        else if (said.ok) {
+          says.push(now);
+          services.say(said.value);
+        } else complain(`${said.problems[0].where} ${said.problems[0].message}`);
         break;
       }
       case 'play': {
         const voice = typeof value === 'string' ? voiceNamed(value) : null;
-        if (!voice) services.complain(`mod.play names a voice that does not exist: "${String(value).slice(0, 80)}".`);
+        if (!voice) complain(`mod.play names a voice that does not exist: "${typeof value === 'string' ? value.slice(0, 80) : typeof value}".`);
         else if (now - lastPlayed >= SCRIPT_LIMITS.playGap * 1000) {
           lastPlayed = now;
           services.play(voice);

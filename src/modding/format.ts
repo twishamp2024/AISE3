@@ -28,6 +28,9 @@ export type Result<T> = { ok: true; value: T } | { ok: false; problems: Problem[
 /** Nobody reads more than this, and a hostile file could otherwise report forever. */
 const MOST_PROBLEMS = 40;
 
+/** Ends a check early. Finding and wording problems that nobody will see could freeze the game. */
+const ENOUGH = Symbol('enough problems');
+
 /** Collects problems while several things are checked together. */
 export class Problems {
   readonly found: Problem[] = [];
@@ -42,7 +45,16 @@ export class Problems {
 
 export function check<T>(format: Format<T>, value: unknown, where: string): Result<T> {
   const problems = new Problems();
-  return problems.result(format.read(value, where, problems.report));
+  const report: Report = (place, message) => {
+    problems.report(place, message);
+    if (problems.found.length >= MOST_PROBLEMS) throw ENOUGH;
+  };
+  try {
+    return problems.result(format.read(value, where, report));
+  } catch (error) {
+    if (error !== ENOUGH) throw error;
+    return { ok: false, problems: problems.found };
+  }
 }
 
 const INVALID = undefined as never;
@@ -78,12 +90,20 @@ export function suggestion(word: string, choices: readonly string[]): string {
   return best && best.off <= 2 ? ` Did you mean "${best.choice}"?` : '';
 }
 
-/** Text on screen. Characters that hide or reorder text are refused. */
+/** Characters that reorder text or cannot be seen. A name made of these could not be found in a list. */
+const HIDDEN = /[\p{Cc}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/u;
+/** Those that belong in ordinary writing and emoji, between characters that can be seen. */
+const JOINERS = /(\S)(?:\u200c|\u200d|\ufe0e|\ufe0f)+/gu;
+/** Marks piled up on one letter spill over whatever is above it. */
+const PILED = /\p{M}{5}/u;
+
+/** Text on screen. */
 export const text = (longest: number): Format<string> => ({
   read: (value, where, report) => {
     if (typeof value !== 'string' || !value.trim()) report(where, `must be text, but is ${describe(value)}.`);
     else if (value.length > longest) report(where, `is ${value.length} characters long. The most is ${longest}.`);
-    else if (/\p{Cc}|[‪-‮⁦-⁩]/u.test(value)) report(where, 'has hidden control characters in it.');
+    else if (HIDDEN.test(value.replace(JOINERS, '$1'))) report(where, 'has hidden control characters in it.');
+    else if (PILED.test(value)) report(where, 'has too many marks on one letter.');
     else return value.trim();
     return INVALID;
   },

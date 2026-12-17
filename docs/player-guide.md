@@ -269,6 +269,14 @@ They cannot read your saves, reach the internet or change anything else on your 
 Nobody checks them, though, so a bad one could still slow the game down or be unpleasant.
 Only add mods from people you trust.
 
+### What happens if a mod breaks?
+
+Usually only the broken part goes missing. If it was a whole world, you are taken back to the
+Nexus. **Mods** then says which mod it was.
+
+If the game froze or had to stop, it leaves your mods out the next time it starts. To use
+them again, select **Mods**, switch off any you do not trust, then select **Restart the game**.
+
 ### Can a mod spoil my progress?
 
 No. What you find in a mod is saved apart from everything else. If you switch a mod off or
@@ -295,7 +303,8 @@ for a different version of the game. **Details** lists anything its author shoul
 | The screen is blank or very slow | Turn on hardware acceleration in your browser's settings, then restart the browser |
 | "The game did not load" or "This world did not load" | Check your internet connection. Then reload the page, or select **Travel here** again |
 | "Your browser could not save this" under a photo | Your browser refused to store it, perhaps because it is out of space. Download the photo from your journal before you close the page |
-| "Something broke, and the game had to stop" | Reload the page. If it happens again, select **Mods** on the title screen and switch them off one at a time |
+| "Something broke, and the game had to stop" | Reload the page. If you have mods, the game starts without them. Turn them on one at a time to find the one that broke |
+| My mods are missing after the game froze | Select **Mods**, then **Restart the game** |
 | I am stuck behind something | Walk and jump in different directions. If you still cannot get out, tell us where it happened, using the link below |
 | It does not work in my browser | Try Chrome. It is the only browser the game has been tested in |
 

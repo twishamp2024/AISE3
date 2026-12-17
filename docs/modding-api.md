@@ -360,9 +360,9 @@ Events come from everywhere, so check the id. The ids here are always full ones.
 Timers work. There is no page, network, storage, `import` from an address or `eval`.
 
 **When a script goes wrong,** only the script is affected. A mistake in a handler is reported
-in the browser's console, and the script carries on. A script is stopped for good if it
-cannot start, sends more than 100 messages in a second, or does not answer for about
-16 seconds, as in an endless loop. The worlds, items and sounds of the mod still work.
+in the browser's console, up to 50 times, and the script carries on. A script is stopped for
+good if it cannot start, sends more than 100 messages in a second, or does not answer for
+about 16 seconds, as in an endless loop. The worlds, items and sounds of the mod still work.
 
 ## Limits
 
@@ -372,11 +372,18 @@ cannot start, sends more than 100 messages in a second, or does not answer for a
 | Size of one mod | 2,000,000 characters, in a zip of up to 20 MB and 2,000 files |
 | Size of a script | 100,000 characters |
 | What a script can save | 32,000 characters |
+| Lines a script can show | 20 in a minute |
 | Facets in one world | 250,000, not counting the ground |
 | Solid parts and plants in one world | 600 |
 | Objects in one world | 200 |
 | Added to another world | 40 objects, 4 finds, 20,000 facets, 80 solid parts |
 | Depth of water to wade through | 1.25 m |
+
+Text cannot contain characters that nobody can see, apart from those that emoji and some
+languages need.
+
+Explorers walk through solid parts that are extremely thin, because the physics engine
+cannot use them.
 
 The game refuses a mod with anything wrong in it, and says what and where:
 
