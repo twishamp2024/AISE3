@@ -1,7 +1,7 @@
 # Modding API reference
 
-Version **0.3.0**. A preview: **players cannot install mods yet**, and formats may still
-change. It becomes 1.0.0 when they can.
+Version **0.3.0**. A preview: **formats may still change**, and a mod may then need an
+update. From 1.0.0 on, mods will keep working.
 
 A mod is a folder of JSON files. It describes worlds, things and sounds, and the game
 builds them. Every shape is faceted, so everything looks like it belongs.
@@ -14,6 +14,18 @@ two more in [`mods/`](../mods):
 
 - [The Lamplit Fen](../mods/lamplit-fen) is a new world, with a find and a script.
 - [The Wandering Painter](../mods/wandering-painter) adds things to three of the game's worlds.
+
+## Trying your mod
+
+1. Open the game and select **Mods** on the title screen.
+2. Select **Add a folder**, then choose the folder with `mod.json` in it. If anything is
+   wrong, the game lists every problem and where it is.
+3. Select **Allow and add**, then **Restart the game**.
+
+After a change, add the folder again. It replaces the last version.
+
+To share a mod, zip its folder. Players select **Add a zip file**. A zip may hold other
+files too, such as a readme. The game only reads `mod.json` and what it lists.
 
 ## `mod.json`
 
@@ -357,7 +369,7 @@ cannot start, sends more than 100 messages in a second, or does not answer for a
 | | Most |
 | --- | --- |
 | Files in one mod | 8 worlds, 12 additions, 24 items, 8 sound files, 1 script |
-| Size of one mod | 2,000,000 characters |
+| Size of one mod | 2,000,000 characters, in a zip of up to 20 MB and 2,000 files |
 | Size of a script | 100,000 characters |
 | What a script can save | 32,000 characters |
 | Facets in one world | 250,000, not counting the ground |

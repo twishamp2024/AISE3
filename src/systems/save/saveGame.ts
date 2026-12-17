@@ -7,6 +7,7 @@ import { playerState } from '@/systems/player/playerState';
 import { useTravelStore } from '@/systems/portals/travelStore';
 import { useSessionStore } from '@/systems/session/sessionStore';
 import { readValue, writeValue } from './database';
+import { isForgotten } from './forgotten';
 import { MOD_SAVE_VERSION, modSaveKey, parseModSave, shareOf, type ModSave, type Progress } from './modSave';
 import { parseSave, parseWhereabouts, revisionOf, SAVE_VERSION, type SaveData, type Whereabouts } from './saveData';
 
@@ -104,6 +105,7 @@ async function saveGame(): Promise<void> {
     if (abroad || away) await writeValue(AWAY_KEY, abroad ? here : null);
     away = abroad;
     for (const [mod, last] of modSaves) {
+      if (isForgotten(mod)) continue;
       const save: ModSave = { version: MOD_SAVE_VERSION, ...shareOf(mod, progress) };
       const text = JSON.stringify(save);
       if (text === last) continue;

@@ -19,21 +19,29 @@ interface SessionState {
   lookMode: LookMode;
   /** True when a save was found, so the title offers to continue. */
   returning: boolean;
-  /** True if the first place could not be downloaded. */
-  startFailed: boolean;
+  /** `download`: the first place could not be fetched. `crash`: something broke while the game was running. */
+  stopped: 'download' | 'crash' | null;
+  /** How many mods are switched on but did not start. */
+  modsFailed: number;
+  /** True while the Mod Manager is open. */
+  managingMods: boolean;
   setPhase: (phase: SessionPhase) => void;
   setLookMode: (lookMode: LookMode) => void;
   setReturning: (returning: boolean) => void;
-  setStartFailed: (startFailed: boolean) => void;
+  setStopped: (stopped: 'download' | 'crash') => void;
+  setManagingMods: (managingMods: boolean) => void;
 }
 
 export const useSessionStore = create<SessionState>((set) => ({
   phase: 'title',
   lookMode: 'locked',
   returning: false,
-  startFailed: false,
+  stopped: null,
+  modsFailed: 0,
+  managingMods: false,
   setPhase: (phase) => set({ phase }),
   setLookMode: (lookMode) => set({ lookMode }),
   setReturning: (returning) => set({ returning }),
-  setStartFailed: (startFailed) => set({ startFailed }),
+  setStopped: (stopped) => set({ stopped }),
+  setManagingMods: (managingMods) => set({ managingMods }),
 }));

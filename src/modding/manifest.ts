@@ -51,11 +51,17 @@ const MANIFEST = object({
 
 export type ModManifest = Infer<typeof MANIFEST>;
 
+/** The versions of the modding API that a mod wants, if this game's is not among them. */
+export function otherApi(manifest: unknown): string | null {
+  const api = typeof manifest === 'object' && manifest !== null && 'api' in manifest ? manifest.api : undefined;
+  return typeof api === 'string' && isRange(api) && !satisfies(API_VERSION, api) ? api : null;
+}
+
 /** Reads `mod.json`. A mod made for another version of the game is told so first. */
 export function checkManifest(value: unknown): Result<ModManifest> {
   // Looked at alone, because a newer format may have fields this game does not know.
-  const api = typeof value === 'object' && value !== null && 'api' in value ? value.api : undefined;
-  if (typeof api === 'string' && isRange(api) && !satisfies(API_VERSION, api)) {
+  const api = otherApi(value);
+  if (api !== null) {
     return { ok: false, problems: [{
       where: `${MANIFEST_FILE}.api`,
       message: `needs version ${api} of the modding API, but this game has ${API_VERSION}.`,

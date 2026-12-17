@@ -1,4 +1,5 @@
 import { lazy, Suspense, type ComponentType } from 'react';
+import { ModScreen } from '@/ui/mods/ModScreen';
 import { ArrivalCaption } from '@/ui/ArrivalCaption';
 import { Hud } from '@/ui/Hud';
 import { InspectionPanel } from '@/ui/InspectionPanel';
@@ -8,10 +9,11 @@ import { TitleScreen } from '@/ui/TitleScreen';
 import { TravelPanel } from '@/ui/TravelPanel';
 import { panels, usePanelStore } from '@/systems/session/panelStore';
 import { useSessionStore } from '@/systems/session/sessionStore';
+import { WorldBoundary } from './WorldBoundary';
 
 const GameCanvas = lazy<ComponentType>(() =>
   import('./GameCanvas').catch(() => {
-    useSessionStore.getState().setStartFailed(true);
+    useSessionStore.getState().setStopped('download');
     return { default: () => null };
   }),
 );
@@ -24,9 +26,11 @@ export function App() {
   return (
     <>
       <div className="world">
-        <Suspense fallback={null}>
-          <GameCanvas />
-        </Suspense>
+        <WorldBoundary>
+          <Suspense fallback={null}>
+            <GameCanvas />
+          </Suspense>
+        </WorldBoundary>
       </div>
       {phase === 'title' && <TitleScreen />}
       {phase === 'paused' && <PauseScreen />}
@@ -36,6 +40,7 @@ export function App() {
       <InspectionPanel />
       {Panel && <Panel />}
       <TravelPanel />
+      <ModScreen />
     </>
   );
 }

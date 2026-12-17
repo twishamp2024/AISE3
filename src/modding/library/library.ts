@@ -1,6 +1,7 @@
 import { MOD_PREFIX } from '@/systems/extensions/mods';
 import { loadOfficialContent } from '@/systems/extensions/official';
 import { deleteValue, readValue, writeValue } from '@/systems/save/database';
+import { stopSaving } from '@/systems/save/forgotten';
 import { modSaveKey } from '@/systems/save/modSave';
 import type { Result } from '../format';
 import { localName } from '../manifest';
@@ -24,17 +25,17 @@ export interface InstalledMod {
 
 const keyOf = (id: string) => MOD_PREFIX + id;
 
-/** Checks a stored mod before trusting it. The files are checked when they are opened. */
+/** Checks a stored mod before trusting it. Files that make no sense are dropped, so that it can still be seen and removed. */
 export function parseInstalled(value: unknown): InstalledMod | null {
   if (typeof value !== 'object' || value === null) return null;
   const { id, files, enabled, granted } = value as Partial<Record<keyof InstalledMod, unknown>>;
   let named = true;
   localName.read(id, '', () => (named = false));
-  if (!named || typeof files !== 'object' || files === null) return null;
-  if (!Object.values(files).every((text) => typeof text === 'string')) return null;
+  if (!named) return null;
+  const readable = typeof files === 'object' && files !== null && Object.values(files).every((text) => typeof text === 'string');
   return {
     id: id as string,
-    files: files as ModFiles,
+    files: readable ? (files as ModFiles) : {},
     enabled: enabled === true,
     granted: Array.isArray(granted) ? PERMISSION_NAMES.filter((name) => granted.includes(name)) : [],
   };
@@ -66,6 +67,7 @@ export async function setModEnabled(id: string, enabled: boolean): Promise<void>
 export async function removeMod(id: string, { forget = false } = {}): Promise<void> {
   await deleteValue(keyOf(id));
   if (!forget) return;
+  stopSaving(id);
   await deleteValue(modSaveKey(id));
   await deleteValue(scriptDataKey(id));
 }

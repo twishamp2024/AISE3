@@ -10,6 +10,11 @@ const OFFICIAL = import.meta.glob<Extension>(['@/base/extension.ts', '@/world/*/
   eager: true, import: 'default',
 });
 
+const IDS = new Set(Object.values(OFFICIAL).map(({ manifest }) => manifest.id));
+
+/** Whether something with this id comes with the game. */
+export const isOfficial = (id: string) => IDS.has(id);
+
 /** Call once, before anything reads a registry. */
 export function activateOfficialExtensions(): void {
   for (const [file, extension] of Object.entries(OFFICIAL)) {

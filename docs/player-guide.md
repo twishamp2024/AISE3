@@ -9,6 +9,7 @@ The list of keys is also in the game: press Esc at any time.
 - [Your bag](#your-bag)
 - [Your journal and photos](#your-journal-and-photos)
 - [Saving](#saving)
+- [Mods](#mods)
 - [When something goes wrong](#when-something-goes-wrong)
 
 **This guide says where the useful things are hidden.** Those answers are folded away
@@ -237,6 +238,51 @@ Delete the data your browser keeps for `twishamp2024.github.io`, in the browser'
 privacy or site settings, then reload the page. **This deletes your journal, photos and
 bag for good**, so download any photos you want first.
 
+## Mods
+
+### What is a mod?
+
+Something another person has made for the game, such as a new world to visit or things to
+find in the worlds you know. The game has none until you add some.
+
+### How do I add one?
+
+1. Download the mod. It is a zip file.
+2. Select **Mods** on the title screen, or press Esc and select it there.
+3. Select **Add a zip file** and choose the mod.
+4. Read what it asks to do. If you agree, select **Allow and add**.
+5. Select **Restart the game**.
+
+There are two to try in the game's
+[mods folder](https://github.com/twishamp2024/AISE3/tree/main/mods). To get them, select
+**Code**, then **Download ZIP** on the [project page](https://github.com/twishamp2024/AISE3).
+Unzip it, then use **Add a folder** to choose `lamplit-fen` or `wandering-painter`.
+
+### How do I get to a world from a mod?
+
+Use a portal in any world except the Nexus. The five portals in the Nexus only lead to the
+game's own worlds.
+
+### Are mods safe?
+
+They cannot read your saves, reach the internet or change anything else on your computer.
+Nobody checks them, though, so a bad one could still slow the game down or be unpleasant.
+Only add mods from people you trust.
+
+### Can a mod spoil my progress?
+
+No. What you find in a mod is saved apart from everything else. If you switch a mod off or
+remove it, you keep the rest. If you were in its world, you go back to where you were before.
+
+### How do I update one?
+
+Add the new version the same way. It replaces the old one, and you keep what you found.
+
+### Why does a mod not start?
+
+Select **Mods**. The reason is under its name. It may need another mod, or have been made
+for a different version of the game. **Details** lists anything its author should fix.
+
 ## When something goes wrong
 
 | If this happens | Try this |
@@ -249,6 +295,7 @@ bag for good**, so download any photos you want first.
 | The screen is blank or very slow | Turn on hardware acceleration in your browser's settings, then restart the browser |
 | "The game did not load" or "This world did not load" | Check your internet connection. Then reload the page, or select **Travel here** again |
 | "Your browser could not save this" under a photo | Your browser refused to store it, perhaps because it is out of space. Download the photo from your journal before you close the page |
+| "Something broke, and the game had to stop" | Reload the page. If it happens again, select **Mods** on the title screen and switch them off one at a time |
 | I am stuck behind something | Walk and jump in different directions. If you still cannot get out, tell us where it happened, using the link below |
 | It does not work in my browser | Try Chrome. It is the only browser the game has been tested in |
 

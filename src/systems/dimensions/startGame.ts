@@ -58,6 +58,6 @@ export async function startGame(): Promise<void> {
     }
     usePlaceStore.getState().enter(id, definition, arrival);
   } catch {
-    useSessionStore.getState().setStartFailed(true);
+    useSessionStore.getState().setStopped('download');
   }
 }

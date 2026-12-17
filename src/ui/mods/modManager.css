@@ -1,0 +1,172 @@
+/* A browser dialog, so it gets the panel's look and none of the browser's own. */
+.mods {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: stretch;
+  width: min(44rem, calc(100% - 3rem));
+  max-width: none;
+  margin: auto;
+  overflow: hidden;
+  color: inherit;
+  border: 0;
+  background: linear-gradient(160deg, rgb(33 80 90 / 0.98), rgb(23 52 63 / 0.96) 55%);
+}
+
+.mods:focus {
+  outline: none;
+}
+
+.mods:not([open]) {
+  display: none;
+}
+
+.mods::backdrop {
+  background: rgb(23 52 63 / 0.45);
+}
+
+.mods h2 {
+  overflow-wrap: anywhere;
+}
+
+.mods h3,
+.mods h4 {
+  margin: 0;
+  font-weight: 500;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.mods h3 {
+  font-size: 1.1875rem;
+}
+
+.mods h4 {
+  font-size: 1rem;
+  color: var(--marigold);
+}
+
+.mods p {
+  max-width: 36rem;
+  overflow-wrap: anywhere;
+}
+
+.mods-sheet {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  padding-right: 1rem;
+  overflow-y: auto;
+  scrollbar-color: var(--mist-soft) transparent;
+}
+
+.mods-sheet > div {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.mods-notices:empty {
+  display: none !important;
+}
+
+.mods-notice {
+  color: var(--marigold);
+}
+
+.mods-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.mod-list {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mod {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.1rem 1.4rem 1.2rem;
+  background: rgb(233 245 238 / 0.08);
+  clip-path: polygon(0 0, calc(100% - 1.1rem) 0, 100% 0.9rem, 100% 100%, 1.1rem 100%, 0 calc(100% - 0.9rem));
+}
+
+.mod-about,
+.mod-removing {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.mod-by {
+  font-size: 0.9375rem;
+  color: var(--mist-soft);
+}
+
+/* A chip beside the words, so colour is never the only sign. */
+.mod-status::before {
+  content: '';
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.85rem;
+  margin-right: 0.6rem;
+  background: var(--mist-soft);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.mod-status[data-tone='on']::before {
+  background: #8fd9a8;
+}
+
+.mod-status[data-tone='waiting']::before {
+  background: var(--marigold);
+}
+
+.mod-status[data-tone='wrong']::before {
+  background: #ee8a6a;
+}
+
+.mod summary {
+  width: max-content;
+  color: var(--mist-soft);
+  cursor: pointer;
+}
+
+.mod summary:focus-visible {
+  outline: 2px solid var(--marigold);
+  outline-offset: 2px;
+}
+
+.mod details > :not(summary) {
+  margin-top: 0.5rem;
+}
+
+.mod ul:not(.mod-list),
+.mod-problems {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.mod-problems {
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.mod-problems strong {
+  font-weight: 500;
+  color: var(--marigold);
+}
+
+.mod-asks {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.mod-asks dd {
+  max-width: 34rem;
+  color: var(--mist-soft);
+}

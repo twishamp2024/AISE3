@@ -297,7 +297,8 @@ the game ignore everybody's saved progress.
 
 [docs/architecture.md](docs/architecture.md) explains how extensions work and what
 is planned for mods. [docs/modding-api.md](docs/modding-api.md) describes the format of a
-mod, and [mods/](mods) has two examples. Players cannot install mods yet.
+mod, and [mods/](mods) has two examples. Players add them
+from **Mods** on the title screen.
 
 ## Decisions and trade-offs
 

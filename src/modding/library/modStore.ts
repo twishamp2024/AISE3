@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { Problem } from '../format';
+import type { InstalledMod } from './library';
 
 export interface ModState {
   id: string;
@@ -14,6 +15,8 @@ export interface ModState {
 }
 
 interface ModStoreState {
+  /** What was installed when the game started. Nothing since then has had any effect. */
+  atStart: readonly InstalledMod[];
   /** Every installed mod, as it was found when the game started. */
   mods: readonly ModState[];
   set: (mod: ModState) => void;
@@ -22,6 +25,7 @@ interface ModStoreState {
 }
 
 export const useModStore = create<ModStoreState>((set) => ({
+  atStart: [],
   mods: [],
   set: (mod) => set(({ mods }) => ({ mods: [...mods.filter(({ id }) => id !== mod.id), mod] })),
   warn: (id, reason) => set(({ mods }) => ({ mods: mods.map((mod) => (mod.id === id ? { ...mod, reason } : mod)) })),

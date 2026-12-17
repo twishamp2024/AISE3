@@ -2,21 +2,16 @@ import { loops, voices } from '@/systems/audio/sounds';
 import { places } from '@/systems/dimensions/catalogue';
 import { extensionHost } from '@/systems/extensions/extensionHost';
 import { items } from '@/systems/inventory/equipment';
+import { useSessionStore } from '@/systems/session/sessionStore';
 import { modExtension } from '../modExtension';
 import type { Borrowed, Mod } from '../modPackage';
 import { readScriptData } from '../sandbox/scriptData';
 import { scriptServices } from '../sandbox/scriptServices';
-import { parseInstalled, type InstalledMod } from './library';
+import type { InstalledMod } from './library';
 import { useModStore } from './modStore';
-import { planOrder } from './order';
-import { openPackage } from './package';
+import { survey, type About } from './survey';
 
 const REGISTRIES = { voice: voices, loop: loops, item: items, world: places };
-
-interface Ready {
-  installed: InstalledMod;
-  mod: Mod;
-}
 
 /**
  * Starts stored mods, each after the ones it depends on, and returns the ids of
@@ -24,55 +19,30 @@ interface Ready {
  * Only the mods that need it are affected.
  */
 export async function startInstalled(stored: readonly unknown[]): Promise<string[]> {
-  const ready = new Map<string, Ready>();
-  /** Why a mod that is installed will not start, to finish "which …". */
-  const others = new Map<string, string>();
-
-  for (const value of stored) {
-    const installed = parseInstalled(value);
-    if (!installed) {
-      console.error('An installed mod is damaged, and was skipped.');
-      continue;
-    }
-    const { id, enabled } = installed;
-    const opened = open(installed);
-    if (!opened.ok) {
-      others.set(id, 'has something wrong with it');
-      fail(id, null, 'Something is wrong with its files.', opened.problems);
-    } else if (!enabled) {
-      const { name, version } = opened.value.manifest;
-      others.set(id, 'is switched off');
-      useModStore.getState().set({ id, name, version, state: 'off', reason: null, problems: [] });
-    } else ready.set(id, { installed, mod: opened.value });
+  const { mods, order } = survey(stored);
+  useModStore.setState({ atStart: mods.map(({ installed }) => installed) });
+  for (const { installed, about, reason, problems } of mods) {
+    if (!installed.enabled) useModStore.getState().set({ id: installed.id, ...about, state: 'off', reason: null, problems });
+    else if (reason) fail(installed.id, about, reason, problems);
   }
 
-  const { order, blocked } = planOrder([...ready.values()].map(({ mod }) => mod.manifest), others);
-  for (const [id, reason] of blocked) fail(id, ready.get(id)!.mod, reason);
-
+  const byId = new Map(mods.map((each) => [each.installed.id, each]));
   const running: string[] = [];
   for (const id of order) {
-    const { installed, mod } = ready.get(id)!;
+    const { installed, about, mod } = byId.get(id)!;
+    if (!mod) continue;
     const missing = [...mod.manifest.dependencies.keys()].find((each) => !running.includes(each));
     const reason = missing
-      ? `It needs ${ready.get(missing)!.mod.manifest.name}, which could not start.`
-      : lacking(mod.borrowed) ?? (await start(installed, mod));
+      ? `It needs ${byId.get(missing)!.about.name}, which could not start.`
+      : lacking(mod.borrowed) ?? (await start(installed, about, mod));
     if (reason) {
-      fail(id, mod, reason);
+      fail(id, about, reason);
       continue;
     }
     running.push(id);
   }
+  useSessionStore.setState({ modsFailed: useModStore.getState().mods.filter(({ state }) => state === 'failed').length });
   return running;
-}
-
-function open(installed: InstalledMod): ReturnType<typeof openPackage> {
-  try {
-    const opened = openPackage(installed.files);
-    if (!opened.ok || opened.value.manifest.id === installed.id) return opened;
-    return { ok: false, problems: [{ where: 'mod.json.id', message: `must be "${installed.id}", the id it was installed with.` }] };
-  } catch (error) {
-    return { ok: false, problems: [{ where: 'The mod', message: `could not be read. ${String(error)}` }] };
-  }
 }
 
 /** Dependencies run by now, so whatever this mod uses from them must be there. */
@@ -82,8 +52,8 @@ function lacking(borrowed: readonly Borrowed[]): string | null {
 }
 
 /** Returns what went wrong, or null. Afterwards a mod runs whole or not at all. */
-async function start({ id, granted }: InstalledMod, mod: Mod): Promise<string | null> {
-  useModStore.getState().set({ ...about(id, mod), state: 'running', reason: null, problems: [] });
+async function start({ id, granted }: InstalledMod, about: About, mod: Mod): Promise<string | null> {
+  useModStore.getState().set({ id, ...about, state: 'running', reason: null, problems: [] });
   const services = mod.script === undefined ? undefined : scriptServices(id, mod.manifest.name, await readScriptData(id));
   const started = extensionHost.activate(modExtension(mod, granted, services));
   if (started.state === 'failed') return started.reason;
@@ -93,11 +63,7 @@ async function start({ id, granted }: InstalledMod, mod: Mod): Promise<string | 
   return content.reason;
 }
 
-const about = (id: string, mod: Mod | null) => ({
-  id, name: mod?.manifest.name ?? id, version: mod?.manifest.version ?? null,
-});
-
-function fail(id: string, mod: Mod | null, reason: string, problems: readonly { where: string; message: string }[] = []): void {
-  useModStore.getState().set({ ...about(id, mod), state: 'failed', reason, problems });
+function fail(id: string, about: About, reason: string, problems: readonly { where: string; message: string }[] = []): void {
+  useModStore.getState().set({ id, ...about, state: 'failed', reason, problems });
   console.warn(`The mod "${id}" did not start. ${reason}`, ...problems.map(({ where, message }) => `\n${where}: ${message}`));
 }

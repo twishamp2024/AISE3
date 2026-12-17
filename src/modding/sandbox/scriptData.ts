@@ -1,4 +1,5 @@
 import { readValue, writeValue } from '@/systems/save/database';
+import { isForgotten } from '@/systems/save/forgotten';
 import { SCRIPT_LIMITS } from './runScript';
 
 /** What a script has asked to keep. Apart from the mod's save, so that a script can never change that. */
@@ -29,6 +30,7 @@ export function scriptDataWriter(mod: string): (json: string) => void {
     setTimeout(() => {
       const value = latest;
       latest = null;
+      if (isForgotten(mod)) return;
       // Storage may be switched off. The script then simply starts afresh next time.
       writeValue(scriptDataKey(mod), value).catch(() => {});
     }, WAIT_MS);

@@ -3,8 +3,7 @@
 The game is becoming a platform: developers add content without editing the engine,
 and players will install mods. This page says what exists, what is planned, and why.
 
-Milestones 1 to 5 are built. The game starts and saves mods, but **players cannot install
-them yet**, because there is no Mod Manager.
+Milestones 1 to 6 are built. Players can add mods from a file or a folder.
 
 ## What exists
 
@@ -153,10 +152,13 @@ any, it waits for the game's own content, then hands over to `src/modding/librar
 | File | What it does |
 | --- | --- |
 | `library.ts` | Installs, removes and switches mods on or off |
+| `zip.ts`, `packed.ts` | Find the mod in a zip or a folder, and read only the files it lists |
 | `package.ts` | Opens the text files of a mod |
+| `survey.ts` | Works out which mods can start and why the others cannot, without starting any |
 | `order.ts` | Decides which mods can start, and in what order |
 | `loader.ts` | Starts them one by one |
-| `modStore.ts` | What became of each mod, for the Mod Manager to show |
+| `modStore.ts` | What became of each mod when the game started |
+| `manager.ts` | Everything the Mod Manager shows, as plain functions |
 
 1. Stored mods are read and checked again. What is stored is never trusted.
 2. `planOrder` puts each mod after its dependencies. The order never depends on when
@@ -166,6 +168,20 @@ any, it waits for the game's own content, then hands over to `src/modding/librar
 
 **Changes take effect the next time the game starts.** Nothing is pulled out from under an
 explorer, and worlds never change shape while somebody is in them.
+
+### The Mod Manager
+
+`src/ui/mods/` opens from the title and pause screens, and downloads when it is opened.
+
+1. A chosen zip or folder is read in the browser. Nothing is sent anywhere.
+2. `examine` checks it, and says what it asks for and what it would replace.
+3. The player agrees to all of it or none of it. Only then is anything stored.
+
+The list compares what is stored with what the game started with, so it can say what a
+restart will change. The loader and the list use the same `survey`, so they cannot disagree.
+
+If the world itself breaks, `WorldBoundary` goes back to the title screen. The player can
+still open the Mod Manager there and switch off the mod that did it.
 
 ### Scripts
 
@@ -202,8 +218,9 @@ not start has its save neither read nor written.
 
 - Descriptions, portal holograms and the photo viewfinder belong to the engine, and are not
   registered panels.
-- A mod's world that loads but then crashes while it is drawn can still take the game with
-  it. Milestone 7 deals with that.
+- A mod's world that crashes while it is drawn still ends the session. The title screen
+  survives, so the mod can be switched off. Milestone 7 deals with the rest.
+- Mods are not signed, and nothing looks for updates. Players add a new version by hand.
 - The host is **not** a security boundary. Extensions are trusted code that ships
   with the game. Mods go through it only as data, and their scripts go to the sandbox.
 - The journal lists what was found in mods after everything else, once the game restarts.
@@ -248,6 +265,6 @@ registered again.
 | 3 | Extension API: data formats, permissions, versions | Done |
 | 4 | Mod loader and sandbox: manifests, dependencies, load order, failures | Done |
 | 5 | Example mods: a new dimension, and a content mod | Done |
-| 6 | Mod Manager | Next |
-| 7 | Hardening: hostile and crashing mods, limits, other browsers | Planned |
+| 6 | Mod Manager | Done |
+| 7 | Hardening: hostile and crashing mods, limits, other browsers | Next |
 | 8 | Modding guides, templates and distribution | Planned |
