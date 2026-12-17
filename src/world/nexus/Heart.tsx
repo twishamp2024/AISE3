@@ -7,23 +7,23 @@ import { PALETTE } from '@/art/palette';
 import { createRandom } from '@/art/random';
 import { useDisposable } from '@/art/useDisposable';
 import { SoundSource } from '@/systems/audio/SoundSource';
-import { CATALOGUE, DIMENSION_IDS } from '@/systems/dimensions/catalogue';
+import { placeInfo, RING_WORLDS } from '@/systems/dimensions/catalogue';
 
 /** A crystal holding the colours of all five worlds. */
 function heartGeometry() {
   let facet = 0;
   return paint(
     roughen(new OctahedronGeometry(0.85, 1).scale(0.85, 1.5, 0.85), 0.08, 9),
-    () => CATALOGUE[DIMENSION_IDS[facet++ % DIMENSION_IDS.length]].accent,
+    () => placeInfo(RING_WORLDS[facet++ % RING_WORLDS.length]).accent,
     0.07,
   );
 }
 
 const shardsGeometry = () =>
   merge(
-    DIMENSION_IDS.map((id, index) => {
-      const angle = (index / DIMENSION_IDS.length) * Math.PI * 2;
-      return place(paint(new OctahedronGeometry(0.15).scale(1, 1.8, 1), CATALOGUE[id].accent, 0.08), {
+    RING_WORLDS.map((id, index) => {
+      const angle = (index / RING_WORLDS.length) * Math.PI * 2;
+      return place(paint(new OctahedronGeometry(0.15).scale(1, 1.8, 1), placeInfo(id).accent, 0.08), {
         at: [Math.sin(angle) * 1.75, Math.sin(index * 2.4) * 0.25, -Math.cos(angle) * 1.75],
       });
     }),

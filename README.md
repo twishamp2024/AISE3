@@ -156,7 +156,8 @@ src/
     player/       The player entity, movement, character model and animation
     camera/       One rig for both perspectives
     interaction/  Finding, highlighting and using objects
-    dimensions/   Catalogue of places, loading them, and where you arrive
+    dimensions/   Registry of places, loading them, and where you arrive
+    extensions/   How content is registered, started, stopped and told about events
     portals/      The gate, hologram, vortex and the journey between places
     photography/  The explorer's camera, taking photos and storing them
     journal/      What the explorer has inspected, and how it is grouped into pages
@@ -225,9 +226,9 @@ draws its picture for the bag from the same shapes. Whatever it does is a check 
 `isUsing()` in the system concerned: `Locomotion` for the seed, `SoundDirector` for the
 bells. To add something, describe it in `equipment.ts`, build it, and place a `Find`.
 
-**When you rebuild a place,** raise its number in `PLACE_REVISIONS`, in
-`systems/save/saveData.ts`. Anyone saved there restarts at its portal, so they
-never wake up inside a new wall. Everything else they have is kept.
+**When you rebuild a place,** raise `revision` in its `extension.ts`. Anyone saved
+there restarts at its portal, so they never wake up inside a new wall. Everything
+else they have is kept. If a place is missing altogether, they restart in the Nexus.
 
 **Every sound is made in code too.** There are no audio files. `waveforms.ts` and
 `loops.ts` work out raw sound as numbers, `voices.ts` shapes short sounds, and
@@ -272,14 +273,20 @@ Keep each `id` unique and stable, because saved progress will refer to it.
 
 ### Add a place
 
-1. Add its id, name, description and colour to `systems/dimensions/catalogue.ts`.
-2. Make `src/world/<id>/` and default-export a `PlaceDefinition` from `index.ts`.
+1. Make `src/world/<id>/` and default-export a `PlaceDefinition` from `index.ts`.
    `src/world/red-frontier` is a good one to copy.
-3. Register the import in `systems/dimensions/loadPlace.ts`.
+2. Add an `extension.ts` beside it that registers the id, name, description, colour
+   and `kind: 'dimension'`.
+
+The game finds the file by itself. Portals outside the Nexus, the journal and saved
+games then include the new place. The five portals in the Nexus stay as they are.
 
 Build from the pieces in `world/shared`, and create geometry with `useDisposable`
-so it is freed when the player leaves. If you change the shape of a place, raise
-`SAVE_VERSION` so nobody resumes inside a new wall.
+so it is freed when the player leaves. Leave `SAVE_VERSION` alone: raising it makes
+the game ignore everybody's saved progress.
+
+[docs/architecture.md](docs/architecture.md) explains how extensions work and what
+is planned for mods.
 
 ## Decisions and trade-offs
 

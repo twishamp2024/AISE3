@@ -1,31 +1,24 @@
-import { isPlaceId, type PlaceId } from '@/systems/dimensions/catalogue';
+import { HOME, isPlaceId, places, type PlaceId } from '@/systems/dimensions/catalogue';
 import type { Pose } from '@/systems/dimensions/place';
 import type { BagContents } from '@/systems/inventory/bagStore';
 import { isItemId } from '@/systems/inventory/equipment';
 import type { JournalEntry } from '@/systems/journal/journalStore';
 
-/** Raise this when the format changes. Saves from other versions are ignored. */
+/**
+ * Raise this only when the format changes, and teach `parseSave` to read the
+ * old one. Otherwise everybody starts again. A place that changes shape needs
+ * a new `revision` in its `extension.ts` instead.
+ */
 export const SAVE_VERSION = 2;
 
-/**
- * Raise a place's number when it changes shape, so nobody resumes inside a new
- * wall. Explorers start again at its portal, and keep everything else.
- */
-const PLACE_REVISIONS: Partial<Record<PlaceId, number>> = {
-  'red-frontier': 1,
-  'frozen-outpost': 1,
-  'iron-district': 1,
-  'unknown-planet': 1,
-};
-
-export const revisionOf = (place: PlaceId) => PLACE_REVISIONS[place] ?? 0;
+export const revisionOf = (place: PlaceId) => places.get(place).revision ?? 0;
 
 export interface SaveData {
   version: typeof SAVE_VERSION;
   place: PlaceId;
   /** The shape of the place when this was saved. */
   revision: number;
-  /** Null if the place has changed shape since. */
+  /** Null if the place has changed shape or gone since. */
   pose: Pose | null;
   visited: PlaceId[];
   journal: JournalEntry[];
@@ -53,7 +46,7 @@ const isNumber = (value: unknown): value is number => Number.isFinite(value);
 export function parseSave(value: unknown): SaveData | null {
   if (typeof value !== 'object' || value === null) return null;
   const { version, place, revision = 0, pose, visited, journal, bag } = value as Partial<Record<keyof SaveData, unknown>>;
-  if (version !== SAVE_VERSION || !isPlaceId(place)) return null;
+  if (version !== SAVE_VERSION || !isText(place)) return null;
   if (typeof pose !== 'object' || pose === null) return null;
 
   const { position, heading } = pose as Partial<Record<keyof Pose, unknown>>;
@@ -61,11 +54,14 @@ export function parseSave(value: unknown): SaveData | null {
   if (!position.every(isNumber) || !isNumber(heading)) return null;
   const [x, y, z] = position as [number, number, number];
 
+  // A missing world must never cost explorers the rest of what they have.
+  const here = isPlaceId(place) ? place : HOME;
+  const unchanged = here === place && revision === revisionOf(here);
   return {
     version,
-    place,
-    revision: revisionOf(place),
-    pose: revision === revisionOf(place) ? { position: [x, y, z], heading } : null,
+    place: here,
+    revision: revisionOf(here),
+    pose: unchanged ? { position: [x, y, z], heading } : null,
     visited: Array.isArray(visited) ? visited.filter(isPlaceId) : [],
     // Saves from before the journal or the bag existed simply have none.
     journal: Array.isArray(journal) ? journal.filter(isEntry) : [],

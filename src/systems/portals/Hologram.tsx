@@ -14,7 +14,7 @@ import { radiantMaterial } from '@/art/materials';
 import { PALETTE } from '@/art/palette';
 import { useDisposable } from '@/art/useDisposable';
 import { damp } from '@/lib/math';
-import { CATALOGUE, type DimensionId, type PlaceId } from '@/systems/dimensions/catalogue';
+import { HOME, placeInfo, type PlaceId } from '@/systems/dimensions/catalogue';
 import { destinationsFrom } from './destinations';
 import { emblemGeometry } from './emblems';
 import { arrangeCards } from './hologramLayout';
@@ -33,7 +33,7 @@ interface DestinationCardProps {
 }
 
 function DestinationCard({ id, x, y, size, first }: DestinationCardProps) {
-  const { name, accent } = CATALOGUE[id];
+  const { name, accent } = placeInfo(id);
   const selected = useTravelStore((state) => state.selected === id);
   const select = () => useTravelStore.getState().select(id);
 
@@ -99,7 +99,7 @@ function DestinationCard({ id, x, y, size, first }: DestinationCardProps) {
 }
 
 /** The floating destination chooser, projected from the portal's base. */
-export function Hologram({ place, leadsTo }: { place: PlaceId; leadsTo?: DimensionId }) {
+export function Hologram({ place, leadsTo }: { place: PlaceId; leadsTo?: PlaceId }) {
   const destinations = destinationsFrom(place, leadsTo);
   const aspect = useThree(({ size }) => size.width / size.height);
 
@@ -107,7 +107,7 @@ export function Hologram({ place, leadsTo }: { place: PlaceId; leadsTo?: Dimensi
   const beamMaterial = useDisposable(
     () =>
       new MeshBasicMaterial({
-        color: CATALOGUE.nexus.accent,
+        color: placeInfo(HOME).accent,
         transparent: true,
         opacity: 0.13,
         side: DoubleSide,

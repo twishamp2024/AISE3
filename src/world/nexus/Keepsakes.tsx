@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { PALETTE } from '@/art/palette';
-import type { DimensionId } from '@/systems/dimensions/catalogue';
+import { RING_WORLDS, type RingWorld } from '@/systems/dimensions/catalogue';
 import { Blocks, type Block } from '@/world/shared/Blocks';
 import { Grove } from '@/world/shared/Grove';
 import type { Instance } from '@/world/shared/Instances';
@@ -41,7 +41,7 @@ const IRON_PIECES: Block[] = [
   { at: [4.1, 0, 2.2], size: [0.7, 0.7, 0.7], yaw: -0.4, color: PALETTE.brick },
 ];
 
-const PIECES: Record<DimensionId, () => ReactNode> = {
+const PIECES: Record<RingWorld, () => ReactNode> = {
   'forgotten-ruins': () => (
     <>
       <Blocks blocks={RUIN_PIECES} />
@@ -102,11 +102,12 @@ const PIECES: Record<DimensionId, () => ReactNode> = {
 };
 
 export function Keepsakes() {
-  return NEXUS_PORTALS.map(({ position, rotation, leadsTo }) =>
-    leadsTo ? (
-      <group key={leadsTo} position={position as [number, number, number]} rotation-y={rotation}>
-        {PIECES[leadsTo]()}
+  return RING_WORLDS.map((id, index) => {
+    const { position, rotation } = NEXUS_PORTALS[index];
+    return (
+      <group key={id} position={position as [number, number, number]} rotation-y={rotation}>
+        {PIECES[id]()}
       </group>
-    ) : null,
-  );
+    );
+  });
 }

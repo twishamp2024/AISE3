@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DIMENSION_IDS } from '@/systems/dimensions/catalogue';
+import { RING_WORLDS } from '@/systems/dimensions/catalogue';
 import { loadPlace } from '@/systems/dimensions/loadPlace';
 import { emergePose, resolveArrival } from '@/systems/dimensions/place';
 import * as ruins from '@/world/forgotten-ruins/terrain';
@@ -20,12 +20,12 @@ const TERRAINS = {
 describe('the Nexus', () => {
   it('has one portal per dimension', async () => {
     const { portals } = await loadPlace('nexus');
-    expect(portals.map(({ leadsTo }) => leadsTo)).toEqual([...DIMENSION_IDS]);
+    expect(portals.map(({ leadsTo }) => leadsTo)).toEqual([...RING_WORLDS]);
   });
 
   it('brings travellers out of the portal they came from', async () => {
     const nexus = await loadPlace('nexus');
-    for (const from of DIMENSION_IDS) {
+    for (const from of RING_WORLDS) {
       const { position } = resolveArrival(nexus, { by: 'portal', from });
       const portal = nexus.portals.find(({ leadsTo }) => leadsTo === from)!;
       expect(Math.hypot(position[0] - portal.position[0], position[2] - portal.position[2])).toBeLessThan(1.5);
@@ -35,7 +35,7 @@ describe('the Nexus', () => {
   });
 });
 
-describe.each(DIMENSION_IDS)('%s', (id) => {
+describe.each(RING_WORLDS)('%s', (id) => {
   const terrain = TERRAINS[id];
 
   it('has exactly one portal', async () => {

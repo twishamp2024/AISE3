@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { CATALOGUE, type PlaceId } from '@/systems/dimensions/catalogue';
+import { placeInfo, type PlaceId } from '@/systems/dimensions/catalogue';
 import { usePlaceStore } from '@/systems/dimensions/placeStore';
 import { journalPages, openingPlace } from '@/systems/journal/journalPages';
 import { useJournalStore } from '@/systems/journal/journalStore';
@@ -42,14 +42,14 @@ function Journal() {
                 key={place}
                 type="button"
                 className="journal-world"
-                style={{ '--accent': CATALOGUE[place].accent } as CSSProperties}
+                style={{ '--accent': placeInfo(place).accent } as CSSProperties}
                 aria-pressed={place === chosen}
                 onClick={() => {
                   setChosen(place);
                   setEnlarged(null);
                 }}
               >
-                {CATALOGUE[place].name}
+                {placeInfo(place).name}
               </button>
             ))}
           </nav>
@@ -62,8 +62,8 @@ function Journal() {
             <JournalPhoto photo={enlarged} onClose={() => setEnlarged(null)} />
           ) : page ? (
             <>
-              <h3>{CATALOGUE[page.place].name}</h3>
-              <p className="journal-about">{CATALOGUE[page.place].description}</p>
+              <h3>{placeInfo(page.place).name}</h3>
+              <p className="journal-about">{placeInfo(page.place).description}</p>
               {pictures.length > 0 && (
                 <JournalPhotos key={page.place} photos={pictures} onOpen={setEnlarged} />
               )}

@@ -9,6 +9,8 @@ import { QueryGroup } from '@/config/collisionGroups';
 import { FrameOrder } from '@/config/frameOrder';
 import { viewDirection } from '@/systems/camera/cameraMath';
 import { cameraState } from '@/systems/camera/cameraState';
+import { usePlaceStore } from '@/systems/dimensions/placeStore';
+import { gameEvents } from '@/systems/extensions/events';
 import { input } from '@/systems/input/inputManager';
 import { useBagStore } from '@/systems/inventory/bagStore';
 import { useJournalStore } from '@/systems/journal/journalStore';
@@ -90,6 +92,8 @@ export function InteractionSystem() {
     }
     if (target && interact) {
       target.onInteract();
+      const { current } = usePlaceStore.getState();
+      if (current) gameEvents.emit('object:used', { id: target.id, place: current });
       if (isPanelOpen()) releaseMouse();
     }
     return target;

@@ -3,7 +3,7 @@ import { useJournalStore } from '@/systems/journal/journalStore';
 import { loadPhotos } from '@/systems/photography/photoLibrary';
 import { loadGame } from '@/systems/save/saveGame';
 import { useSessionStore } from '@/systems/session/sessionStore';
-import { isPlaceId, type PlaceId } from './catalogue';
+import { HOME, isPlaceId, type PlaceId } from './catalogue';
 import { loadPlace } from './loadPlace';
 import type { Arrival } from './place';
 import { usePlaceStore } from './placeStore';
@@ -25,7 +25,7 @@ export async function startGame(): Promise<void> {
   void loadPhotos();
   const save = await loadGame();
   const requested = requestedPlace();
-  let id: PlaceId = 'nexus';
+  let id: PlaceId = HOME;
   let arrival: Arrival = { by: 'start' };
   if (requested) {
     id = requested;

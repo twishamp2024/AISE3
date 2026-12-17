@@ -3,7 +3,7 @@ import { useMemo, useRef } from 'react';
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, ShaderMaterial, type Mesh } from 'three';
 import { hashPoint } from '@/art/random';
 import { useDisposable } from '@/art/useDisposable';
-import { CATALOGUE } from '@/systems/dimensions/catalogue';
+import { placeInfo } from '@/systems/dimensions/catalogue';
 import { JOURNEY } from './journey';
 import { travelState } from './travelState';
 import { useTravelStore } from './travelStore';
@@ -140,8 +140,8 @@ export function Vortex() {
     const { uniforms } = material;
     uniforms.cover.value = cover;
     if (portal && selected) {
-      uniforms.from.value.set(CATALOGUE[portal.place].accent);
-      uniforms.to.value.set(CATALOGUE[selected].accent);
+      uniforms.from.value.set(placeInfo(portal.place).accent);
+      uniforms.to.value.set(placeInfo(selected).accent);
       uniforms.glow.value.copy(uniforms.to.value).lerp(new Color('#ffffff'), 0.7);
     }
     uniforms.progress.value =

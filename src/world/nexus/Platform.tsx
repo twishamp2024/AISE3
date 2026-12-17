@@ -6,12 +6,12 @@ import { PALETTE } from '@/art/palette';
 import { hashPoint } from '@/art/random';
 import { useDisposable } from '@/art/useDisposable';
 import { ColliderGroup } from '@/config/collisionGroups';
-import { DIMENSION_IDS, type DimensionId } from '@/systems/dimensions/catalogue';
+import { RING_WORLDS, type RingWorld } from '@/systems/dimensions/catalogue';
 import { Blocks, type Block } from '@/world/shared/Blocks';
 import { PLATFORM_RADIUS, PORTAL_DISTANCE, portalAngle } from './layout';
 
 /** The ground each world has sent through its portal. */
-const GROUNDS: Record<DimensionId, readonly [string, string]> = {
+const GROUNDS: Record<RingWorld, readonly [string, string]> = {
   'forgotten-ruins': [PALETTE.jungle, PALETTE.jungleLight],
   'red-frontier': [PALETTE.rust, PALETTE.rustLight],
   'frozen-outpost': [PALETTE.snowField, PALETTE.snowBlue],
@@ -26,7 +26,7 @@ function platformColor({ center: { x, y, z }, normal }: FacetInfo): Color {
   const patch = hashPoint(x, y, z, 81);
   if (normal.y < 0.5) return new Color(patch > 0 ? PALETTE.nexusRock : PALETTE.nexusRockDark);
 
-  for (const [index, id] of DIMENSION_IDS.entries()) {
+  for (const [index, id] of RING_WORLDS.entries()) {
     const angle = portalAngle(index);
     const along = x * Math.sin(angle) - z * Math.cos(angle);
     const across = Math.abs(x * Math.cos(angle) + z * Math.sin(angle));

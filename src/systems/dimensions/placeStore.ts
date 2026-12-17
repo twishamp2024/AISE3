@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { gameEvents } from '@/systems/extensions/events';
 import type { PlaceId } from './catalogue';
 import type { Arrival, PlaceDefinition } from './place';
 
@@ -34,3 +35,8 @@ export const usePlaceStore = create<PlaceState>((set) => ({
   setReady: (ready) => set({ ready }),
   restoreVisited: (visited) => set({ visited }),
 }));
+
+usePlaceStore.subscribe(({ current, ready }, before) => {
+  if (before.current && current !== before.current) gameEvents.emit('place:left', { place: before.current });
+  if (current && ready && !before.ready) gameEvents.emit('place:entered', { place: current });
+});

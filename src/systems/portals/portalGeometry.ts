@@ -2,7 +2,7 @@ import { BufferAttribute, BufferGeometry, OctahedronGeometry, TorusGeometry } fr
 import { merge, paint, place, taperedBox, type FacetInfo } from '@/art/geometry';
 import { PALETTE } from '@/art/palette';
 import { hashPoint } from '@/art/random';
-import { CATALOGUE, DIMENSION_IDS } from '@/systems/dimensions/catalogue';
+import { placeInfo, RING_WORLDS } from '@/systems/dimensions/catalogue';
 import { PORTAL } from './portalLayout';
 
 const RING_RADIUS = PORTAL.openingRadius + 0.24;
@@ -39,10 +39,10 @@ export function gateGeometry(): BufferGeometry {
 /** Five stones on the ring, one in the colour of each dimension. */
 export function gateStonesGeometry(): BufferGeometry {
   return merge(
-    DIMENSION_IDS.map((id, index) => {
-      const angle = Math.PI / 2 - (index / DIMENSION_IDS.length) * Math.PI * 2;
+    RING_WORLDS.map((id, index) => {
+      const angle = Math.PI / 2 - (index / RING_WORLDS.length) * Math.PI * 2;
       const reach = RING_RADIUS + 0.3;
-      return place(paint(new OctahedronGeometry(0.17).scale(0.8, 1.4, 0.8), CATALOGUE[id].accent, 0.09), {
+      return place(paint(new OctahedronGeometry(0.17).scale(0.8, 1.4, 0.8), placeInfo(id).accent, 0.09), {
         at: [Math.cos(angle) * reach, PORTAL.centerHeight + Math.sin(angle) * reach, 0],
         rotate: [0, 0, angle - Math.PI / 2],
       });

@@ -1,4 +1,5 @@
 import { isPlaceId, type PlaceId } from '@/systems/dimensions/catalogue';
+import { gameEvents } from '@/systems/extensions/events';
 import { deleteValue, readValues, writeValue } from '@/systems/save/database';
 import { usePhotoStore, type Photo } from './photoStore';
 
@@ -35,6 +36,7 @@ export async function keepPhoto(place: PlaceId, picture: Blob): Promise<void> {
   const photo: StoredPhoto = { takenAt: Date.now(), place, picture };
   const { add, setStorageFailed } = usePhotoStore.getState();
   add(withUrl(photo));
+  gameEvents.emit('photo:taken', { place });
   try {
     await writeValue(keyOf(photo.takenAt), photo);
     setStorageFailed(false);

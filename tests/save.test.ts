@@ -21,7 +21,7 @@ describe('parseSave', () => {
     ['null', null],
     ['text', 'hello'],
     ['another version', { ...good, version: 99 }],
-    ['an unknown place', { ...good, place: 'atlantis' }],
+    ['a place that is not text', { ...good, place: 4 }],
     ['a missing pose', { ...good, pose: undefined }],
     ['a short position', { ...good, pose: { position: [1, 2], heading: 0 } }],
     ['a position that is not a number', { ...good, pose: { position: [1, NaN, 2], heading: 0 } }],
@@ -34,6 +34,12 @@ describe('parseSave', () => {
     const { revision, ...older } = good;
     expect(revision).toBeGreaterThan(0);
     expect(parseSave(older)).toEqual({ ...good, pose: null });
+  });
+
+  it('goes home with everything else when the place is missing', () => {
+    expect(parseSave({ ...good, place: 'atlantis', revision: 0 })).toEqual({
+      ...good, place: 'nexus', revision: revisionOf('nexus'), pose: null,
+    });
   });
 
   it('reads saves from before there was a journal', () => {

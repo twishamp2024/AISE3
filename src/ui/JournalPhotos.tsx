@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CATALOGUE } from '@/systems/dimensions/catalogue';
+import { placeInfo } from '@/systems/dimensions/catalogue';
 import { fileNameFor } from '@/systems/photography/framing';
 import { discardPhoto } from '@/systems/photography/photoLibrary';
 import type { Photo } from '@/systems/photography/photoStore';
@@ -10,7 +10,7 @@ const FIRST_FEW = 3;
 const when = new Intl.DateTimeFormat(undefined, { dateStyle: 'long', timeStyle: 'short' });
 
 const describe = ({ place, takenAt }: Photo) =>
-  `Photo of ${CATALOGUE[place].name}, ${when.format(takenAt)}`;
+  `Photo of ${placeInfo(place).name}, ${when.format(takenAt)}`;
 
 /** Thumbnails for one page of the journal, newest first. */
 export function JournalPhotos({ photos, onOpen }: { photos: readonly Photo[]; onOpen: (photo: Photo) => void }) {

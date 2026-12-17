@@ -3,6 +3,8 @@ import { useRef } from 'react';
 import type { Group } from 'three';
 import { facetMaterial, radiantMaterial } from '@/art/materials';
 import { useDisposable } from '@/art/useDisposable';
+import { usePlaceStore } from '@/systems/dimensions/placeStore';
+import { gameEvents } from '@/systems/extensions/events';
 import { inspect } from '@/systems/interaction/inspect';
 import { Interactable } from '@/systems/interaction/Interactable';
 import { useBagStore } from './bagStore';
@@ -40,6 +42,8 @@ function Waiting({ item, id, position, rotation, middle = 0, floats = false }: F
 
   const take = () => {
     useBagStore.getState().collect(item);
+    const place = usePlaceStore.getState().current;
+    if (place) gameEvents.emit('item:found', { item, place });
     inspect(id, { title: name, text, note: 'It is in your bag, and in use. Press B to put it away.' });
   };
 

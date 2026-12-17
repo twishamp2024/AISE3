@@ -1,5 +1,5 @@
 import type { Pose, PortalPlacement } from '@/systems/dimensions/place';
-import { DIMENSION_IDS } from '@/systems/dimensions/catalogue';
+import { RING_WORLDS } from '@/systems/dimensions/catalogue';
 
 /** Platform radius, and the edge the explorer cannot step over. */
 export const PLATFORM_RADIUS = 21;
@@ -7,9 +7,9 @@ export const EDGE_RADIUS = 19.6;
 export const PORTAL_DISTANCE = 15.5;
 
 /** Clockwise from north, one fifth of a turn apart. */
-export const portalAngle = (index: number) => (index / DIMENSION_IDS.length) * Math.PI * 2;
+export const portalAngle = (index: number) => (index / RING_WORLDS.length) * Math.PI * 2;
 
-export const NEXUS_PORTALS: readonly PortalPlacement[] = DIMENSION_IDS.map((leadsTo, index) => {
+export const NEXUS_PORTALS: readonly PortalPlacement[] = RING_WORLDS.map((leadsTo, index) => {
   const angle = portalAngle(index);
   return {
     position: [Math.sin(angle) * PORTAL_DISTANCE, 0, -Math.cos(angle) * PORTAL_DISTANCE],

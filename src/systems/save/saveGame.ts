@@ -8,6 +8,7 @@ import { readValue, writeValue } from './database';
 import { parseSave, revisionOf, SAVE_VERSION, type SaveData } from './saveData';
 
 const KEY = 'autosave';
+const UNREADABLE_KEY = 'autosave.unreadable';
 const INTERVAL_MS = 3000;
 
 /** Private windows may refuse storage. The game then simply does not save. */
@@ -15,7 +16,11 @@ let available = true;
 
 export async function loadGame(): Promise<SaveData | null> {
   try {
-    return parseSave(await readValue(KEY));
+    const stored = await readValue(KEY);
+    const save = parseSave(stored);
+    // The next autosave replaces it, so put aside what could not be read.
+    if (stored !== undefined && !save) await writeValue(UNREADABLE_KEY, stored);
+    return save;
   } catch {
     available = false;
     return null;

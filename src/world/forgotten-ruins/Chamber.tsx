@@ -7,7 +7,7 @@ import { facetMaterial, radiantMaterial } from '@/art/materials';
 import { PALETTE } from '@/art/palette';
 import { useDisposable } from '@/art/useDisposable';
 import { ColliderGroup } from '@/config/collisionGroups';
-import { CATALOGUE, DIMENSION_IDS } from '@/systems/dimensions/catalogue';
+import { placeInfo, RING_WORLDS } from '@/systems/dimensions/catalogue';
 import { Inspectable } from '@/systems/interaction/Inspectable';
 import { Find } from '@/systems/inventory/Find';
 import { Blocks, blockSpanning, type Block } from '@/world/shared/Blocks';
@@ -106,8 +106,8 @@ function StoneRing() {
       place(paint(roughen(new CylinderGeometry(1.15, 1.25, 0.24, 5), 0.02, 2), stone), { at: [0, 0.12, 0] }),
       place(paint(roughen(new CylinderGeometry(0.7, 0.85, 0.62, 5), 0.02, 3), stone), { at: [0, 0.55, 0] }),
       place(paint(new CylinderGeometry(0.82, 0.76, 0.1, 5), PALETTE.templeStone), { at: [0, 0.91, 0] }),
-      ...DIMENSION_IDS.flatMap((_, index) => {
-        const yaw = (index / DIMENSION_IDS.length) * Math.PI * 2;
+      ...RING_WORLDS.flatMap((_, index) => {
+        const yaw = (index / RING_WORLDS.length) * Math.PI * 2;
         const part = (across: number, y: number, size: readonly [number, number, number]) =>
           place(
             place(paint(taperedBox([size[0], size[2]], [size[0], size[2]], size[1]), PALETTE.templeShade), {
@@ -125,9 +125,9 @@ function StoneRing() {
   );
   const glow = useDisposable(() =>
     merge(
-      DIMENSION_IDS.map((id, index) => {
-        const yaw = (index / DIMENSION_IDS.length) * Math.PI * 2;
-        return place(paint(new OctahedronGeometry(0.055).scale(1, 1.5, 1), CATALOGUE[id].accent, 0.02), {
+      RING_WORLDS.map((id, index) => {
+        const yaw = (index / RING_WORLDS.length) * Math.PI * 2;
+        return place(paint(new OctahedronGeometry(0.055).scale(1, 1.5, 1), placeInfo(id).accent, 0.02), {
           at: [Math.sin(yaw) * 0.52, 0, Math.cos(yaw) * 0.52],
         });
       }),

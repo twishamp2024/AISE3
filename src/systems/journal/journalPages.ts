@@ -1,4 +1,4 @@
-import { CATALOGUE, type PlaceId } from '@/systems/dimensions/catalogue';
+import { places, type PlaceId } from '@/systems/dimensions/catalogue';
 import type { JournalEntry } from './journalStore';
 
 export interface JournalPage {
@@ -13,14 +13,15 @@ export interface JournalPage {
 export function journalPages(
   entries: readonly JournalEntry[], visited: readonly PlaceId[], photographed: readonly PlaceId[] = [],
 ): JournalPage[] {
-  return (Object.keys(CATALOGUE) as PlaceId[])
-    .map((place) => ({ place, entries: entries.filter((entry) => entry.place === place) }))
+  return places.all()
+    .map(({ id: place, kind }) => ({ place, kind, entries: entries.filter((entry) => entry.place === place) }))
     .filter(
-      ({ place, entries: found }) =>
+      ({ place, kind, entries: found }) =>
         found.length > 0 ||
         photographed.includes(place) ||
-        (visited.includes(place) && place !== 'nexus' && place !== 'glade'),
-    );
+        (visited.includes(place) && kind === 'dimension'),
+    )
+    .map(({ place, entries: found }) => ({ place, entries: found }));
 }
 
 /** Opens at the world you are in, or else where you last found something. */

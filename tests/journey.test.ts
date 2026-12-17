@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { destinationsFrom } from '@/systems/portals/destinations';
 import { arrangeCards } from '@/systems/portals/hologramLayout';
 import { coverAt, JOURNEY, nextPhase, pullAt } from '@/systems/portals/journey';
-import { DIMENSION_IDS } from '@/systems/dimensions/catalogue';
+import { RING_WORLDS } from '@/systems/dimensions/catalogue';
 
 describe('nextPhase', () => {
   it('waits for a choice', () => {
@@ -43,7 +43,7 @@ describe('the vortex', () => {
 });
 
 describe('destinationsFrom', () => {
-  it.each(DIMENSION_IDS)('offers the other four dimensions from %s', (id) => {
+  it.each(RING_WORLDS)('offers the other four dimensions from %s', (id) => {
     const destinations = destinationsFrom(id);
     expect(destinations).toHaveLength(4);
     expect(destinations).not.toContain(id);

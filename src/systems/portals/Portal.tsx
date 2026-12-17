@@ -7,7 +7,7 @@ import { useDisposable } from '@/art/useDisposable';
 import { ColliderGroup } from '@/config/collisionGroups';
 import { damp } from '@/lib/math';
 import { SoundSource } from '@/systems/audio/SoundSource';
-import { CATALOGUE, type PlaceId } from '@/systems/dimensions/catalogue';
+import { placeInfo, type PlaceId } from '@/systems/dimensions/catalogue';
 import type { PortalPlacement } from '@/systems/dimensions/place';
 import { Interactable } from '@/systems/interaction/Interactable';
 import { createEnergyMaterial } from './energyMaterial';
@@ -31,7 +31,7 @@ const WHITE = new Color('#ffffff');
 export function Portal({ id, place, placement }: PortalProps) {
   const { position, rotation, leadsTo } = placement;
   const choosing = useTravelStore((state) => state.phase === 'choosing' && state.portal?.id === id);
-  const restingAccent = CATALOGUE[leadsTo ?? place].accent;
+  const restingAccent = placeInfo(leadsTo ?? place).accent;
 
   const gate = useDisposable(gateGeometry);
   const stones = useDisposable(gateStonesGeometry);
@@ -45,7 +45,7 @@ export function Portal({ id, place, placement }: PortalProps) {
   function target(): { energy: number; color: string } {
     const { phase, portal, selected } = useTravelStore.getState();
     if (portal?.id === id) {
-      const color = selected ? CATALOGUE[selected].accent : restingAccent;
+      const color = selected ? placeInfo(selected).accent : restingAccent;
       if (phase === 'choosing') return { energy: 0.35, color };
       if (phase === 'departing') return { energy: 0.45 + 0.55 * pullAt(travelState.elapsed), color };
     }
@@ -74,7 +74,7 @@ export function Portal({ id, place, placement }: PortalProps) {
   return (
     <Interactable
       id={id}
-      prompt={leadsTo ? `Activate the portal to ${CATALOGUE[leadsTo].name}` : 'Activate the portal'}
+      prompt={leadsTo ? `Activate the portal to ${placeInfo(leadsTo).name}` : 'Activate the portal'}
       position={position}
       rotation={rotation}
       focusOffset={[0, centerHeight - 0.2, 0.35]}

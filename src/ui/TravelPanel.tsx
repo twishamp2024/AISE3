@@ -1,4 +1,4 @@
-import { CATALOGUE } from '@/systems/dimensions/catalogue';
+import { HOME, placeInfo } from '@/systems/dimensions/catalogue';
 import { usePlaceStore } from '@/systems/dimensions/placeStore';
 import { beginJourney } from '@/systems/portals/travel';
 import { useTravelStore } from '@/systems/portals/travelStore';
@@ -13,8 +13,8 @@ export function TravelPanel() {
   const visited = usePlaceStore((state) => state.visited);
   if (phase !== 'choosing' || !portal) return null;
 
-  const inNexus = portal.place === 'nexus';
-  const destination = selected && CATALOGUE[selected];
+  const inNexus = portal.place === HOME;
+  const destination = selected && placeInfo(selected);
   return (
     <section className="travel" role="dialog" aria-label="Choose a destination">
       <div className="travel-detail" aria-live="polite">
@@ -42,8 +42,8 @@ export function TravelPanel() {
           <button
             type="button"
             className="quiet"
-            aria-pressed={selected === 'nexus'}
-            onClick={() => useTravelStore.getState().select('nexus')}
+            aria-pressed={selected === HOME}
+            onClick={() => useTravelStore.getState().select(HOME)}
           >
             Return to the Nexus
           </button>

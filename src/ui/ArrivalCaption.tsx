@@ -1,4 +1,4 @@
-import { CATALOGUE } from '@/systems/dimensions/catalogue';
+import { placeInfo } from '@/systems/dimensions/catalogue';
 import { usePlaceStore } from '@/systems/dimensions/placeStore';
 import { useSessionStore } from '@/systems/session/sessionStore';
 import { useTravelStore } from '@/systems/portals/travelStore';
@@ -13,7 +13,7 @@ export function ArrivalCaption() {
   if (selected && selected !== place) return null;
   return (
     <p key={place} className="arrival">
-      {CATALOGUE[place].name}
+      {placeInfo(place).name}
     </p>
   );
 }

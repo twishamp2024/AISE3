@@ -6,7 +6,7 @@ import { radiantMaterial } from '@/art/materials';
 import { PALETTE } from '@/art/palette';
 import { useDisposable } from '@/art/useDisposable';
 import { damp, lerp } from '@/lib/math';
-import { CATALOGUE, DIMENSION_IDS } from '@/systems/dimensions/catalogue';
+import { placeInfo, RING_WORLDS } from '@/systems/dimensions/catalogue';
 import { Interactable } from '@/systems/interaction/Interactable';
 import { Blocks, type Block } from '@/world/shared/Blocks';
 
@@ -20,10 +20,10 @@ const PLINTH: Block[] = [
 const chartGeometry = () =>
   merge([
     paint(new IcosahedronGeometry(0.17, 0), PALETTE.rune, 0.06),
-    ...DIMENSION_IDS.map((id, index) => {
-      const angle = (index / DIMENSION_IDS.length) * Math.PI * 2;
+    ...RING_WORLDS.map((id, index) => {
+      const angle = (index / RING_WORLDS.length) * Math.PI * 2;
       const reach = 0.75 + (index % 2) * 0.32;
-      return place(paint(new IcosahedronGeometry(0.14, 0), CATALOGUE[id].accent, 0.08), {
+      return place(paint(new IcosahedronGeometry(0.14, 0), placeInfo(id).accent, 0.08), {
         at: [Math.cos(angle) * reach, Math.sin(index * 2.1) * 0.16, Math.sin(angle) * reach],
       });
     }),

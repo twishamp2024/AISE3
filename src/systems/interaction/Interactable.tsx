@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Vector3, type Group } from 'three';
 import { playCue, type Cue } from '@/systems/audio/soundEngine';
-import { interactionTargets, type InteractionTarget } from './interactionRegistry';
+import { addInteractionTarget, type InteractionTarget } from './interactionRegistry';
 
 interface InteractableProps {
   /** Stable and unique, such as "glade.telescope". Saved progress will use it. */
@@ -51,9 +51,9 @@ export function Interactable({
       prompt: '',
       onInteract: () => {},
     };
-    interactionTargets.set(id, target.current);
+    const remove = addInteractionTarget(target.current);
     return () => {
-      interactionTargets.delete(id);
+      remove();
       target.current = null;
     };
   }, [id, offsetX, offsetY, offsetZ, reach, bodyRadius, markerOffset]);

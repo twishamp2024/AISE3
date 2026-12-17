@@ -1,5 +1,5 @@
 import { PALETTE } from '@/art/palette';
-import { DIMENSION_IDS, type DimensionId } from '@/systems/dimensions/catalogue';
+import { RING_WORLDS, type RingWorld } from '@/systems/dimensions/catalogue';
 import { Atmosphere, type AtmosphereSpec } from '@/world/shared/Atmosphere';
 import { Boundary } from '@/world/shared/Boundary';
 import { Clouds } from '@/world/shared/Clouds';
@@ -10,7 +10,7 @@ import { Keepsakes } from './Keepsakes';
 import { EDGE_RADIUS, portalAngle } from './layout';
 import { Platform } from './Platform';
 
-const WORLDS: Record<DimensionId, Omit<CelestialBody, 'at'>> = {
+const WORLDS: Record<RingWorld, Omit<CelestialBody, 'at'>> = {
   'forgotten-ruins': { radius: 34, light: PALETTE.jungleLight, shade: PALETTE.jungleDeep },
   'red-frontier': { radius: 30, light: PALETTE.rustLight, shade: PALETTE.rustDeep },
   'frozen-outpost': {
@@ -29,7 +29,7 @@ const ATMOSPHERE: AtmosphereSpec = {
   ambient: { sky: '#c9d3f5', ground: '#a58fa8', intensity: 2.3 },
   stars: 170,
   // Each world hangs in the sky behind its own portal.
-  bodies: DIMENSION_IDS.map((id, index) => ({
+  bodies: RING_WORLDS.map((id, index) => ({
     ...WORLDS[id],
     at: [Math.sin(portalAngle(index)) * 360, 150, -Math.cos(portalAngle(index)) * 360],
   })),

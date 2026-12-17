@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { chooseFocus } from '@/systems/interaction/focus';
-import type { InteractionTarget } from '@/systems/interaction/interactionRegistry';
+import { addInteractionTarget, interactionTargets, type InteractionTarget } from '@/systems/interaction/interactionRegistry';
 
 const target = (id: string, x: number, z: number): InteractionTarget => ({
   id, point: new Vector3(x, 1, z), reach: 2.6, bodyRadius: 0.5, markerOffset: 0.5, prompt: id, onInteract: () => {},
@@ -33,5 +33,20 @@ describe('chooseFocus', () => {
     const pair = [target('left', -0.5, -2), target('right', 0.5, -2)];
     expect(chooseFocus(pair, viewer, 'right', visible)?.id).toBe('right');
     expect(chooseFocus(pair, viewer, 'left', visible)?.id).toBe('left');
+  });
+});
+
+describe('objects that share an id', () => {
+  it('never take each other over, or take each other away', () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const first = target('well', 0, 0);
+    const removeFirst = addInteractionTarget(first);
+    const removeSecond = addInteractionTarget(target('well', 5, 5));
+    expect(errors).toHaveBeenCalledOnce();
+    removeSecond();
+    expect(interactionTargets.get('well')).toBe(first);
+    removeFirst();
+    expect(interactionTargets.has('well')).toBe(false);
+    errors.mockRestore();
   });
 });

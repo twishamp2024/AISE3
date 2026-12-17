@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import type { SoundscapeSpec } from '@/systems/audio/soundscape';
-import type { DimensionId, PlaceId } from './catalogue';
+import type { PlaceId } from './catalogue';
 
 /** Where the explorer stands, and which way they face. */
 export interface Pose {
@@ -13,7 +13,7 @@ export interface PortalPlacement {
   /** Rotation about the vertical axis. Zero faces +Z. */
   rotation: number;
   /** Set in the Nexus, where each portal belongs to a single dimension. */
-  leadsTo?: DimensionId;
+  leadsTo?: PlaceId;
 }
 
 /** The default export of every module in `src/world/<place>/index.ts`. */

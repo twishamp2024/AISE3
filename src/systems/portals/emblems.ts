@@ -9,7 +9,7 @@ import {
 import type { BufferGeometry } from 'three';
 import { merge, paint, place, taperedBox, type FacetInfo, type Placement } from '@/art/geometry';
 import { PALETTE } from '@/art/palette';
-import { CATALOGUE, type PlaceId } from '@/systems/dimensions/catalogue';
+import { placeInfo, type PlaceId } from '@/systems/dimensions/catalogue';
 
 type Part = [geometry: BufferGeometry, placement?: Placement];
 
@@ -17,7 +17,7 @@ const box = (width: number, height: number, depth: number, taper = 1) =>
   taperedBox([width, depth], [width * taper, depth * taper], height);
 
 /** Tiny models of each place, about 60 cm wide and standing on y = 0. */
-const PARTS: Record<PlaceId, () => Part[]> = {
+const PARTS: Partial<Record<PlaceId, () => Part[]>> = {
   nexus: () => [
     [new CylinderGeometry(0.28, 0.2, 0.06, 5), { at: [0, 0.16, 0] }],
     [new ConeGeometry(0.2, 0.22, 5), { at: [0, 0.03, 0], rotate: [Math.PI, 0, 0] }],
@@ -60,13 +60,16 @@ const PARTS: Record<PlaceId, () => Part[]> = {
   glade: () => [[new ConeGeometry(0.2, 0.5, 7), { at: [0, 0.25, 0] }]],
 };
 
+/** For places without a model of their own. */
+const plainCrystal = (): Part[] => [[new OctahedronGeometry(0.18).scale(1, 1.5, 1), { at: [0, 0.27, 0] }]];
+
 const mix = (from: string, to: string, amount: number) =>
   new Color(from).lerp(new Color(to), amount);
 
 export function emblemGeometry(id: PlaceId): BufferGeometry {
-  const { accent } = CATALOGUE[id];
+  const { accent } = placeInfo(id);
   const shades = { top: mix(accent, '#ffffff', 0.55), front: accent, side: mix(accent, PALETTE.hologramGlass, 0.4) };
   const color = ({ normal }: FacetInfo) =>
     normal.y > 0.45 ? shades.top : normal.z + normal.x * 0.4 > 0.2 ? shades.front : shades.side;
-  return merge(PARTS[id]().map(([shape, placement = {}]) => paint(place(shape, placement), color, 0.04)));
+  return merge((PARTS[id] ?? plainCrystal)().map(([shape, placement = {}]) => paint(place(shape, placement), color, 0.04)));
 }
