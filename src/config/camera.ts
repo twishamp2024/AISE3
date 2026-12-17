@@ -31,6 +31,9 @@ export const CAMERA = {
     defaultPitch: degrees(-14),
   },
 
+  /** How many times closer the explorer's camera can zoom. */
+  maxLens: 5,
+
   zoomPerWheelPixel: 0.0012,
   zoomSmoothing: 12,
 

@@ -20,6 +20,7 @@ class InputManager {
   private lookX = 0;
   private lookY = 0;
   private zoom = 0;
+  private clicked = false;
   private enabled = false;
   private looking: () => boolean = () => false;
 
@@ -33,6 +34,7 @@ class InputManager {
     this.heldCodes.clear();
     this.pressed.clear();
     this.lookX = this.lookY = this.zoom = 0;
+    this.clicked = false;
   }
 
   isHeld(action: Action): boolean {
@@ -64,17 +66,26 @@ class InputManager {
     return zoom;
   }
 
+  /** True once per click, while the mouse is captured. The click is then spent. */
+  consumeClick(): boolean {
+    const { clicked } = this;
+    this.clicked = false;
+    return clicked;
+  }
+
   /** `isLooking` decides whether mouse travel should currently turn the view. */
   attach(isLooking: () => boolean): () => void {
     this.looking = isLooking;
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
+    window.addEventListener('mousedown', this.onMouseDown);
     window.addEventListener('mousemove', this.onMouseMove);
     window.addEventListener('wheel', this.onWheel, { passive: false });
     window.addEventListener('blur', this.onBlur);
     return () => {
       window.removeEventListener('keydown', this.onKeyDown);
       window.removeEventListener('keyup', this.onKeyUp);
+      window.removeEventListener('mousedown', this.onMouseDown);
       window.removeEventListener('mousemove', this.onMouseMove);
       window.removeEventListener('wheel', this.onWheel);
       window.removeEventListener('blur', this.onBlur);
@@ -98,6 +109,11 @@ class InputManager {
     // macOS never reports keys released while Command is down.
     if (event.key === 'Meta') this.heldCodes.clear();
     else this.heldCodes.delete(event.code);
+  };
+
+  // Without pointer lock, holding a button looks around, so it cannot also click.
+  private readonly onMouseDown = (event: MouseEvent) => {
+    if (this.enabled && event.button === 0 && document.pointerLockElement) this.clicked = true;
   };
 
   private readonly onMouseMove = (event: MouseEvent) => {

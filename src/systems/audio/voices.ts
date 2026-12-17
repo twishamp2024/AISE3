@@ -245,6 +245,11 @@ const VOICES = {
     strip.hiss(at, { filter: 'bandpass', frequency: 2300, glide: 4200, q: 0.9, attack: 0.05, decay: 0.16, level: 0.5, from: random() });
     strip.hiss(at + 0.1, { filter: 'bandpass', frequency: 3600, glide: 1900, q: 0.9, attack: 0.04, decay: 0.2, level: 0.35, from: random() });
   },
+  /** A small camera: the leaf opens, then closes. */
+  shutter: (strip, at, { random }) => {
+    strip.hiss(at, { filter: 'bandpass', frequency: 2400, q: 1.6, attack: 0.006, decay: 0.05, level: 0.6, from: random() });
+    strip.hiss(at + 0.11, { filter: 'bandpass', frequency: 1500, q: 1.6, attack: 0.008, decay: 0.08, level: 0.8, from: random() });
+  },
   /** Light taking shape above a portal. */
   hologram: (strip, at) => {
     [69, 76, 83].forEach((note, index) =>

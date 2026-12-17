@@ -26,7 +26,19 @@ export async function readValue(key: string): Promise<unknown> {
   return settle(database.transaction(STORE, 'readonly').objectStore(STORE).get(key));
 }
 
+/** Every value whose key starts with `prefix`, in the order of their keys. */
+export async function readValues(prefix: string): Promise<unknown[]> {
+  const database = await connect();
+  const range = IDBKeyRange.bound(prefix, prefix + '\uffff');
+  return settle(database.transaction(STORE, 'readonly').objectStore(STORE).getAll(range));
+}
+
 export async function writeValue(key: string, value: unknown): Promise<void> {
   const database = await connect();
   await settle(database.transaction(STORE, 'readwrite').objectStore(STORE).put(value, key));
+}
+
+export async function deleteValue(key: string): Promise<void> {
+  const database = await connect();
+  await settle(database.transaction(STORE, 'readwrite').objectStore(STORE).delete(key));
 }

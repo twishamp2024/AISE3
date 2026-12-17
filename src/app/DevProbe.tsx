@@ -11,6 +11,7 @@ import { useJournalStore } from '@/systems/journal/journalStore';
 import { usePlaceStore } from '@/systems/dimensions/placeStore';
 import { travelState } from '@/systems/portals/travelState';
 import { useTravelStore } from '@/systems/portals/travelStore';
+import { usePhotoStore } from '@/systems/photography/photoStore';
 import { playerState } from '@/systems/player/playerState';
 import { useSessionStore } from '@/systems/session/sessionStore';
 
@@ -21,7 +22,7 @@ export function DevProbe() {
     const probe = {
       gl, camera, scene, playerState, cameraState, interactionTargets,
       useCameraStore, useInteractionStore, useSessionStore, usePlaceStore, useTravelStore, useJournalStore, travelState,
-      soundEngine, soundSources, useSoundStore,
+      soundEngine, soundSources, useSoundStore, usePhotoStore,
     };
     Object.assign(window, { elsewhere: probe });
   }, [gl, camera, scene]);

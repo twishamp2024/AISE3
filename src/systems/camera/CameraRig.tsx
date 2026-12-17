@@ -7,11 +7,12 @@ import { QueryGroup } from '@/config/collisionGroups';
 import { FrameOrder } from '@/config/frameOrder';
 import { angleDelta, damp, dampAngle, lerp, moveTowards, smoothstep } from '@/lib/math';
 import { input } from '@/systems/input/inputManager';
+import { usePhotoStore } from '@/systems/photography/photoStore';
 import { setExplorerVisible } from '@/systems/player/explorerMaterial';
 import { playerState } from '@/systems/player/playerState';
 import { hasControl } from '@/systems/session/control';
 import { useSessionStore } from '@/systems/session/sessionStore';
-import { clampPitch, nextClearDistance, viewDirection, zoomBy, type Vec3 } from './cameraMath';
+import { clampPitch, fovThrough, lensBy, nextClearDistance, viewDirection, zoomBy, type Vec3 } from './cameraMath';
 import { cameraShot } from './cameraShot';
 import { cameraState } from './cameraState';
 import { useCameraStore } from './cameraStore';
@@ -45,12 +46,17 @@ function readLookInput(dt: number): void {
     if (recentre) cameraState.resetting = true;
   } else {
     cameraState.resetting = false;
+    if (usePhotoStore.getState().raised) {
+      cameraState.lensTarget = lensBy(cameraState.lensTarget, wheel);
+    }
   }
 
   if (look.x !== 0 || look.y !== 0) {
     cameraState.resetting = false;
-    cameraState.yaw -= look.x * CAMERA.sensitivity;
-    cameraState.pitch -= look.y * CAMERA.sensitivity;
+    // A close-up turns more slowly, so it can still be aimed.
+    const sensitivity = CAMERA.sensitivity / lerp(cameraState.lens, 1, cameraState.blend);
+    cameraState.yaw -= look.x * sensitivity;
+    cameraState.pitch -= look.y * sensitivity;
   }
 
   if (cameraState.resetting) {
@@ -140,7 +146,9 @@ export function CameraRig() {
       camera.quaternion.slerp(shotRotation, shot);
     }
 
-    const ownFov = lerp(CAMERA.firstPerson.fov, CAMERA.thirdPerson.fov, blend);
+    cameraState.lens = damp(cameraState.lens, cameraState.lensTarget, CAMERA.zoomSmoothing, dt);
+    const closeUp = fovThrough(cameraState.lens, CAMERA.firstPerson.fov);
+    const ownFov = lerp(closeUp, CAMERA.thirdPerson.fov, blend);
     const fov = lerp(ownFov, CAMERA.thirdPerson.fov, shot);
     if (camera.fov !== fov) {
       camera.fov = fov;

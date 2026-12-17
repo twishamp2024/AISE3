@@ -18,7 +18,7 @@ interface PlayingSource {
   endsAt: number | null;
 }
 
-const CUE_LEVEL: Partial<Record<VoiceName, number>> = { page: 0.18, hologram: 0.1, door: 0.2, bloom: 0.1, spark: 0.22, hush: 0.3 };
+const CUE_LEVEL: Partial<Record<VoiceName, number>> = { page: 0.18, shutter: 0.2, hologram: 0.1, door: 0.2, bloom: 0.1, spark: 0.22, hush: 0.3 };
 const NOTE_LEVEL = 0.12;
 
 /** Indoors, the world outside is quieter and loses its high notes. */

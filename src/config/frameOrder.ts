@@ -17,6 +17,8 @@ export const FrameOrder = {
   surroundings: -25,
   /** Place the camera from the character's final position. */
   camera: -20,
+  /** Take photos, ahead of anything else that E could mean. */
+  photography: -15,
   /** Choose the focused object using the final camera. */
   interaction: -10,
 } as const;

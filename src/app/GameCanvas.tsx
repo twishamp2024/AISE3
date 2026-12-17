@@ -13,6 +13,7 @@ import { useGameInput } from '@/systems/session/useGameInput';
 import { PlaceHost } from '@/systems/dimensions/PlaceHost';
 import { startGame } from '@/systems/dimensions/startGame';
 import { startAutosave } from '@/systems/save/saveGame';
+import { Photographer } from '@/systems/photography/Photographer';
 import { TravelDirector } from '@/systems/portals/TravelDirector';
 import { DevProbe } from './DevProbe';
 
@@ -52,6 +53,7 @@ export default function GameCanvas() {
         <Physics timeStep={PHYSICS_TIMESTEP} updatePriority={FrameOrder.physics}>
           <PlaceHost />
           <CameraRig />
+          <Photographer />
           <InteractionSystem />
         </Physics>
       </Suspense>

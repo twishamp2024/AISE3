@@ -398,6 +398,72 @@ kbd {
   gap: 0.6rem;
 }
 
+/* Photos in the journal */
+
+.photos {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.photos ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A pale print with two corners cut, like everything else here. */
+.photo {
+  display: block;
+  width: 100%;
+  padding: 0.3rem;
+  background: var(--mist);
+  border: 0;
+  clip-path: polygon(0 0, calc(100% - 0.9rem) 0, 100% 0.7rem, 100% 100%, 0.9rem 100%, 0 calc(100% - 0.7rem));
+  cursor: pointer;
+}
+
+.photo:hover,
+.photo:focus-visible {
+  outline: none;
+  background: var(--marigold);
+}
+
+.photo img,
+.photo-view img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: var(--deep-facet);
+}
+
+.photo-view {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.photo-view img {
+  border: 0.4rem solid var(--mist);
+  clip-path: polygon(0 0, calc(100% - 1.8rem) 0, 100% 1.4rem, 100% 100%, 1.8rem 100%, 0 calc(100% - 1.4rem));
+}
+
+.photo-view figcaption {
+  color: var(--mist-soft);
+}
+
+.photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1.75rem;
+}
+
 @media (max-width: 760px) {
   .journal {
     grid-template-columns: 1fr;
@@ -466,6 +532,104 @@ kbd {
   animation: recede 1s 9s forwards;
 }
 
+/* Looking through the camera */
+
+.viewfinder {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Everything that will not be in the photo is dimmed. Photos are cropped from
+   the exact centre of the screen, so this must sit there too. */
+.viewfinder-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  box-shadow: 0 0 0 100vmax rgb(23 52 63 / 0.6);
+}
+
+.viewfinder-frame i {
+  position: absolute;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--marigold);
+  clip-path: polygon(0 0, 100% 0, 78% 18%, 18% 18%, 18% 78%, 0 100%);
+}
+
+.viewfinder-frame i:nth-child(1) { left: -0.3rem; top: -0.3rem; }
+.viewfinder-frame i:nth-child(2) { right: -0.3rem; top: -0.3rem; rotate: 90deg; }
+.viewfinder-frame i:nth-child(3) { right: -0.3rem; bottom: -0.3rem; rotate: 180deg; }
+.viewfinder-frame i:nth-child(4) { left: -0.3rem; bottom: -0.3rem; rotate: 270deg; }
+
+/* A soft dip of shade rather than a flash. */
+.viewfinder-leaf {
+  position: absolute;
+  inset: 0;
+  background: var(--deep);
+  animation: shade 320ms ease-out both;
+}
+
+@keyframes shade {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.viewfinder-hint {
+  position: absolute;
+  bottom: calc((100vh - min(80vw * 2 / 3, 80vh)) / 4);
+  translate: 0 50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.75rem;
+  padding: 0 1rem;
+}
+
+.viewfinder-hint kbd {
+  margin-right: 0.35rem;
+}
+
+.print {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  width: 13rem;
+  margin: 0;
+  padding: 0.45rem;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  color: var(--deep);
+  background: var(--mist);
+  clip-path: polygon(0 0, calc(100% - 1.2rem) 0, 100% 0.9rem, 100% 100%, 0 100%);
+  animation: settle 300ms cubic-bezier(0.2, 0.8, 0.3, 1), recede 600ms 3.5s forwards;
+}
+
+.print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+}
+
+.print figcaption {
+  padding: 0.4rem 0.2rem 0.1rem;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
 @keyframes recede {
   to {
     opacity: 0;
@@ -476,6 +640,14 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   .panel--inspection {
     animation: none;
+  }
+
+  .viewfinder-leaf {
+    display: none;
+  }
+
+  .print {
+    animation: recede 1ms 3.5s forwards;
   }
 }
 
@@ -557,6 +729,7 @@ kbd {
   background: none;
   border: 0;
   border-bottom: 1px solid transparent;
+  text-decoration: none;
   cursor: pointer;
 }
 

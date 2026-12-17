@@ -12,6 +12,9 @@ export const cameraState = {
   zoom: CAMERA.thirdPerson.defaultDistance as number,
   /** Distance available once obstructions are taken into account. */
   clearDistance: CAMERA.thirdPerson.defaultDistance as number,
+  /** How many times closer the first-person view is: asked for, then smoothed. */
+  lensTarget: 1,
+  lens: 1,
   /** True while easing back behind the explorer after pressing C. */
   resetting: false,
 };

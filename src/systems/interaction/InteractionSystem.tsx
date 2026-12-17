@@ -11,6 +11,7 @@ import { viewDirection } from '@/systems/camera/cameraMath';
 import { cameraState } from '@/systems/camera/cameraState';
 import { input } from '@/systems/input/inputManager';
 import { useJournalStore } from '@/systems/journal/journalStore';
+import { usePhotoStore } from '@/systems/photography/photoStore';
 import { playerState } from '@/systems/player/playerState';
 import { hasControl, isPanelOpen } from '@/systems/session/control';
 import { closePanel, openJournal } from '@/systems/session/panels';
@@ -68,6 +69,11 @@ export function InteractionSystem() {
 
     if (journal) {
       openJournal();
+      return null;
+    }
+    // Through the camera, E takes a photo instead.
+    if (usePhotoStore.getState().raised) {
+      if (focus) setFocus(null);
       return null;
     }
 

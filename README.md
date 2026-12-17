@@ -76,18 +76,23 @@ Outpost has five things to inspect, a door, a stove and a lantern. Iron District
 four things to inspect, a railway signal, and a main switch that starts the whole
 factory. Unknown Planet has six things to inspect, seven stones that wake at a touch,
 a chart of the worlds and flowers that shut when you hurry. Lights, doors, stones and
-machines reset when you leave: only your position, visited places and journal are
-saved.
+machines reset when you leave: only your position, visited places, journal and photos
+are saved.
 
 **The discovery journal works.** Anything you inspect is noted down the first time you
 look at it. Press J to read it back, one page for each world you have visited. It
 never says how much is left to find.
 
+**Photography works.** Press F to raise a camera, zoom with the wheel, and press E or
+click to take a photo. Press V to step into the picture yourself. Photos are kept in
+the journal, on the page of the world you took them in, where you can enlarge, download
+or remove them.
+
 **Every place has its own sound.** Wind, birds, dripping water, slow music, footsteps
 that match the ground, and sounds for the things you use. It starts when you select
 Start exploring. Press M to turn it off, or set the volume on the pause screen.
 
-Photography and inventory are not started.
+Inventory is not started.
 
 ## Development commands
 
@@ -113,9 +118,10 @@ fail, the website keeps its last working version.
 | Shift | Run |
 | Space | Jump |
 | E | Interact, or close a panel |
+| F | Raise or lower your camera. While it is up, E or a click takes a photo |
 | J | Open or close your journal |
 | V | Switch first and third person |
-| Wheel | Zoom in third person |
+| Wheel | Zoom in third person, or through the camera |
 | C | Bring the third-person camera behind you |
 | M | Turn the sound off or on |
 | Esc | Pause, or close a panel |
@@ -141,10 +147,11 @@ src/
     interaction/  Finding, highlighting and using objects
     dimensions/   Catalogue of places, loading them, and where you arrive
     portals/      The gate, hologram, vortex and the journey between places
+    photography/  The explorer's camera, taking photos and storing them
     journal/      What the explorer has inspected, and how it is grouped into pages
     audio/        Sound made in code: the mixer, each kind of sound, footsteps, settings
     save/         Autosave to IndexedDB
-  ui/           Title, HUD, travel, inspection and journal panels, pause screen
+  ui/           Title, HUD, viewfinder, travel, inspection and journal panels, pause screen
   world/
     shared/       Reusable pieces: terrain, sky, plants, clouds, instancing, blocks
     nexus/        The hub, with five portals
@@ -164,7 +171,7 @@ such as the perspective or the current prompt. Anything that changes every frame
 loop, so moving around never re-renders React.
 
 **Each frame runs in a fixed order**, set in `src/config/frameOrder.ts`: look,
-physics, character, camera, interaction, draw. Physics steps at 60 Hz and is
+physics, character, camera, photography, interaction, draw. Physics steps at 60 Hz and is
 interpolated, so motion stays smooth at any refresh rate.
 
 **Both perspectives are one camera.** They share an anchor point at eye height
@@ -195,6 +202,12 @@ records it in one step. Entries carry their own title and text, so the journal c
 every world without loading any of them. Looking again updates an entry if its text has
 changed. Something that changes, like the floating core on Unknown Planet, gets one
 entry per title. Saves from before the journal still load, with an empty one.
+
+**A photo is exactly what the viewfinder showed.** `framing.ts` decides the frame for
+both. `develop.ts` draws the scene once more and copies that part of the canvas, so
+prompts and panels never appear in a picture. Each photo is stored by itself in the
+same database as the save, so the autosave does not rewrite pictures every few seconds.
+If the browser refuses to store one, the game says so and keeps it until the page closes.
 
 **When you rebuild a place,** raise its number in `PLACE_REVISIONS`, in
 `systems/save/saveData.ts`. Anyone saved there restarts at its portal, so they

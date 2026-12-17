@@ -36,6 +36,17 @@ export function zoomBy(distance: number, wheelPixels: number): number {
   );
 }
 
+/** Scrolling up looks closer, as it does in third person. */
+export function lensBy(lens: number, wheelPixels: number): number {
+  return clamp(lens * Math.exp(-wheelPixels * CAMERA.zoomPerWheelPixel), 1, CAMERA.maxLens);
+}
+
+/** Field of view, in degrees, through a lens that magnifies `lens` times. */
+export function fovThrough(lens: number, fov: number): number {
+  const half = (fov * Math.PI) / 360;
+  return (Math.atan(Math.tan(half) / lens) * 360) / Math.PI;
+}
+
 /**
  * Pulls in at once when something solid blocks the view, so the camera never
  * shows the inside of a wall. Leaves are thin, so it glides through those

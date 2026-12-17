@@ -7,6 +7,7 @@ import { usePlaceStore } from '@/systems/dimensions/placeStore';
 import { input } from '@/systems/input/inputManager';
 import { useInteractionStore } from '@/systems/interaction/interactionStore';
 import { useJournalStore } from '@/systems/journal/journalStore';
+import { usePhotoStore } from '@/systems/photography/photoStore';
 import { playerState } from '@/systems/player/playerState';
 import { pullAt } from '@/systems/portals/journey';
 import { travelState } from '@/systems/portals/travelState';
@@ -50,6 +51,9 @@ export function SoundDirector() {
       }),
       useJournalStore.subscribe(({ isOpen }, before) => {
         if (isOpen !== before.isOpen) soundEngine.play('page');
+      }),
+      usePhotoStore.subscribe(({ latest }, before) => {
+        if (latest && latest !== before.latest) soundEngine.play('shutter');
       }),
       useTravelStore.subscribe(({ phase, selected }, before) => {
         const opened = phase === 'choosing' && before.phase === 'idle';

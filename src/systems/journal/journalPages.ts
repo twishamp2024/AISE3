@@ -10,12 +10,16 @@ export interface JournalPage {
  * One page for each world the explorer has been to, in the catalogue's order.
  * The Nexus and the test island only appear once they have something on them.
  */
-export function journalPages(entries: readonly JournalEntry[], visited: readonly PlaceId[]): JournalPage[] {
+export function journalPages(
+  entries: readonly JournalEntry[], visited: readonly PlaceId[], photographed: readonly PlaceId[] = [],
+): JournalPage[] {
   return (Object.keys(CATALOGUE) as PlaceId[])
     .map((place) => ({ place, entries: entries.filter((entry) => entry.place === place) }))
     .filter(
       ({ place, entries: found }) =>
-        found.length > 0 || (visited.includes(place) && place !== 'nexus' && place !== 'glade'),
+        found.length > 0 ||
+        photographed.includes(place) ||
+        (visited.includes(place) && place !== 'nexus' && place !== 'glade'),
     );
 }
 
