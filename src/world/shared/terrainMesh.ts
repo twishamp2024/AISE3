@@ -2,6 +2,7 @@ import { BufferAttribute, BufferGeometry, type ColorRepresentation } from 'three
 import { paint } from '@/art/geometry';
 import { hashPoint } from '@/art/random';
 import { distanceToRect, type Rect } from '@/lib/geometry2d';
+import { cutOpening, type Outline } from './terrainOpening';
 import { lerp, smoothstep } from '@/lib/math';
 
 export type HeightAt = (x: number, z: number) => number;
@@ -20,6 +21,10 @@ export interface TerrainSpec {
   cell?: number;
   height: HeightAt;
   color: (point: GroundPoint) => ColorRepresentation;
+  /** Holes cut right through, each a convex outline. Whatever frames a hole should hide its edge. */
+  openings?: readonly Outline[];
+  /** Faces down instead of up, for the roof of a cave. */
+  overhead?: boolean;
 }
 
 export interface TerrainMesh {
@@ -30,7 +35,8 @@ export interface TerrainMesh {
   geometry: BufferGeometry;
 }
 
-export function buildTerrainMesh({ size, cell = 1.5, height, color }: TerrainSpec): TerrainMesh {
+export function buildTerrainMesh(spec: TerrainSpec): TerrainMesh {
+  const { size, cell = 1.5, height, color, openings = [], overhead = false } = spec;
   const cells = Math.round(size / cell);
   const stride = cells + 1;
   const vertices = new Float32Array(stride * stride * 3);
@@ -56,7 +62,7 @@ export function buildTerrainMesh({ size, cell = 1.5, height, color }: TerrainSpe
       const d = c + 1;
       // Alternating diagonals avoid a grain running across the ground.
       const quad = (row + column) % 2 === 0 ? [a, c, b, b, c, d] : [a, c, d, a, d, b];
-      indices.set(quad, cursor);
+      indices.set(overhead ? quad.toReversed() : quad, cursor);
       cursor += 6;
     }
   }
@@ -69,7 +75,7 @@ export function buildTerrainMesh({ size, cell = 1.5, height, color }: TerrainSpe
     ({ center, normal }) => color({ x: center.x, y: center.y, z: center.z, upness: normal.y }),
     0.018,
   );
-  return { vertices, indices, geometry };
+  return openings.reduce(cutOpening, { vertices, indices, geometry });
 }
 
 /** Rise over run at a point. */

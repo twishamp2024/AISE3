@@ -189,6 +189,12 @@ export const COMMON_VOICES: Record<string, PlayVoice> = {
     });
     strip.tone(at + 0.1, { frequency: home * 2.9, glide: home * 3.3, level: 0.16, attack: 0.2, decay: 0.6 });
   },
+  /** Rope taking a weight: a low creak and the rub of fibres. */
+  rope: (strip, at, { random }) => {
+    const frequency = between(random, 120, 165);
+    strip.tone(at, { frequency, glide: frequency * 1.3, attack: 0.06, decay: 0.34, level: 0.5 });
+    strip.hiss(at + 0.04, { filter: 'bandpass', frequency: 1100, q: 1.4, attack: 0.05, decay: 0.28, level: 0.4, from: random() });
+  },
   /** Something large and gentle, calling a long way off. */
   longCall: (strip, at, { note, random }) => {
     const frequency = pitchOf(note);

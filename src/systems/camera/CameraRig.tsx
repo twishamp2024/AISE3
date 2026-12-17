@@ -6,11 +6,13 @@ import { CAMERA } from '@/config/camera';
 import { QueryGroup } from '@/config/collisionGroups';
 import { FrameOrder } from '@/config/frameOrder';
 import { angleDelta, damp, dampAngle, lerp, moveTowards, smoothstep } from '@/lib/math';
+import { isClimbing } from '@/systems/climbing/climbState';
+import { guidedView, isCrossing, steerClimbView, viewTowards, type GuidedView } from '@/systems/climbing/climbView';
 import { input } from '@/systems/input/inputManager';
 import { usePhotoStore } from '@/systems/photography/photoStore';
 import { setExplorerVisible } from '@/systems/player/explorerMaterial';
 import { playerState } from '@/systems/player/playerState';
-import { hasControl } from '@/systems/session/control';
+import { canLook, hasControl } from '@/systems/session/control';
 import { useSessionStore } from '@/systems/session/sessionStore';
 import { clampPitch, fovThrough, lensBy, nextClearDistance, viewDirection, zoomBy, type Vec3 } from './cameraMath';
 import { cameraShot } from './cameraShot';
@@ -37,13 +39,13 @@ function readLookInput(dt: number): void {
   const toggle = input.consumePress('togglePerspective');
   const recentre = input.consumePress('resetCamera');
   // Input is read even when it is ignored, so it cannot pile up behind a panel.
-  if (!hasControl()) return;
+  if (!canLook()) return;
 
   if (toggle) useCameraStore.getState().togglePerspective();
   const { perspective } = useCameraStore.getState();
   if (perspective === 'third') {
     cameraState.zoomTarget = zoomBy(cameraState.zoomTarget, wheel);
-    if (recentre) cameraState.resetting = true;
+    if (recentre && hasControl()) cameraState.resetting = true;
   } else {
     cameraState.resetting = false;
     if (usePhotoStore.getState().raised) {
@@ -58,6 +60,7 @@ function readLookInput(dt: number): void {
     cameraState.yaw -= look.x * sensitivity;
     cameraState.pitch -= look.y * sensitivity;
   }
+  steerClimbView(look.x !== 0 || look.y !== 0, dt);
 
   if (cameraState.resetting) {
     const { defaultPitch } = CAMERA.thirdPerson;
@@ -78,6 +81,8 @@ export function CameraRig() {
   const { world, rapier } = useRapier();
   const ball = useMemo(() => new rapier.Ball(CAMERA.collisionRadius), [rapier]);
   const anchorHeight = useRef<number | null>(null);
+  /** How far the smoothed height trails behind the real one. */
+  const trailing = useRef(0);
 
   useEffect(() => {
     camera.rotation.order = 'YXZ';
@@ -114,27 +119,32 @@ export function CameraRig() {
     const height = position.y + CAMERA.anchorHeight;
     // Snap on the first frame and after a respawn instead of gliding there.
     const snap = anchorHeight.current === null || Math.abs(height - anchorHeight.current) > 3;
+    // Between two worlds on a rope the height jumps, but nothing may seem to.
+    const carried = isClimbing() ? trailing.current : 0;
     anchorHeight.current = snap
-      ? height
+      ? height + carried
       : damp(anchorHeight.current!, height, CAMERA.heightSmoothing, dt);
+    trailing.current = anchorHeight.current - height;
     const anchor = { x: position.x, y: anchorHeight.current, z: position.z };
 
     const direction = viewDirection(cameraState.yaw, cameraState.pitch);
     const wanted = onTitle ? TITLE_ORBIT.distance : cameraState.zoomTarget;
     cameraState.zoom = damp(cameraState.zoom, wanted, onTitle ? 100 : CAMERA.zoomSmoothing, dt);
+    const before = cameraState.clearDistance;
     cameraState.clearDistance = nextClearDistance(
-      cameraState.clearDistance,
+      before,
       sweep(anchor, direction, cameraState.zoom, QueryGroup.cameraSolids),
       sweep(anchor, direction, cameraState.zoom, QueryGroup.cameraFoliage),
       dt,
     );
 
+    if (isCrossing()) cameraState.clearDistance = Math.min(before, cameraState.clearDistance);
+
+    const guide = guidedView();
+    if (guide) followGuide(anchor, direction, guide);
+    const { x, y, z } = guide ? viewDirection(cameraState.yaw, cameraState.pitch) : direction;
     const distance = cameraState.clearDistance * blend;
-    camera.position.set(
-      anchor.x - direction.x * distance,
-      anchor.y - direction.y * distance,
-      anchor.z - direction.z * distance,
-    );
+    camera.position.set(anchor.x - x * distance, anchor.y - y * distance, anchor.z - z * distance);
     camera.rotation.set(cameraState.pitch, cameraState.yaw, 0);
 
     const shotTarget = cameraShot.active ? 1 : 0;
@@ -158,6 +168,23 @@ export function CameraRig() {
     // A framed view passes the explorer, so the body would block it.
     setExplorerVisible(distance > CAMERA.hideBodyWithin && shot < 0.3);
   }, FrameOrder.camera);
+
+  /**
+   * Draws the view towards where a climb wants the camera. It always looks at the
+   * explorer, so the usual yaw, pitch and distance can say all of it, and the
+   * player's own view carries on from wherever this leaves off.
+   */
+  function followGuide(anchor: Vec3, direction: Vec3, { position, weight }: GuidedView): void {
+    if (useCameraStore.getState().perspective === 'first') return;
+    const { clearDistance } = cameraState;
+    const from = {
+      x: lerp(anchor.x - direction.x * clearDistance, position.x, weight),
+      y: lerp(anchor.y - direction.y * clearDistance, position.y, weight),
+      z: lerp(anchor.z - direction.z * clearDistance, position.z, weight),
+    };
+    Object.assign(cameraState, viewTowards(from, anchor));
+    cameraState.clearDistance = Math.hypot(from.x - anchor.x, from.y - anchor.y, from.z - anchor.z);
+  }
 
   /** Sweeps a ball backwards from the explorer to find how far it can travel. */
   function sweep(anchor: Vec3, direction: Vec3, wanted: number, against: number): number {

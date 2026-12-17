@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useRef } from 'react';
-import { Vector3, type DirectionalLight, type HemisphereLight } from 'three';
-import { damp } from '@/lib/math';
+import { useEffect, useMemo, useRef } from 'react';
+import { Color, Vector3, type DirectionalLight, type HemisphereLight } from 'three';
+import { damp, lerp } from '@/lib/math';
 import { playerState } from '@/systems/player/playerState';
 import type { AtmosphereSpec } from './Atmosphere';
 
@@ -16,6 +16,8 @@ export const SUN_DIRECTION = new Vector3(0.62, 0.7, 0.42).normalize();
 const SHELTER_DIMMING = 0.42;
 /** How quickly eyes adjust, as an exponential rate. */
 const ADJUST_RATE = 2.5;
+/** What is left of the light in full gloom, wherever that is. */
+const GLOOM = { sky: new Color('#a9b6cf'), ground: new Color('#6f6472'), intensity: 1.25 };
 
 const UP = new Vector3(0, 1, 0);
 const lightRight = new Vector3().crossVectors(UP, SUN_DIRECTION).normalize();
@@ -29,6 +31,8 @@ export function SunLight({
 }: Pick<AtmosphereSpec, 'sun' | 'ambient'>) {
   const light = useRef<DirectionalLight>(null);
   const softLight = useRef<HemisphereLight>(null);
+  const soft = useRef<number>(ambient.intensity);
+  const open = useMemo(() => ({ sky: new Color(ambient.sky), ground: new Color(ambient.ground) }), [ambient]);
 
   useEffect(() => {
     const { current } = light;
@@ -39,11 +43,16 @@ export function SunLight({
   }, []);
 
   useFrame(({ scene }, delta) => {
+    const { gloom } = playerState;
     if (softLight.current) {
       const target = ambient.intensity * (1 - SHELTER_DIMMING * playerState.shelter);
-      softLight.current.intensity = damp(softLight.current.intensity, target, ADJUST_RATE, delta);
+      soft.current = damp(soft.current, target, ADJUST_RATE, delta);
+      softLight.current.intensity = lerp(soft.current, GLOOM.intensity, gloom);
+      softLight.current.color.lerpColors(open.sky, GLOOM.sky, gloom);
+      softLight.current.groundColor.lerpColors(open.ground, GLOOM.ground, gloom);
     }
     if (!light.current) return;
+    light.current.intensity = sun.intensity * (1 - gloom);
     // Moving in whole shadow texels stops shadow edges from shimmering.
     const along = center.copy(playerState.position).dot(SUN_DIRECTION);
     const right = Math.round(playerState.position.dot(lightRight) / TEXEL) * TEXEL;

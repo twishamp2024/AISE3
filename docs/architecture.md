@@ -7,6 +7,7 @@ the source code. Both go through the same registries. This page says how, and wh
 | --- | --- |
 | Make a mod | [Making a mod](making-mods.md), then the [reference](modding-api.md) |
 | Add official content, such as a world or an item | [What exists](#what-exists) |
+| Add a rope, a ladder or a way between two worlds | [Climbing](#climbing) |
 | Let mods do something new | [Extending the modding API](#extending-the-modding-api) |
 | Change how mods are loaded or contained | [Loading mods](#loading-mods) |
 
@@ -96,6 +97,18 @@ so the engine never needs to know an item by name. A new kind of effect is an en
 **Panels** bring their own key. A key that is already in use is refused, and the hints on
 screen are written from what is registered.
 
+**Places** have a `kind`, which decides who can reach them:
+
+| Kind | Reached by | In the journal |
+| --- | --- | --- |
+| `hub` | Every portal. The Nexus | Only with something noted there |
+| `dimension` | Every portal outside the Nexus | Once visited |
+| `beneath` | A climb from another place. Undermere | Once visited |
+| `test` | Its address, in development | Only with something noted there |
+
+A place with no portals must have a `start`. It is where explorers go if they have no
+saved spot, and where the Gate compass points.
+
 ### Which registry to use
 
 | To add | Register it with | Copy |
@@ -123,6 +136,81 @@ stops the others.
 | `object:inspected` | `id`, `place`, `title` |
 | `item:found` | `item`, `place` |
 | `photo:taken` | `place` |
+
+## Climbing
+
+Everything is in `src/systems/climbing/`. It knows nothing about wells.
+
+| File | What it does |
+| --- | --- |
+| `climbPath.ts` | What a climb is, and the maths of moving along one. No React, Three.js or physics |
+| `climbState.ts` | The climb in progress, if any. `isClimbing()` asks |
+| `climber.ts` | Starts a climb, moves it on by one physics step, and changes places |
+| `climbView.ts` | Where the camera goes |
+| `Climbable.tsx` | One end of a climb: the prompt, and catching anyone who falls in |
+
+### Adding one
+
+Describe the climb once, then put a `Climbable` at each end. The origin is on the rope, at
+the height of the ground at the top:
+
+```tsx
+const LADDER: Climb = {
+  id: 'orchard.ladder',
+  sides: [0],
+  path: [
+    { at: [0, 0, 1], reach: 0 },
+    { at: [0, 0, 0.4] },
+    { at: [0, -5, 0.4] },
+    { at: [0, -5, 1], reach: 0 },
+  ],
+  top: { place: 'orchard', origin: [4, 6, 2] },
+  bottom: { place: 'orchard', origin: [4, 6, 2] },
+};
+
+<Climbable id="orchard.ladder-top" climb={LADDER} leads="down" />
+<Climbable id="orchard.ladder-foot" climb={LADDER} leads="up" />
+```
+
+- `path` is where the feet go, from standing at the top to standing at the bottom. Both ends
+  must be safe to stand on. Between them nothing checks for walls, so leave room.
+- `sides` are the directions it can be entered from, as turns about the rope. The explorer
+  walks around to the nearest one.
+- `tuck` draws the legs up, and `reach` raises the arms.
+- `tip` is how far down the third-person view looks. First person uses a gentler version, and
+  stops suggesting once the player looks around.
+- `camera` holds the third-person camera to a point. Use it only where the camera cannot find
+  its own way, such as over a rim.
+
+If `top` and `bottom` name different places, give the climb a `seam`.
+
+### From one place to another
+
+1. The far place starts to download as soon as the explorer sets off.
+2. At the `seam` they hold still until it has arrived. If it does not, they climb back and are
+   told why.
+3. `enter` is called with `{ by: 'passage', pose }`. The pose is the safe spot at the far end,
+   for anyone who later falls out of the world.
+4. The new `Player` starts on the rope, at the same point of the climb. The camera keeps its
+   angle and distance, so nothing seems to move.
+
+Both places must look the same from the seam. The well does it like this, in `src/world/well/`:
+
+- `passage.ts` holds every measurement. Each world builds the same `WellEnd` from it.
+- The shaft is not lit by its world, so its colours are the same in both.
+- Each world's `gloom` function reaches 1 in the middle of the shaft. At 1, `SunLight` lights
+  the explorer the same everywhere.
+- A disc of light stands in for whichever end belongs to the other world.
+
+`tests/climbing.test.ts` climbs it both ways, and `tests/undermere.test.ts` checks that the
+explorer and the camera fit.
+
+### What changes during a climb
+
+- `hasControl()` is false, so nobody can walk, jump, use things or raise the camera. `canLook()`
+  stays true, so looking, zooming and changing perspective still work.
+- The autosave waits. The last save is from solid ground.
+- Pausing holds the explorer still.
 
 ## Mods as data
 
@@ -287,6 +375,7 @@ because someone would have to look after the list.
   to cause one that we know of.
 - Mods cannot change how the explorer looks or moves, add panels, or add new effects to items.
   Each would need its own format.
+- Mods cannot add climbs.
 - Mods are not signed, and nothing looks for updates. Players add a new version by hand.
 - The host is **not** a security boundary. Extensions are trusted code that ships
   with the game. Mods go through it only as data, and their scripts go to the sandbox.

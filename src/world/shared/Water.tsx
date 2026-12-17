@@ -8,12 +8,21 @@ const SIZE = 460;
 const SEGMENTS = 76;
 const SWELL = 0.13;
 
+interface WaterProps {
+  level: number;
+  color?: string;
+  /** Width of the whole sheet. */
+  size?: number;
+  /** How high it rises and falls. */
+  swell?: number;
+}
+
 /** A faceted sea that rises and falls slowly. */
-export function Water({ level }: { level: number }) {
+export function Water({ level, color = PALETTE.water, size = SIZE, swell = SWELL }: WaterProps) {
   const geometry = useDisposable(() => {
-    const plane = new PlaneGeometry(SIZE, SIZE, SEGMENTS, SEGMENTS).rotateX(-Math.PI / 2);
+    const plane = new PlaneGeometry(size, size, SEGMENTS, SEGMENTS).rotateX(-Math.PI / 2);
     const position = plane.getAttribute('position');
-    const jitter = (SIZE / SEGMENTS) * 0.3;
+    const jitter = (size / SEGMENTS) * 0.3;
     for (let i = 0; i < position.count; i++) {
       const x = position.getX(i);
       const z = position.getZ(i);
@@ -25,7 +34,7 @@ export function Water({ level }: { level: number }) {
   const material = useDisposable(
     () =>
       new MeshLambertMaterial({
-        color: PALETTE.water,
+        color,
         // Facets come from the moving surface itself, so no normals to update.
         flatShading: true,
         transparent: true,
@@ -41,7 +50,7 @@ export function Water({ level }: { level: number }) {
       const z = position.getZ(i);
       position.setY(
         i,
-        (Math.sin(x * 0.21 + time * 0.7) + Math.cos(z * 0.27 - time * 0.55 + x * 0.06)) * SWELL,
+        (Math.sin(x * 0.21 + time * 0.7) + Math.cos(z * 0.27 - time * 0.55 + x * 0.06)) * swell,
       );
     }
     position.needsUpdate = true;

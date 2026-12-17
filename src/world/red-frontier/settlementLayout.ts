@@ -6,6 +6,15 @@ import type { Rect } from '@/lib/geometry2d';
  */
 export const TOWN = { x: -14, y: 1.3, z: -6 } as const;
 
+/** The well in the square. Below it is a world of its own: see `src/world/well`. */
+export const WELL = {
+  x: 0.2, z: 1.2, sides: 8,
+  /** To the middle of its stones, which stand this thick and this high. */
+  radius: 1.05, stone: 0.34, rim: 0.8,
+  /** Underside of the beam that the rope hangs from, and of the roof. */
+  beam: 1.75, roof: 2.4,
+} as const;
+
 /** Level ground, in world coordinates. */
 export const TOWN_GROUND: Rect = { minX: -24.5, maxX: -4, minZ: -15.5, maxZ: 3.5 };
 

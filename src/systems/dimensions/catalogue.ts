@@ -21,9 +21,10 @@ export interface PlaceRegistration extends PlaceInfo, Registrable {
   /**
    * - `hub`: the Nexus.
    * - `dimension`: a world that portals lead to.
+   * - `beneath`: a world reached on foot through another. No portal offers it.
    * - `test`: reachable only by address, in development.
    */
-  kind: 'hub' | 'dimension' | 'test';
+  kind: 'hub' | 'dimension' | 'beneath' | 'test';
   /**
    * Raise this when the place changes shape, so nobody resumes inside a new
    * wall. Explorers start again at its portal, and keep everything else.

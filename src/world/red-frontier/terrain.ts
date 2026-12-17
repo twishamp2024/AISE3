@@ -3,7 +3,9 @@ import { hashPoint } from '@/art/random';
 import { distanceToLine, distanceToRect, type Line } from '@/lib/geometry2d';
 import type { PortalPlacement } from '@/systems/dimensions/place';
 import { enclosingRidge, levelGround, levelRect, type TerrainSpec } from '@/world/shared/terrainMesh';
-import { TOWN, TOWN_GROUND } from './settlementLayout';
+import { regularOutline } from '@/world/shared/terrainOpening';
+import { MOUTH_RADIUS } from '@/world/well/passage';
+import { TOWN, TOWN_GROUND, WELL } from './settlementLayout';
 
 export const RADIUS = 34;
 export const TOWER = { x: 10, z: -11, radius: 6, height: 2.2 } as const;
@@ -38,6 +40,8 @@ export const distanceToPath = (x: number, z: number) =>
 export const TERRAIN: TerrainSpec = {
   size: 114,
   height,
+  // Its corners fall where two stones of the well meet.
+  openings: [regularOutline(TOWN.x + WELL.x, TOWN.z + WELL.z, MOUTH_RADIUS, WELL.sides, Math.PI / WELL.sides)],
   color: ({ x, y, z, upness }) => {
     const patch = hashPoint(x, y, z, 3);
     // Layers of rock show wherever the ground is steep.

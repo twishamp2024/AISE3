@@ -284,7 +284,7 @@ describe('a panel', () => {
 });
 
 describe('what comes with the game', () => {
-  const OFFICIAL = ['nexus', ...RING_WORLDS, 'glade'];
+  const OFFICIAL = ['nexus', ...RING_WORLDS, 'undermere', 'glade'];
 
   it('is registered by extensions, in its usual order', () => {
     expect(places.all().map(({ id }) => id)).toEqual(OFFICIAL);
@@ -305,7 +305,7 @@ describe('what comes with the game', () => {
   });
 
   it('keeps the revisions that saved games rely on', () => {
-    expect(places.all().map(({ revision = 0 }) => revision)).toEqual([0, 0, 1, 1, 1, 1, 0]);
+    expect(places.all().map(({ revision = 0 }) => revision)).toEqual([0, 0, 1, 1, 1, 1, 0, 0]);
   });
 });
 

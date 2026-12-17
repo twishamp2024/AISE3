@@ -170,6 +170,24 @@ export const PALETTE = {
   builderPearl: '#d3c8ea',
   podHull: '#e9e4da',
   podTrim: '#e8824f',
+
+  // Undermere
+  mereRock: '#4a5590',
+  mereRockLight: '#6b7cb8',
+  mereRockDeep: '#343a6e',
+  mereRoof: '#3d4580',
+  merePath: '#a79cc0',
+  mereMoss: '#3f8a92',
+  mereMossLight: '#62b5ab',
+  mereWater: '#2f9aa8',
+  mereGlow: '#8ff5e2',
+  mereAmber: '#ffc670',
+  mereAmberDeep: '#e8925a',
+  mereClay: '#c79080',
+  mereClayShade: '#9c6b74',
+  mereRoot: '#8a6a6c',
+  mereMoon: '#fff0c4',
+  shaftDark: '#262440',
 } as const;
 
 export type PaletteColor = (typeof PALETTE)[keyof typeof PALETTE];

@@ -5,27 +5,19 @@ import { PALETTE } from '@/art/palette';
 import { useDisposable } from '@/art/useDisposable';
 import { Inspectable } from '@/systems/interaction/Inspectable';
 import { Blocks, type Block } from '@/world/shared/Blocks';
-import { HOME_ROOF, MEETING_HEIGHT } from './settlementLayout';
-
-const WELL = { x: 0.2, z: 1.2, sides: 8, radius: 1.05 };
+import { jar } from '@/world/shared/jar';
+import { HOME_ROOF, MEETING_HEIGHT, WELL } from './settlementLayout';
 
 const wellRing = Array.from({ length: WELL.sides }, (_, index): Block => {
   const angle = (index / WELL.sides) * Math.PI * 2;
   return {
     at: [WELL.x + Math.sin(angle) * WELL.radius, -0.3, WELL.z + Math.cos(angle) * WELL.radius],
-    size: [0.88, 1.1, 0.34],
+    size: [0.88, WELL.rim + 0.3, WELL.stone],
     yaw: angle,
     color: index % 2 ? PALETTE.mesaLight : PALETTE.adobeShade,
     wear: 0.03,
   };
 });
-
-/** A clay jar: a round body, a narrow neck and a rim. */
-const jar = (x: number, z: number, size: number, color: string): Block[] => [
-  { at: [x, -0.02, z], size: [0.5 * size, 0.45 * size, 0], sides: 8, taper: 1.45, color },
-  { at: [x, 0.43 * size, z], size: [0.725 * size, 0.28 * size, 0], sides: 8, taper: 0.5, color },
-  { at: [x, 0.71 * size, z], size: [0.42 * size, 0.1 * size, 0], sides: 8, taper: 1.15, color: PALETTE.canvas, solid: false },
-];
 
 /** Beside the path from the portal, not on it. */
 const STALL = { x: 7.6, z: 6.2 };
@@ -36,10 +28,12 @@ const BLOCKS: Block[] = [
   // Posts, beam and little roof over the well
   { at: [WELL.x - 1.3, -0.3, WELL.z], size: [0.16, 2.7, 0.16], color: PALETTE.woodDark },
   { at: [WELL.x + 1.3, -0.3, WELL.z], size: [0.16, 2.7, 0.16], color: PALETTE.woodDark },
-  { at: [WELL.x, 1.75, WELL.z], size: [2.6, 0.13, 0.13], color: PALETTE.wood, solid: false },
-  { at: [WELL.x, 2.4, WELL.z], size: [3.1, 0.6, 1.7], taper: 0.25, color: PALETTE.canvasShade },
-  { at: [WELL.x, 1.13, WELL.z], size: [0.36, 0.34, 0], sides: 8, taper: 1.2, color: PALETTE.wood, solid: false },
-  { at: [WELL.x, 1.45, WELL.z], size: [0.04, 0.35, 0.04], color: PALETTE.rope, solid: false },
+  { at: [WELL.x, WELL.beam, WELL.z], size: [2.6, 0.13, 0.13], color: PALETTE.wood, solid: false },
+  { at: [WELL.x, WELL.roof, WELL.z], size: [3.1, 0.6, 1.7], taper: 0.25, color: PALETTE.canvasShade },
+  // The cup hangs from a peg through the rope, out of the way of anyone climbing
+  { at: [WELL.x + 0.2, 1.5, WELL.z], size: [0.52, 0.05, 0.05], color: PALETTE.woodDark, solid: false },
+  { at: [WELL.x + 0.4, 1.38, WELL.z], size: [0.03, 0.14, 0.03], color: PALETTE.rope, solid: false },
+  { at: [WELL.x + 0.4, 1.06, WELL.z], size: [0.32, 0.32, 0], sides: 8, taper: 1.2, color: PALETTE.wood, solid: false },
 
   // Market stall with a striped awning
   ...[[-1.5, -0.9], [1.5, -0.9], [-1.5, 0.9], [1.5, 0.9]].map(([x, z]): Block => ({
@@ -116,27 +110,26 @@ const flags = () =>
 export function Square() {
   const wheels = useDisposable(cartWheels);
   const pennants = useDisposable(flags);
-  const shaft = useDisposable(() => paint(new CylinderGeometry(0.92, 0.92, 0.05, 8), PALETTE.ink, 0));
   return (
     <>
       <mesh geometry={wheels} material={facetMaterial} castShadow receiveShadow />
       <mesh geometry={pennants} material={sheetMaterial} castShadow />
       <Inspectable
         id="red-frontier.well"
-        prompt="Look down the well"
-        focusOffset={[WELL.x, 0.9, WELL.z]}
-        bodyRadius={1.25}
-        markerOffset={0.75}
+        prompt="Look at the well"
+        focusOffset={[WELL.x + 1.3, 1.05, WELL.z]}
+        reach={1.9}
+        bodyRadius={0.4}
+        markerOffset={0.5}
         inspection={{
           title: 'The well',
           text: [
-            'The stones are grooved where ropes have run over them for years. Far below there is a small round piece of sky, so there is still some water.',
-            'A cup hangs on a nail inside the rim, within easy reach of a stranger.',
+            'The stones are grooved where ropes have run over them for years. This rope is newer, and knotted at every arm’s length, as if it were meant for more than a bucket.',
+            'Far below there is a small round glow, too blue to be the sky. A cup hangs beside the rope, within easy reach of a stranger.',
           ],
         }}
       >
         <Blocks blocks={BLOCKS} />
-        <mesh geometry={shaft} material={facetMaterial} position={[WELL.x, 0.15, WELL.z]} />
       </Inspectable>
     </>
   );

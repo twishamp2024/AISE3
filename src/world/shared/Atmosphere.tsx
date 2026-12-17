@@ -14,6 +14,11 @@ export interface AtmosphereSpec {
   ambient: { sky: string; ground: string; intensity: number };
   /** How far indoors a point is, from 0 to 1. Light and sound change to match. */
   shelter?: (x: number, y: number, z: number) => number;
+  /**
+   * How far a point is from any daylight, from 0 to 1. At 1 every place is lit
+   * the same, so one can give way to another unseen.
+   */
+  gloom?: (x: number, y: number, z: number) => number;
   bodies?: readonly CelestialBody[];
   stars?: number;
 }
@@ -22,6 +27,7 @@ export function Atmosphere({ spec }: { spec: AtmosphereSpec }) {
   useFrame(() => {
     const { x, y, z } = playerState.position;
     playerState.shelter = spec.shelter?.(x, y, z) ?? 0;
+    playerState.gloom = spec.gloom?.(x, y, z) ?? 0;
   }, FrameOrder.surroundings);
 
   return (

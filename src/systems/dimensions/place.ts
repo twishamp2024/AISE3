@@ -19,9 +19,9 @@ export interface PortalPlacement {
 /** The default export of every module in `src/world/<place>/index.ts`. */
 export interface PlaceDefinition {
   World: ComponentType;
-  /** One per dimension, five in the Nexus. */
+  /** One per dimension, five in the Nexus, and none in a world beneath another. */
   portals: readonly PortalPlacement[];
-  /** Where a new game begins. Without it, arrivals use the portal. */
+  /** Where a new game begins, and the way out of a place with no portal. Without it, arrivals use the portal. */
   start?: Pose;
   waterLevel?: number;
   /** Height of the ground. Without it, nothing can be added here by other extensions. */
@@ -34,6 +34,8 @@ export interface PlaceDefinition {
 export type Arrival =
   | { by: 'start' }
   | { by: 'portal'; from: PlaceId }
+  /** On foot, along a climb that joins two places. The pose is where that climb ends. */
+  | { by: 'passage'; pose: Pose }
   | { by: 'resume'; pose: Pose };
 
 /** Distance in front of the portal at which travellers step out. */
@@ -56,7 +58,7 @@ export function emergePose(portal: PortalPlacement): Pose {
 
 /** Decides where the explorer appears. */
 export function resolveArrival(place: PlaceDefinition, arrival: Arrival): Pose {
-  if (arrival.by === 'resume') return arrival.pose;
+  if (arrival.by === 'resume' || arrival.by === 'passage') return arrival.pose;
   if (arrival.by === 'start' && place.start) return place.start;
   const { from } = arrival.by === 'portal' ? arrival : { from: null };
   // In the Nexus, step out of the portal that belongs to the place you left.

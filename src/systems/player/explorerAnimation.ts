@@ -18,6 +18,16 @@ export interface Pose {
 }
 
 const LEG_LENGTH = 0.86;
+/** Rope that passes through the hands in one full reach of both arms. */
+const HAND_OVER_HAND = 1.15;
+
+export interface Motion {
+  speed: number;
+  grounded: boolean;
+  verticalSpeed: number;
+  /** Set on a rope: how far along it, legs drawn up, and arms overhead. */
+  climb?: { along: number; tuck: number; reach: number } | null;
+}
 
 /**
  * Procedural walk, run, idle and jump. The stride advances with distance
@@ -30,11 +40,16 @@ export class ExplorerAnimation {
   private time = 0;
   private walk = 0;
   private air = 0;
+  private rope = 0;
+  private held = { along: 0, tuck: 0, reach: 1 };
 
-  update(motion: { speed: number; grounded: boolean; verticalSpeed: number }, dt: number): Pose {
+  update(motion: Motion, dt: number): Pose {
     this.time += dt;
     this.walk = damp(this.walk, smoothstep(0.1, 1.6, motion.speed), 12, dt);
-    this.air = damp(this.air, motion.grounded ? 0 : 1, motion.grounded ? 16 : 10, dt);
+    const onFeet = motion.grounded || Boolean(motion.climb);
+    this.air = damp(this.air, onFeet ? 0 : 1, onFeet ? 16 : 10, dt);
+    this.rope = damp(this.rope, motion.climb ? 1 : 0, 9, dt);
+    if (motion.climb) this.held = motion.climb;
 
     const run = smoothstep(PLAYER.walkSpeed, PLAYER.runSpeed, motion.speed);
     const swing = lerp(0.55, 0.95, run);
@@ -55,7 +70,7 @@ export class ExplorerAnimation {
     const kneeBend = lerp(0.75, 1.5, run);
     const airborne = { front: 0.65 + rising * 0.15, back: -0.3 };
 
-    return {
+    const pose: Pose = {
       bodyHeight: bounce * step - lerp(0.02, 0.05, run) * step + breath * 0.006,
       lean: -(lerp(0.05, 0.2, run) * step) - 0.08 * air,
       twist: left * 0.1 * step,
@@ -69,5 +84,33 @@ export class ExplorerAnimation {
       armSpread: 0.09 + breath * 0.012 + air * 0.55,
       elbows: 0.15 + lerp(0.2, 1.15, run) * step + 0.4 * air,
     };
+    return this.rope < 0.001 ? pose : blend(pose, climbing(this.held), this.rope);
   }
+}
+
+/** Hand over hand, with the rope held between the feet. */
+function climbing({ along, tuck, reach }: { along: number; tuck: number; reach: number }): Pose {
+  const pull = Math.sin((along / HAND_OVER_HAND) * Math.PI * 2);
+  const arms = lerp(1.35, 2.45, reach);
+  return {
+    bodyHeight: Math.abs(pull) * 0.02,
+    lean: 0.06,
+    twist: pull * 0.09,
+    headTilt: lerp(0, 0.16, reach),
+    leftThigh: lerp(0.75 - pull * 0.28, 1.55, tuck),
+    rightThigh: lerp(0.75 + pull * 0.28, 1.45, tuck),
+    leftKnee: lerp(-1.25 + pull * 0.3, -1.95, tuck),
+    rightKnee: lerp(-1.25 - pull * 0.3, -1.8, tuck),
+    leftArm: arms + pull * 0.36,
+    rightArm: arms - pull * 0.36,
+    // Inwards, to where the rope is.
+    armSpread: -0.42,
+    elbows: 0.45,
+  };
+}
+
+function blend(from: Pose, to: Pose, amount: number): Pose {
+  const mixed = { ...from };
+  for (const joint of Object.keys(mixed) as (keyof Pose)[]) mixed[joint] = lerp(from[joint], to[joint], amount);
+  return mixed;
 }

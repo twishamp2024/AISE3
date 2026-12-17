@@ -15,9 +15,11 @@ const DRAG = 5.5;
 export function CompassNeedle() {
   const needle = useMemo(() => ({ angle: 0, speed: 0 }), []);
   useFrame((_, delta) => {
-    const portals = usePlaceStore.getState().definition?.portals;
-    if (!compassDial.needle || !portals) return;
-    const turn = turnToPortal(portals, playerState.position, cameraState.yaw);
+    const { definition } = usePlaceStore.getState();
+    if (!compassDial.needle || !definition) return;
+    // Where there is no portal, it finds the way out instead.
+    const { portals, start } = definition;
+    const turn = turnToPortal(portals.length || !start ? portals : [start], playerState.position, cameraState.yaw);
     if (turn === null) return;
     const dt = Math.min(delta, 0.05);
     needle.speed += (angleDelta(needle.angle, turn) * PULL - needle.speed * DRAG) * dt;

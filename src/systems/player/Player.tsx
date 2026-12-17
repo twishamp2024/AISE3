@@ -6,12 +6,14 @@ import {
   type RapierCollider,
   type RapierRigidBody,
 } from '@react-three/rapier';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Group } from 'three';
 import { ColliderGroup, QueryGroup } from '@/config/collisionGroups';
 import { FrameOrder } from '@/config/frameOrder';
 import { PHYSICS_TIMESTEP, PLAYER } from '@/config/player';
 import { dampAngle, lerp, smoothstep } from '@/lib/math';
+import { climbPosition, stepClimb } from '@/systems/climbing/climber';
+import { climbState, isClimbing } from '@/systems/climbing/climbState';
 import { cameraState, resetView } from '@/systems/camera/cameraState';
 import { useCameraStore } from '@/systems/camera/cameraStore';
 import { input } from '@/systems/input/inputManager';
@@ -33,6 +35,9 @@ interface PlayerProps {
 const STANDING_STILL = { x: 0, z: 0 };
 const NO_MOVEMENT = { x: 0, y: 0, z: 0 };
 
+/** After a long frame, a climb carries on from where it was instead of leaping ahead. */
+const MOST_CLIMB_STEPS = 4;
+
 /** Pace for walking out of a portal, as a share of walking speed. */
 const STEP_OUT_PACE = 0.75;
 
@@ -49,22 +54,53 @@ export function Player({ spawn, waterLevel }: PlayerProps) {
   const visual = useRef<Group>(null);
   const controller = useCharacterController();
   const locomotion = useMemo(() => new Locomotion(), []);
+  const climbSteps = useRef(0);
+  // Someone arriving on a rope is already partway along it, not yet at `spawn`.
+  const [entry] = useState(() => climbPosition() ?? spawn.position);
 
   useEffect(() => {
     playerState.body = body.current;
-    playerState.position.set(...spawn.position);
-    playerState.heading = spawn.heading;
-    playerState.grounded = true;
+    playerState.position.set(...entry);
     playerState.speed = 0;
-    resetView(spawn.heading);
+    if (!isClimbing()) {
+      playerState.heading = spawn.heading;
+      playerState.grounded = true;
+      resetView(spawn.heading);
+    }
     return () => {
       playerState.body = null;
     };
-  }, [spawn]);
+  }, [spawn, entry]);
+
+  /** Follows the rope, which takes no notice of walls. */
+  function climb(dt: number): void {
+    if (!body.current) return;
+    locomotion.stop();
+    // Dropped, so that a jump is not saved up for the landing.
+    input.consumePress('jump');
+    if (++climbSteps.current > MOST_CLIMB_STEPS) return;
+    const motion = stepClimb(playerState.heading, input.isHeld('run'), dt);
+    if (!motion) {
+      playerState.speed = 0;
+      return;
+    }
+    const [x, y, z] = motion.position;
+    body.current.setNextKinematicTranslation({ x, y, z });
+    playerState.heading = motion.heading;
+    playerState.speed = motion.speed;
+    playerState.verticalSpeed = 0;
+    playerState.grounded = motion.walking || motion.done;
+    const { run } = climbState;
+    playerState.climb = run?.phase === 'climbing' ? { along: run.along, ...run.path.posture(run.along) } : null;
+  }
 
   useBeforePhysicsStep(() => {
     if (!body.current || !collider.current || !controller.current) return;
     const dt = PHYSICS_TIMESTEP;
+    if (isClimbing()) {
+      climb(dt);
+      return;
+    }
     const feet = body.current.translation();
 
     if (feet.y < PLAYER.respawnBelow) {
@@ -140,6 +176,7 @@ export function Player({ spawn, waterLevel }: PlayerProps) {
   });
 
   useFrame(() => {
+    climbSteps.current = 0;
     if (!visual.current) return;
     visual.current.getWorldPosition(playerState.position);
     visual.current.rotation.y = playerState.heading;
@@ -152,7 +189,7 @@ export function Player({ spawn, waterLevel }: PlayerProps) {
       type="kinematicPosition"
       colliders={false}
       canSleep={false}
-      position={spawn.position as [number, number, number]}
+      position={entry as [number, number, number]}
     >
       <CapsuleCollider
         ref={collider}

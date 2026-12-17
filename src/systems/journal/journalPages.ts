@@ -19,7 +19,7 @@ export function journalPages(
       ({ place, kind, entries: found }) =>
         found.length > 0 ||
         photographed.includes(place) ||
-        (visited.includes(place) && kind === 'dimension'),
+        (visited.includes(place) && (kind === 'dimension' || kind === 'beneath')),
     )
     .map(({ place, entries: found }) => ({ place, entries: found }));
 }

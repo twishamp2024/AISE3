@@ -71,10 +71,16 @@ their planned areas:
 | Dimension | What is there |
 | --- | --- |
 | Forgotten Ruins | Temple, corridor, courtyard, underground chamber, eastern remains, jungle |
-| Red Frontier | Settlement, watchtower, desert, rock formations, paths |
+| Red Frontier | Settlement, a well that can be climbed down, watchtower, desert, rock formations, paths |
 | Frozen Outpost | Research cabin inside and out, frozen lake, mountain trail and viewpoint, snowy forest |
 | Iron District | Factory inside and out, machinery, control room, railway and signal, storage tanks |
 | Unknown Planet | Landing pod, stone circle, ribbed passage and chamber, hanging stair, strange plants, rock formations |
+
+**There is a world under the well.** Climb down the rope in Red Frontier's square to reach
+Undermere, a lamplit cavern around a lake: stepping stones to an island of singing bowls,
+a village with its lamps lit, a lifting wheel, the roots of a desert tree, painted stones
+and a crystal garden. It has six things to inspect and three lanterns. No portal leads
+there. The same rope leads back up.
 
 Forgotten Ruins has five things to inspect and three braziers to light. Red
 Frontier has four things to inspect, three lanterns and a working wind pump. Frozen
@@ -131,7 +137,7 @@ fail, the website keeps its last working version.
 | --- | --- |
 | W A S D | Walk, relative to the camera |
 | Mouse | Look around |
-| Shift | Run |
+| Shift | Run, or climb faster |
 | Space | Jump |
 | E | Interact, or close a panel |
 | F | Raise or lower your camera. While it is up, E or a click takes a photo |
@@ -142,6 +148,8 @@ fail, the website keeps its last working version.
 | C | Bring the third-person camera behind you |
 | M | Turn the sound off or on |
 | Esc | Pause, or close a panel |
+
+At a rope, press E to climb. You can look around on the way, and pause.
 
 At a portal, press E, choose a world, then select Travel here. The hologram also
 works with Tab, Space and Enter.
@@ -162,6 +170,7 @@ src/
     player/       The player entity, movement, character model and animation
     camera/       One rig for both perspectives
     interaction/  Finding, highlighting and using objects
+    climbing/     Ropes and ladders, within a place or from one place to another
     dimensions/   Registry of places, loading them, and where you arrive
     extensions/   How content is registered, started, stopped and told about events
     portals/      The gate, hologram, vortex and the journey between places
@@ -178,6 +187,8 @@ src/
     shared/       Reusable pieces: terrain, sky, plants, clouds, instancing, blocks
     nexus/        The hub, with five portals
     <dimension>/  One folder per dimension
+    undermere/    The world beneath Red Frontier, reached by the well
+    well/         The well's shaft and rope, which both of its worlds build
     glade/        The milestone 1 island, kept for testing
 mods/           Two example mods, which the game does not include
 templates/      Two small mods to start your own from
@@ -216,9 +227,10 @@ hologram with a message and can try again.
 colliders. Each place is its own download of a few kilobytes.
 
 **The game saves itself** every three seconds, and when you pause or hide the
-page. It stores where you stand and which places you have visited. A dimension can
-only be left through its one portal, so returning always starts there. The exact
-spot is restored when you reload the page.
+page. It stores where you stand and which places you have visited. Going
+through a portal starts you at the portal, and climbing a rope leaves you beside it. The
+exact spot is restored when you reload the page. Nothing is saved on a rope, so a reload
+there puts you back where you last stood.
 
 **The journal keeps the words, not just the ids.** `inspect()` opens a description and
 records it in one step. Entries carry their own title and text, so the journal can show
@@ -255,10 +267,19 @@ only it uses in `sounds.ts`. Indoors, the
 of the world shares one material and repeated objects are instanced.
 
 **The underground chamber needs no hole in the ground.** Terrain is a height for
-every point, so it cannot have caves. Instead, the ground under the courtyard dips
+every point, so it cannot have caves. Here, the ground under the courtyard dips
 into a pit, and the paving is the chamber's ceiling. The sizes in
 `world/forgotten-ruins/courtyardLayout.ts` keep the sides of the pit out of sight,
 and `tests/ruins.test.ts` checks them.
+
+**The well does need one.** A `TerrainSpec` can list `openings`, which are cut through both
+what is seen and what is walked on. Undermere's roof is a second terrain with `overhead`
+set, which makes it face down. Something has to hide the edge of every opening: the
+stones of the well, and the ring of rock around the mouth of the shaft.
+
+**The well joins two worlds without a cut.** Only one place exists at a time, so both
+build the same shaft from `world/well/passage.ts`, and swap halfway down, where each looks
+exactly like the other. [Climbing](docs/architecture.md#climbing) explains how.
 
 **Soft light dims indoors, and snow stays out.** A place can give its atmosphere
 and its drifting motes a `shelter` function that says how enclosed a point is.
@@ -290,7 +311,7 @@ Keep each `id` unique and stable, because saved progress will refer to it.
 1. Make `src/world/<id>/` and default-export a `PlaceDefinition` from `index.ts`.
    `src/world/red-frontier` is a good one to copy.
 2. Add an `extension.ts` beside it that registers the id, name, description, colour
-   and `kind: 'dimension'`.
+   and `kind: 'dimension'`. Use `kind: 'beneath'` for a world that no portal leads to.
 3. Add a `content.ts` for what needs Three.js: the emblem shown above portals, and any
    items or sounds of its own. Point to it from `extension.ts` with `content`.
 
@@ -322,7 +343,7 @@ a mod can contain.
   recovers when there is headroom.
 
 In development, `?place=red-frontier` opens a place directly. `?place=glade` opens
-the original island, which no portal leads to.
+the original island, which no portal leads to, and `?place=undermere` skips the climb.
 
 In development, `window.elsewhere` exposes live state for testing. It is left out
 of production builds.

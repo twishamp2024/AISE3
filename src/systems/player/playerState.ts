@@ -20,5 +20,9 @@ export const playerState = {
   footfalls: 0,
   /** How far indoors the explorer is, from 0 to 1. */
   shelter: 0,
+  /** How far from any daylight, from 0 to 1, as deep in a shaft. */
+  gloom: 0,
+  /** What a climb asks of the body, or null when not on a rope. */
+  climb: null as { along: number; tuck: number; reach: number } | null,
   body: null as RapierRigidBody | null,
 };

@@ -14,7 +14,7 @@ import { gameEvents } from '@/systems/extensions/events';
 import { input } from '@/systems/input/inputManager';
 import { usePhotoStore } from '@/systems/photography/photoStore';
 import { playerState } from '@/systems/player/playerState';
-import { hasControl, isPanelOpen } from '@/systems/session/control';
+import { canLook, hasControl, isPanelOpen } from '@/systems/session/control';
 import { closePanel, openPanel } from '@/systems/session/panels';
 import { panels, usePanelStore } from '@/systems/session/panelStore';
 import { releaseMouse } from '@/systems/session/pointerLock';
@@ -60,13 +60,13 @@ export function InteractionSystem() {
       if (cancel || (interact && reading) || again) closePanel();
       return null;
     }
-    if (!hasControl()) {
-      if (focus) setFocus(null);
+    // With the pointer locked the browser handles Escape by releasing it.
+    if (cancel && session.lookMode === 'drag' && canLook()) {
+      session.setPhase('paused');
       return null;
     }
-    // With the pointer locked the browser handles Escape by releasing it.
-    if (cancel && session.lookMode === 'drag') {
-      session.setPhase('paused');
+    if (!hasControl()) {
+      if (focus) setFocus(null);
       return null;
     }
 

@@ -7,7 +7,7 @@ import { headingOf } from '@/systems/player/locomotion';
  * right, as on a compass face. Null if this place has no portals.
  */
 export function turnToPortal(
-  portals: readonly PortalPlacement[], from: { x: number; z: number }, viewYaw: number,
+  portals: readonly Pick<PortalPlacement, 'position'>[], from: { x: number; z: number }, viewYaw: number,
 ): number | null {
   let nearest: { x: number; z: number } | null = null;
   for (const { position: [x, , z] } of portals) {

@@ -30,7 +30,7 @@ lose. There is no ending either, so stop whenever you want.
 | --- | --- |
 | W A S D | Walk |
 | Mouse | Look around |
-| Shift | Run, while you hold it |
+| Shift | Run, or climb faster, while you hold it |
 | Space | Jump |
 | E | Use or look at the thing in front of you, or close what you are reading |
 | F | Raise or lower your camera |
@@ -89,6 +89,24 @@ You can go to any world from the start, in any order.
 
 Use the portal in the world you are in, and select **Return to the Nexus**.
 
+### How do I climb a rope?
+
+Walk up to it and press E when **Climb down** or **Climb up** appears. You climb by
+yourself, and can look around on the way. Hold Shift to go faster.
+
+You cannot fall off, and you cannot turn around halfway. At the other end, press E to go
+back.
+
+### Is there really something down the well?
+
+Yes: a whole world. The well is in the settlement in Red Frontier. Press E beside it to
+climb down.
+
+### There is no portal down here. How do I get out?
+
+Climb the rope you came down. It hangs in the column of daylight, which you can see from
+anywhere in the cavern. If you have the Gate compass in use, its needle points to the rope.
+
 ### I cannot find the portal. How do I get home?
 
 The portal is where you arrived. If you have the Gate compass in use, its needle points
@@ -98,7 +116,7 @@ to it.
 
 ### What is in my bag?
 
-Things you have picked up. There are five to find, one in each world. You do not need
+Things you have picked up. There are five to find, one in each world that a portal leads to. You do not need
 any of them to go anywhere.
 
 | Thing | World | What it does |
@@ -106,7 +124,7 @@ any of them to go anywhere.
 | Traveller's lamp | Forgotten Ruins | Lights the way around you |
 | Trail bells | Red Frontier | Ring softly as you walk |
 | Long scarf | Frozen Outpost | Keeps you warm, and does nothing else |
-| Gate compass | Iron District | Points to the nearest portal |
+| Gate compass | Iron District | Points to the nearest portal, or to the way out if there is none |
 | Drifting seed | Unknown Planet | Lets you float gently down |
 
 ### How do I stop using something?
@@ -206,7 +224,8 @@ cannot be brought back.
 ### How do I save?
 
 You do not need to. The game saves every few seconds, and whenever you pause. To be
-sure before closing it, stand still on the ground and press Esc.
+sure before closing it, stand still on the ground and press Esc. If you close it while
+climbing, you start again from where you last stood.
 
 ### What is saved?
 

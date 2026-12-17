@@ -1,3 +1,4 @@
+import { isClimbing } from '@/systems/climbing/climbState';
 import { HOME } from '@/systems/dimensions/catalogue';
 import { usePlaceStore } from '@/systems/dimensions/placeStore';
 import { modOf } from '@/systems/extensions/ids';
@@ -81,8 +82,8 @@ export async function loadModProgress(mods: readonly string[]): Promise<ModProgr
 async function saveGame(): Promise<void> {
   const { current, ready, visited } = usePlaceStore.getState();
   const exploring = useSessionStore.getState().phase !== 'title';
-  // Midway through a journey, or in mid-air, there is nowhere safe to resume.
-  const settled = useTravelStore.getState().phase === 'idle' && playerState.grounded;
+  // Midway through a journey, on a rope or in mid-air, there is nowhere safe to resume.
+  const settled = useTravelStore.getState().phase === 'idle' && !isClimbing() && playerState.grounded;
   if (!available || !current || !ready || !exploring || !settled) return;
 
   const { position, heading } = playerState;
