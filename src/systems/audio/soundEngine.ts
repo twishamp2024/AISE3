@@ -1,14 +1,15 @@
 import { createRandom } from '@/art/random';
 import { lerp } from '@/lib/math';
 import type { Surface } from './footing';
-import { makeLoop, type LoopName } from './loops';
+import { makeLoop } from './loops';
 import { createMixer, OPEN_AIR, type Mixer } from './mixer';
 import type { SoundSourceState } from './soundSources';
+import { loops, voices } from './sounds';
 import { Soundscape, type SoundscapeSpec } from './soundscape';
-import { playFootstep, playVoice, type VoiceName } from './voices';
+import { playFootstep, playVoice } from './voices';
 
-/** A sound to play once. A number is a note, played on a glass chime. */
-export type Cue = VoiceName | number;
+/** A registered voice to play once. A number is a note, played on a glass chime. */
+export type Cue = string | number;
 
 interface PlayingSource {
   gain: GainNode;
@@ -18,7 +19,7 @@ interface PlayingSource {
   endsAt: number | null;
 }
 
-const CUE_LEVEL: Partial<Record<VoiceName, number>> = { page: 0.18, shutter: 0.2, bells: 0.05, hologram: 0.1, door: 0.2, bloom: 0.1, spark: 0.22, hush: 0.3 };
+const CUE_LEVEL = 0.16;
 const NOTE_LEVEL = 0.12;
 
 /** Indoors, the world outside is quieter and loses its high notes. */
@@ -36,7 +37,7 @@ export class SoundEngine {
   private soundscape: Soundscape | null = null;
   private spec: SoundscapeSpec | null = null;
   private heard = false;
-  private readonly loops = new Map<LoopName, AudioBuffer>();
+  private readonly loops = new Map<string, AudioBuffer>();
   private readonly sources = new Map<SoundSourceState, PlayingSource>();
   private vortex: { gain: GainNode; tone: BiquadFilterNode } | null = null;
   private readonly targets = new WeakMap<AudioParam, number>();
@@ -99,9 +100,10 @@ export class SoundEngine {
   play(cue: Cue, echo = 0.25): void {
     if (!this.mixer || !this.awake) return;
     const voice = typeof cue === 'number' ? 'chime' : cue;
+    if (!voices.has(voice)) return;
     playVoice(this.mixer, this.mixer.nearby, voice, {
       at: this.mixer.context.currentTime + 0.01,
-      level: typeof cue === 'number' ? NOTE_LEVEL : (CUE_LEVEL[cue] ?? 0.16),
+      level: typeof cue === 'number' ? NOTE_LEVEL : (voices.get(voice).level ?? CUE_LEVEL),
       note: typeof cue === 'number' ? cue : undefined,
       echo, random: Math.random,
     });
@@ -156,6 +158,7 @@ export class SoundEngine {
   /** The rush of a journey, from 0 to 1. */
   setVortex(strength: number): void {
     if (!this.mixer || !this.awake || (strength === 0 && !this.vortex)) return;
+    if (!loops.has('vortex')) return;
     if (!this.vortex) {
       const { context, nearby } = this.mixer;
       const gain = new GainNode(context, { gain: 0 });
@@ -182,7 +185,7 @@ export class SoundEngine {
     param.setTargetAtTime(target, this.context.currentTime, time);
   }
 
-  private loopFor(name: LoopName): AudioBuffer {
+  private loopFor(name: string): AudioBuffer {
     const { context } = this.mixer!;
     let buffer = this.loops.get(name);
     if (!buffer) {
@@ -203,7 +206,7 @@ export class SoundEngine {
       const { x, y, z } = source.position;
       // A little beyond its reach, so walking past the edge does not flicker.
       const near = Math.hypot(x - ear.x, y - ear.y, z - ear.z) < source.reach * 1.1;
-      const on = source.active && near;
+      const on = source.active && near && loops.has(source.loop);
       const playing = this.sources.get(source);
       if (on && !playing) this.sources.set(source, this.startSource(source));
       else if (on && playing?.endsAt) this.raise(playing, source);

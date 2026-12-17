@@ -8,8 +8,7 @@ import { gameEvents } from '@/systems/extensions/events';
 import { inspect } from '@/systems/interaction/inspect';
 import { Interactable } from '@/systems/interaction/Interactable';
 import { useBagStore } from './bagStore';
-import { EQUIPMENT, type ItemId } from './equipment';
-import { createGear } from './gearGeometry';
+import { createGear, items, type ItemId } from './equipment';
 
 interface FindProps {
   item: ItemId;
@@ -26,13 +25,13 @@ interface FindProps {
 /** Something useful, lying where it was left until the explorer takes it. */
 export function Find(props: FindProps) {
   const taken = useBagStore((state) => state.found.includes(props.item));
-  return taken ? null : <Waiting {...props} />;
+  return taken || !items.has(props.item) ? null : <Waiting {...props} />;
 }
 
 function Waiting({ item, id, position, rotation, middle = 0, floats = false }: FindProps) {
   const gear = useDisposable(() => createGear(item));
   const model = useRef<Group>(null);
-  const { name, prompt, text } = EQUIPMENT[item];
+  const { name, prompt, text } = items.get(item);
 
   useFrame(({ clock }) => {
     if (!floats || !model.current) return;

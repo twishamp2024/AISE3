@@ -3,7 +3,7 @@
 The game is becoming a platform: developers add content without editing the engine,
 and players will install mods. This page says what exists, what is planned, and why.
 
-Only milestone 1 is built. **Players cannot install mods yet.**
+Milestones 1 and 2 are built. **Players cannot install mods yet.**
 
 ## What exists
 
@@ -14,22 +14,34 @@ Everything is in `src/systems/extensions/`.
 | `registry.ts` | A list of one kind of content. Refuses duplicate ids and keeps a fixed order |
 | `scope.ts` | Everything one extension has set up, so that all of it can be undone |
 | `events.ts` | Tells listeners what has happened in the game |
-| `extension.ts` | The manifest, and the context that is all an extension may use |
+| `extension.ts` | The manifest, and the contexts that are all an extension may use |
 | `extensionHost.ts` | Checks, starts and stops extensions |
-| `official.ts` | Finds and starts every `src/world/*/extension.ts` |
+| `official.ts` | Finds and starts `src/base/extension.ts` and every `src/world/*/extension.ts` |
 
-Every place in the game is registered this way. `systems/dimensions/catalogue.ts`
-holds the registry of places.
+Each registry sits with the system that reads it:
+
+| Content | Registry | Registered in |
+| --- | --- | --- |
+| Places | `systems/dimensions/catalogue.ts` | `activate` |
+| Panels with a key, such as the journal | `systems/session/panelStore.ts` | `activate` |
+| Items for the bag | `systems/inventory/equipment.ts` | `content` |
+| Emblems and Nexus displays | `systems/portals/displays.ts` | `content` |
+| Voices (short sounds) and loops (steady ones) | `systems/audio/sounds.ts` | `content` |
+
+Each world owns what is found in it: the lamp, its emblem and its keepsakes in the Nexus
+are all in `src/world/forgotten-ruins/`. What every world shares is in `src/base/`.
 
 ### Lifecycle
 
 1. The host checks the manifest: id, name and version.
 2. It calls `activate` with a context that belongs to that extension.
-3. The extension registers content and listens for events through the context.
-4. When it stops, everything is undone, newest first.
+3. The extension registers places and panels, and listens for events.
+4. Its `content` downloads behind the title screen, then registers models, items and sounds.
+5. When it stops, everything is undone, newest first.
 
 If `activate` fails, whatever it had set up is undone, the reason is reported, and
-the other extensions carry on.
+the other extensions carry on. If only `content` fails, only that is undone. The world is
+still there with a plain crystal for its emblem and no item, and explorers keep their place.
 
 ### Writing one
 
@@ -51,10 +63,32 @@ export default defineExtension({
     events.on('place:entered', ({ place }) => console.log(place));
     onShutdown(() => console.log('Goodbye.'));
   },
+  content: () => import('./content'),
 });
 ```
 
-These files load before the title screen, so they must not import Three.js or scenery.
+`extension.ts` loads before the title screen, so it must not import Three.js or scenery.
+Those go in `content.ts`:
+
+```ts
+import { ConeGeometry } from 'three';
+import { defineContent } from '@/systems/extensions/extension';
+import { APPLE } from './apple';
+
+export default defineContent(({ displays, items }) => {
+  displays.register({
+    id: 'orchard',
+    emblem: () => [[new ConeGeometry(0.2, 0.5, 7), { at: [0, 0.25, 0] }]],
+  });
+  items.register(APPLE);
+});
+```
+
+**Items** say what they do with `effects` (`light`, `drift`, `compass`) or a `stepSound`,
+so the engine never needs to know an item by name. A new kind of effect is an engine change.
+
+**Panels** bring their own key. A key that is already in use is refused, and the hints on
+screen are written from what is registered.
 
 ### Events
 
@@ -71,8 +105,10 @@ stops the others.
 
 ### Limits today
 
-- Only places can be registered. Items, panels, sounds, portal emblems and the Nexus
-  displays are still fixed lists.
+- Descriptions, portal holograms and the photo viewfinder belong to the engine, and are not
+  registered panels.
+- Content registered after the world is on screen does not appear until something redraws
+  it. Nothing does this yet, but the Mod Manager will.
 - The host is **not** a security boundary. Extensions are trusted code that ships
   with the game. Never load anything from players through it.
 - Stopping the extension that owns the current place does not move the explorer out.
@@ -102,13 +138,17 @@ Browsers cannot limit a worker's memory, so a hostile mod could still exhaust th
 **Each mod's progress will be saved apart from the main save.** The main save will
 never mention mods, so its format need not change and removing a mod cannot harm it.
 
+**A bag keeps items the game does not know.** Their world may only have failed to download
+this time, and the next autosave would otherwise lose them. They are hidden until they are
+registered again.
+
 ## Milestones
 
 | | Milestone | State |
 | --- | --- | --- |
 | 1 | Foundation: registries, ownership, lifecycle, events | Done |
-| 2 | Move items, panels, sounds, emblems and Nexus displays over | Next |
-| 3 | Extension API: data formats, permissions, versions | Planned |
+| 2 | Move items, panels, sounds, emblems and Nexus displays over | Done |
+| 3 | Extension API: data formats, permissions, versions | Next |
 | 4 | Mod loader and sandbox: manifests, dependencies, load order, failures | Planned |
 | 5 | Example mods: a new dimension, and a content mod | Planned |
 | 6 | Mod Manager | Planned |

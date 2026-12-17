@@ -6,7 +6,7 @@ const well: JournalEntry = { id: 'red-frontier.well', place: 'red-frontier', tit
 const cairn: JournalEntry = { id: 'frozen-outpost.cairn', place: 'frozen-outpost', title: 'The cairn', text: ['Tall.'] };
 const journal = useJournalStore;
 
-beforeEach(() => journal.setState({ entries: [], justAdded: null, isOpen: false }));
+beforeEach(() => journal.setState({ entries: [], justAdded: null }));
 
 describe('recording', () => {
   it('keeps things in the order they were found, and says when one is new', () => {

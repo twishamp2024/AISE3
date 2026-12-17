@@ -12,4 +12,5 @@ export default defineExtension({
       accent: '#f7c46c',
       load: () => import('./index'),
     }),
+  content: () => import('./content'),
 });

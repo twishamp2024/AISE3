@@ -2,14 +2,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dimensions, isPlaceId, places, RING_WORLDS, type PlaceRegistration } from '@/systems/dimensions/catalogue';
 import { loadPlace } from '@/systems/dimensions/loadPlace';
 import { usePlaceStore } from '@/systems/dimensions/placeStore';
+import { loops, voices } from '@/systems/audio/sounds';
 import { EventBus, gameEvents } from '@/systems/extensions/events';
-import type { Extension } from '@/systems/extensions/extension';
+import type { Extension, RegisterContent } from '@/systems/extensions/extension';
 import { ExtensionHost, extensionHost } from '@/systems/extensions/extensionHost';
 import { Registry } from '@/systems/extensions/registry';
 import { Scope } from '@/systems/extensions/scope';
+import { input } from '@/systems/input/inputManager';
+import { createGear, items, type ItemRegistration } from '@/systems/inventory/equipment';
 import { journalPages } from '@/systems/journal/journalPages';
 import { destinationsFrom } from '@/systems/portals/destinations';
+import { displays } from '@/systems/portals/displays';
 import { emblemGeometry } from '@/systems/portals/emblems';
+import { isPanelOpen } from '@/systems/session/control';
+import { panels, usePanelStore, type PanelRegistration } from '@/systems/session/panelStore';
 import { parseSave, SAVE_VERSION } from '@/systems/save/saveData';
 
 const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -187,6 +193,96 @@ describe('the extension host', () => {
   });
 });
 
+const map: PanelRegistration = { id: 'map', name: 'your map', key: { code: 'KeyN', label: 'N' }, Panel: () => null };
+const shell: ItemRegistration = {
+  id: 'shell', name: 'Shell', does: 'Hums.', prompt: 'Pick up the shell', text: ['It hums.'],
+  model: () => ({ solid: emblemGeometry('glade') }), effects: ['light'],
+};
+const withContent = (id: string, register: RegisterContent, activate: Extension['activate'] = () => {}): Extension => ({
+  ...extension(id, activate), content: async () => ({ default: register }),
+});
+
+describe('content', () => {
+  it('arrives in its own time, once, and leaves with its extension', async () => {
+    const host = new ExtensionHost();
+    const register = vi.fn<RegisterContent>((context) => {
+      context.items.register(shell);
+      context.displays.register({ id: 'orchard', emblem: () => [] });
+      context.voices.register({ id: 'hum', play: () => {} });
+      context.loops.register({ id: 'sea', make: () => new Float32Array(4) });
+    });
+    host.activate(withContent('beach', register));
+    expect(items.has('shell')).toBe(false);
+    await Promise.all([host.loadContent('beach'), host.loadContent('beach')]);
+    expect(register).toHaveBeenCalledOnce();
+    expect(items.ownerOf('shell')).toBe('beach');
+    createGear('shell').dispose();
+
+    host.deactivate('beach');
+    expect([items.has('shell'), displays.has('orchard'), voices.has('hum'), loops.has('sea')]).toEqual([false, false, false, false]);
+  });
+
+  it('can fail without taking its world away', async () => {
+    const host = new ExtensionHost();
+    const broken: RegisterContent = (context) => {
+      context.items.register(shell);
+      throw new Error('No model.');
+    };
+    host.activate(withContent('beach', broken, (context) => context.places.register(orchard)));
+    expect(await host.loadContent('beach')).toEqual({ state: 'failed', reason: 'No model.' });
+    expect(items.has('shell')).toBe(false);
+    expect(places.has('orchard')).toBe(true);
+    host.deactivate('beach');
+    expect(places.has('orchard')).toBe(false);
+  });
+
+  it('can fail to download', async () => {
+    const host = new ExtensionHost();
+    host.activate({ ...extension('beach', () => {}), content: () => Promise.reject(new Error('Offline.')) });
+    expect(await host.loadContent('beach')).toEqual({ state: 'failed', reason: 'Offline.' });
+  });
+
+  it('is ignored if its extension has stopped by the time it arrives', async () => {
+    const host = new ExtensionHost();
+    const register = vi.fn();
+    host.activate(withContent('beach', register));
+    const loading = host.loadContent('beach');
+    host.deactivate('beach');
+    expect((await loading).state).toBe('failed');
+    expect(register).not.toHaveBeenCalled();
+  });
+});
+
+describe('a panel', () => {
+  it('brings its own key, and gives both back', () => {
+    const host = new ExtensionHost();
+    host.activate(extension('maps', (context) => context.panels.register(map)));
+    expect(panels.all().map(({ id }) => id)).toContain('map');
+    expect(() => input.claimKey('KeyN')).toThrow('already in use');
+    usePanelStore.getState().setOpen('map');
+    host.deactivate('maps');
+    expect(isPanelOpen()).toBe(false);
+    expect(panels.has('map')).toBe(false);
+    input.claimKey('KeyN')();
+  });
+
+  it.each([['the game', 'KeyW'], ['another panel', 'KeyJ']])('cannot take a key from %s', (_, code) => {
+    const status = new ExtensionHost().activate(
+      extension('maps', (context) => context.panels.register({ ...map, key: { code, label: '?' } })),
+    );
+    expect(status).toEqual({ state: 'failed', reason: `The key "${code}" is already in use.` });
+    expect(panels.has('map')).toBe(false);
+  });
+
+  it('gives its key back if its id is taken', () => {
+    const status = new ExtensionHost().activate(
+      extension('maps', (context) => context.panels.register({ ...map, id: 'journal' })),
+    );
+    expect(status.state).toBe('failed');
+    input.claimKey('KeyN')();
+  });
+});
+
 describe('what comes with the game', () => {
   const OFFICIAL = ['nexus', ...RING_WORLDS, 'glade'];
 
@@ -197,6 +293,15 @@ describe('what comes with the game', () => {
       expect(extensionHost.isActive(id)).toBe(true);
       expect(places.ownerOf(id)).toBe(id);
     }
+  });
+
+  it('brings an emblem for every place, and a display for every ring world', () => {
+    expect(displays.all().map(({ id }) => id).sort()).toEqual([...OFFICIAL].sort());
+    for (const id of RING_WORLDS) expect(displays.get(id).nexus, id).toBeDefined();
+  });
+
+  it('only gives items sounds that exist', () => {
+    for (const { stepSound } of items.all()) if (stepSound) expect(voices.has(stepSound)).toBe(true);
   });
 
   it('keeps the revisions that saved games rely on', () => {

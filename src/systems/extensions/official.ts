@@ -6,7 +6,9 @@ import { extensionHost } from './extensionHost';
  * found by itself. These files load before the title screen, so they must not
  * import Three.js or scenery.
  */
-const OFFICIAL = import.meta.glob<Extension>('@/world/*/extension.ts', { eager: true, import: 'default' });
+const OFFICIAL = import.meta.glob<Extension>(['@/base/extension.ts', '@/world/*/extension.ts'], {
+  eager: true, import: 'default',
+});
 
 /** Call once, before anything reads a registry. */
 export function activateOfficialExtensions(): void {
@@ -14,4 +16,17 @@ export function activateOfficialExtensions(): void {
     const status = extensionHost.activate(extension);
     if (status.state === 'failed') console.error(`${file} could not start. ${status.reason}`);
   }
+}
+
+let loading: Promise<void> | null = null;
+
+/** Downloads models, sounds and items. Never rejects, and is safe to call again. */
+export function loadOfficialContent(): Promise<void> {
+  loading ??= Promise.all(
+    Object.entries(OFFICIAL).map(async ([file, { manifest }]) => {
+      const status = await extensionHost.loadContent(manifest.id);
+      if (status.state === 'failed') console.error(`The content of ${file} did not load. ${status.reason}`);
+    }),
+  ).then(() => {});
+  return loading;
 }

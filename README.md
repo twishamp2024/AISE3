@@ -164,6 +164,7 @@ src/
     inventory/    The things you can carry: their models, what each does, and the bag
     audio/        Sound made in code: the mixer, each kind of sound, footsteps, settings
     save/         Autosave to IndexedDB
+  base/         What every world shares: the journal and bag panels, and common sounds
   ui/           Title, HUD, viewfinder, travel, inspection, journal and bag panels, pause
                 screen
   world/
@@ -220,11 +221,12 @@ prompts and panels never appear in a picture. Each photo is stored by itself in 
 same database as the save, so the autosave does not rewrite pictures every few seconds.
 If the browser refuses to store one, the game says so and keeps it until the page closes.
 
-**Each thing in the bag has one model with three uses.** `gearGeometry.ts` builds it,
-`Find` leaves it in the world, `ExplorerGear` hangs it on the explorer, and `Portraits`
-draws its picture for the bag from the same shapes. Whatever it does is a check of
-`isUsing()` in the system concerned: `Locomotion` for the seed, `SoundDirector` for the
-bells. To add something, describe it in `equipment.ts`, build it, and place a `Find`.
+**Each thing in the bag has one model with three uses.** `Find` leaves it in the world,
+`ExplorerGear` hangs it on the explorer, and `Portraits` draws its picture for the bag,
+all from the same shapes. It lives in the folder of the world it is found in, such as
+`world/forgotten-ruins/lamp.tsx`, and says there what it does: an `effects` list (`light`,
+`drift` or `compass`) or a `stepSound`. To add something, copy one of these, register it
+in the world's `content.ts`, and place a `Find`.
 
 **When you rebuild a place,** raise `revision` in its `extension.ts`. Anyone saved
 there restarts at its portal, so they never wake up inside a new wall. Everything
@@ -233,7 +235,8 @@ else they have is kept. If a place is missing altogether, they restart in the Ne
 **Every sound is made in code too.** There are no audio files. `waveforms.ts` and
 `loops.ts` work out raw sound as numbers, `voices.ts` shapes short sounds, and
 `soundEngine.ts` mixes them through a limiter so nothing can startle. Each place
-describes its wind, chords, calls and ground in its own `soundscape.ts`. Indoors, the
+describes its wind, chords, calls and ground in its own `soundscape.ts`, and any sound
+only it uses in `sounds.ts`. Indoors, the
 `shelter` function muffles the world outside. To make an object hum or crackle, put a
 `SoundSource` inside it. To give an `Interactable` a sound when used, set its `sound`.
 
@@ -277,8 +280,10 @@ Keep each `id` unique and stable, because saved progress will refer to it.
    `src/world/red-frontier` is a good one to copy.
 2. Add an `extension.ts` beside it that registers the id, name, description, colour
    and `kind: 'dimension'`.
+3. Add a `content.ts` for what needs Three.js: the emblem shown above portals, and any
+   items or sounds of its own. Point to it from `extension.ts` with `content`.
 
-The game finds the file by itself. Portals outside the Nexus, the journal and saved
+The game finds these by itself. Portals outside the Nexus, the journal and saved
 games then include the new place. The five portals in the Nexus stay as they are.
 
 Build from the pieces in `world/shared`, and create geometry with `useDisposable`

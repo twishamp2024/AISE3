@@ -17,42 +17,85 @@ export function manifestProblem({ id, name, version }: ExtensionManifest): strin
   return null;
 }
 
+interface Running {
+  extension: Extension;
+  scope: Scope;
+  /** Set once its content has been asked for. */
+  content?: Promise<ExtensionStatus>;
+}
+
+const ACTIVE: ExtensionStatus = { state: 'active' };
+const failed = (error: unknown): ExtensionStatus => ({
+  state: 'failed', reason: error instanceof Error ? error.message : String(error),
+});
+
 /**
  * Starts and stops extensions. One that fails is undone completely and
  * reported, and the rest carry on.
  */
 export class ExtensionHost {
-  private readonly scopes = new Map<string, Scope>();
+  private readonly running = new Map<string, Running>();
 
-  activate({ manifest, activate }: Extension): ExtensionStatus {
-    const problem = manifestProblem(manifest);
-    if (problem) return { state: 'failed', reason: problem };
-    const { id } = manifest;
-    if (this.scopes.has(id)) {
-      return { state: 'failed', reason: `An extension with the id "${id}" is already active.` };
-    }
+  activate(extension: Extension): ExtensionStatus {
+    const problem = manifestProblem(extension.manifest);
+    if (problem) return failed(problem);
+    const { id } = extension.manifest;
+    if (this.running.has(id)) return failed(`An extension with the id "${id}" is already active.`);
 
     const scope = new Scope();
     try {
-      activate(createContext(id, scope));
+      extension.activate(createContext(id, scope));
     } catch (error) {
       report(id, scope.close());
-      return { state: 'failed', reason: error instanceof Error ? error.message : String(error) };
+      return failed(error);
     }
-    this.scopes.set(id, scope);
-    return { state: 'active' };
+    this.running.set(id, { extension, scope });
+    return ACTIVE;
+  }
+
+  /**
+   * Downloads and registers an extension's content, once. If that fails, only
+   * the content is undone: a world whose models are missing is still a world,
+   * and explorers must not lose their place in it.
+   */
+  loadContent(id: string): Promise<ExtensionStatus> {
+    const entry = this.running.get(id);
+    if (!entry) return Promise.resolve(failed(`The extension "${id}" is not active.`));
+    entry.content ??= this.registerContent(id, entry);
+    return entry.content;
+  }
+
+  private async registerContent(id: string, entry: Running): Promise<ExtensionStatus> {
+    const { extension: { content }, scope } = entry;
+    if (!content) return ACTIVE;
+    const part = new Scope();
+    try {
+      const { default: register } = await content();
+      if (this.running.get(id) !== entry) return failed('It was stopped before its content arrived.');
+      scope.add(() => report(id, part.close()));
+      register(createContext(id, part));
+      return ACTIVE;
+    } catch (error) {
+      report(id, part.close());
+      return failed(error);
+    }
   }
 
   /** Undoes everything the extension set up. Does nothing if it is not active. */
   deactivate(id: string): void {
-    const scope = this.scopes.get(id);
-    if (!scope) return;
-    this.scopes.delete(id);
-    report(id, scope.close());
+    const entry = this.running.get(id);
+    if (!entry) return;
+    this.running.delete(id);
+    report(id, entry.scope.close());
   }
 
   isActive(id: string): boolean {
-    return this.scopes.has(id);
+    return this.running.has(id);
+  }
+
+  /** The ids of everything active, in the order it started. */
+  get active(): string[] {
+    return [...this.running.keys()];
   }
 }
 

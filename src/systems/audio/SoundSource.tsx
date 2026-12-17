@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { Vector3, type Group } from 'three';
-import type { LoopName } from './loops';
 import { soundSources, type SoundSourceState } from './soundSources';
 
 interface SoundSourceProps {
-  loop: LoopName;
+  /** The id of a registered loop. */
+  loop: string;
   active?: boolean;
   position?: readonly [number, number, number];
   level?: number;

@@ -1,16 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { useBagStore } from '@/systems/inventory/bagStore';
-import { EQUIPMENT, type ItemId } from '@/systems/inventory/equipment';
+import { items, type ItemId } from '@/systems/inventory/equipment';
 import { closePanel } from '@/systems/session/panels';
 
 /** What the explorer carries, and which of it is in use. */
 export function BagPanel() {
-  const isOpen = useBagStore((state) => state.isOpen);
-  return isOpen ? <Bag /> : null;
-}
-
-function Bag() {
-  const found = useBagStore((state) => state.found);
+  const carried = useBagStore((state) => state.found);
+  const found = carried.filter((item) => items.has(item));
   const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => sheet.current?.focus(), []);
 
@@ -43,7 +39,7 @@ function Bag() {
 function BagItem({ item }: { item: ItemId }) {
   const portrait = useBagStore((state) => state.portraits[item]);
   const inUse = useBagStore((state) => state.inUse.includes(item));
-  const { name, does } = EQUIPMENT[item];
+  const { name, does } = items.get(item);
   return (
     <li className="bag-item" data-in-use={inUse}>
       <div className="bag-portrait">{portrait && <img src={portrait} alt="" />}</div>

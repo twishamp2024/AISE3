@@ -1,45 +1,36 @@
+import { useMemo } from 'react';
 import { PALETTE } from '@/art/palette';
-import { RING_WORLDS, type RingWorld } from '@/systems/dimensions/catalogue';
+import { RING_WORLDS } from '@/systems/dimensions/catalogue';
+import { displays } from '@/systems/portals/displays';
 import { Atmosphere, type AtmosphereSpec } from '@/world/shared/Atmosphere';
 import { Boundary } from '@/world/shared/Boundary';
 import { Clouds } from '@/world/shared/Clouds';
 import { Motes } from '@/world/shared/Motes';
-import type { CelestialBody } from '@/world/shared/Sky';
 import { DriftingRocks, Heart } from './Heart';
 import { Keepsakes } from './Keepsakes';
 import { EDGE_RADIUS, portalAngle } from './layout';
 import { Platform } from './Platform';
 
-const WORLDS: Record<RingWorld, Omit<CelestialBody, 'at'>> = {
-  'forgotten-ruins': { radius: 34, light: PALETTE.jungleLight, shade: PALETTE.jungleDeep },
-  'red-frontier': { radius: 30, light: PALETTE.rustLight, shade: PALETTE.rustDeep },
-  'frozen-outpost': {
-    radius: 33, light: PALETTE.snowField, shade: PALETTE.snowShade, ring: PALETTE.iceLight,
-  },
-  'iron-district': { radius: 26, light: PALETTE.smogHorizon, shade: PALETTE.brickDark },
-  'unknown-planet': {
-    radius: 36, light: PALETTE.alienCapLight, shade: PALETTE.alienSoil, ring: PALETTE.alienGlow,
-  },
-};
-
-const ATMOSPHERE: AtmosphereSpec = {
+const atmosphere = (): AtmosphereSpec => ({
   sky: { top: PALETTE.duskTop, middle: PALETTE.duskMiddle, horizon: PALETTE.duskHorizon },
   haze: { color: PALETTE.duskHaze, near: 45, far: 260 },
   sun: { color: '#ffe2c8', intensity: 2.5 },
   ambient: { sky: '#c9d3f5', ground: '#a58fa8', intensity: 2.3 },
   stars: 170,
   // Each world hangs in the sky behind its own portal.
-  bodies: RING_WORLDS.map((id, index) => ({
-    ...WORLDS[id],
-    at: [Math.sin(portalAngle(index)) * 360, 150, -Math.cos(portalAngle(index)) * 360],
-  })),
-};
+  bodies: RING_WORLDS.flatMap((id, index) => {
+    const sky = displays.has(id) && displays.get(id).nexus?.sky;
+    if (!sky) return [];
+    return { ...sky, at: [Math.sin(portalAngle(index)) * 360, 150, -Math.cos(portalAngle(index)) * 360] as const };
+  }),
+});
 
 /** The crossroads: one drifting platform, with a portal to every world. */
 export function Nexus() {
+  const spec = useMemo(atmosphere, []);
   return (
     <>
-      <Atmosphere spec={ATMOSPHERE} />
+      <Atmosphere spec={spec} />
       <Clouds light={PALETTE.duskHorizon} shade={PALETTE.duskMiddle} />
       <Motes color={PALETTE.rune} drift={[0.1, 0.12, 0]} />
       <Platform />

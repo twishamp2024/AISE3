@@ -2,7 +2,7 @@ import type { Random } from '@/art/random';
 import { clamp } from '@/lib/math';
 import type { Footing } from './footing';
 import type { Bus, Mixer } from './mixer';
-import { playVoice, type VoiceName } from './voices';
+import { playVoice } from './voices';
 import { pitchOf, type NoiseColor } from './waveforms';
 
 /** Moving air: a layer of hiss whose strength and tone drift slowly. */
@@ -28,7 +28,8 @@ export interface Pad {
 
 /** A short sound heard now and then. */
 export interface Call {
-  voice: VoiceName;
+  /** The id of a registered voice. */
+  voice: string;
   /** Shortest and longest wait, in seconds. */
   every: readonly [number, number];
   level: number;

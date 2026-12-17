@@ -4,20 +4,20 @@ import type { PortalPlacement } from '@/systems/dimensions/place';
 import { useInteractionStore } from '@/systems/interaction/interactionStore';
 import { isUsing, useBagStore } from '@/systems/inventory/bagStore';
 import { turnToPortal } from '@/systems/inventory/bearing';
-import { EQUIPMENT, ITEM_IDS } from '@/systems/inventory/equipment';
-import { createGear } from '@/systems/inventory/gearGeometry';
+import { createGear, items } from '@/systems/inventory/equipment';
 import { Locomotion } from '@/systems/player/locomotion';
 import { isPanelOpen } from '@/systems/session/control';
+import { panels, usePanelStore } from '@/systems/session/panelStore';
 
 const bag = () => useBagStore.getState();
 
 describe('the bag', () => {
-  beforeEach(() => useBagStore.setState({ found: [], inUse: [], isOpen: false, portraits: {} }));
+  beforeEach(() => useBagStore.setState({ found: [], inUse: [], portraits: {} }));
 
   it('uses something as soon as it is found', () => {
     bag().collect('lamp');
     expect(bag().found).toEqual(['lamp']);
-    expect(isUsing('lamp')).toBe(true);
+    expect(isUsing('light')).toBe(true);
   });
 
   it('holds only one of each, and leaves it put away if found again', () => {
@@ -25,16 +25,17 @@ describe('the bag', () => {
     bag().toggle('lamp');
     bag().collect('lamp');
     expect(bag().found).toEqual(['lamp']);
-    expect(isUsing('lamp')).toBe(false);
+    expect(isUsing('light')).toBe(false);
   });
 
   it('puts things away and takes them out again', () => {
-    bag().collect('bells');
+    bag().collect('seed');
     bag().collect('scarf');
-    bag().toggle('bells');
+    bag().toggle('seed');
     expect(bag().inUse).toEqual(['scarf']);
-    bag().toggle('bells');
-    expect(isUsing('bells')).toBe(true);
+    expect(isUsing('drift')).toBe(false);
+    bag().toggle('seed');
+    expect(isUsing('drift')).toBe(true);
   });
 
   it('cannot use what has not been found', () => {
@@ -42,17 +43,33 @@ describe('the bag', () => {
     expect(bag().inUse).toEqual([]);
   });
 
+  it('puts up with items it does not know', () => {
+    bag().restore({ found: ['sword', 'lamp'], inUse: ['sword', 'lamp'] });
+    expect(isUsing('light')).toBe(true);
+    expect(isUsing('drift')).toBe(false);
+  });
+
   it('counts as an open panel, so the explorer stands still', () => {
     useInteractionStore.setState({ inspection: null });
     expect(isPanelOpen()).toBe(false);
-    bag().setOpen(true);
+    usePanelStore.getState().setOpen('bag');
     expect(isPanelOpen()).toBe(true);
+    usePanelStore.getState().setOpen(null);
+    expect(panels.all().map(({ id, key }) => [id, key.label])).toEqual([['journal', 'J'], ['bag', 'B']]);
   });
 });
 
 describe('the equipment', () => {
-  it.each(ITEM_IDS)('describes the %s and builds it low-poly', (item) => {
-    const { name, does, prompt, text } = EQUIPMENT[item];
+  it('is all there, each thing with its own world', () => {
+    expect(Object.fromEntries(items.all().map(({ id }) => [id, items.ownerOf(id)]))).toEqual({
+      lamp: 'forgotten-ruins', bells: 'red-frontier', scarf: 'frozen-outpost', compass: 'iron-district', seed: 'unknown-planet',
+    });
+    expect(items.get('bells').stepSound).toBe('bells');
+    expect(items.get('compass').effects).toEqual(['compass']);
+  });
+
+  it.each(items.all().map(({ id }) => id))('describes the %s and builds it low-poly', (item) => {
+    const { name, does, prompt, text } = items.get(item);
     for (const words of [name, does, prompt, ...text]) expect(words.trim()).not.toBe('');
     const gear = createGear(item);
     const corners = [gear.solid, gear.glow].reduce((sum, part) => sum + (part?.getAttribute('position').count ?? 0), 0);

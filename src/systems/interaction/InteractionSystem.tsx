@@ -12,19 +12,18 @@ import { cameraState } from '@/systems/camera/cameraState';
 import { usePlaceStore } from '@/systems/dimensions/placeStore';
 import { gameEvents } from '@/systems/extensions/events';
 import { input } from '@/systems/input/inputManager';
-import { useBagStore } from '@/systems/inventory/bagStore';
-import { useJournalStore } from '@/systems/journal/journalStore';
 import { usePhotoStore } from '@/systems/photography/photoStore';
 import { playerState } from '@/systems/player/playerState';
 import { hasControl, isPanelOpen } from '@/systems/session/control';
-import { closePanel, openBag, openJournal } from '@/systems/session/panels';
+import { closePanel, openPanel } from '@/systems/session/panels';
+import { panels, usePanelStore } from '@/systems/session/panelStore';
 import { releaseMouse } from '@/systems/session/pointerLock';
 import { useSessionStore } from '@/systems/session/sessionStore';
 import { chooseFocus } from './focus';
 import { interactionTargets, type InteractionTarget } from './interactionRegistry';
 import { useInteractionStore } from './interactionStore';
 
-/** Tracks what the explorer is facing, and handles E, J, B and Escape. */
+/** Tracks what the explorer is facing, and handles E, Escape and the keys of panels. */
 export function InteractionSystem() {
   const { world, rapier } = useRapier();
   const ray = useMemo(
@@ -51,15 +50,14 @@ export function InteractionSystem() {
     const session = useSessionStore.getState();
     const interact = input.consumePress('interact');
     const cancel = input.consumePress('cancel');
-    const journal = input.consumePress('journal');
-    const bag = input.consumePress('bag');
+    // Every key is read, so that none is left to act later.
+    const [asked] = panels.all().filter(({ key }) => input.consumeKey(key.code));
 
     if (isPanelOpen()) {
       // The hologram needs a deliberate choice, so E only closes plain panels.
       const reading = useInteractionStore.getState().inspection !== null;
-      const inJournal = useJournalStore.getState().isOpen;
-      const inBag = useBagStore.getState().isOpen;
-      if (cancel || (interact && reading) || (journal && inJournal) || (bag && inBag)) closePanel();
+      const again = asked !== undefined && asked.id === usePanelStore.getState().open;
+      if (cancel || (interact && reading) || again) closePanel();
       return null;
     }
     if (!hasControl()) {
@@ -72,12 +70,8 @@ export function InteractionSystem() {
       return null;
     }
 
-    if (journal) {
-      openJournal();
-      return null;
-    }
-    if (bag) {
-      openBag();
+    if (asked) {
+      openPanel(asked.id);
       return null;
     }
     // Through the camera, E takes a photo instead.

@@ -1,9 +1,10 @@
+import { itemHas } from '@/systems/inventory/equipment';
 import { useBagStore } from '@/systems/inventory/bagStore';
 import { compassDial } from '@/systems/inventory/compassDial';
 
 /** A brass dial in the corner, shown while the gate compass is in use. */
 export function Compass() {
-  const inUse = useBagStore((state) => state.inUse.includes('compass'));
+  const inUse = useBagStore((state) => state.inUse.some((id) => itemHas(id, 'compass')));
   if (!inUse) return null;
   return (
     <svg className="compass" viewBox="-50 -50 100 100" aria-hidden="true">

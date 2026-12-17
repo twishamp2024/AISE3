@@ -93,7 +93,7 @@ export function Player({ spawn, waterLevel }: PlayerProps) {
         speed: baseSpeed * wadingFactor(feet.y, waterLevel),
         // Read first, so a press made behind a panel is dropped, not saved up.
         jumpPressed: input.consumePress('jump') && active,
-        drifting: isUsing('seed'),
+        drifting: isUsing('drift'),
       },
       playerState.grounded,
       dt,

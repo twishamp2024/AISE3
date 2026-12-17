@@ -7,12 +7,13 @@ import { usePlaceStore } from '@/systems/dimensions/placeStore';
 import { gameEvents } from '@/systems/extensions/events';
 import { input } from '@/systems/input/inputManager';
 import { useInteractionStore } from '@/systems/interaction/interactionStore';
-import { isUsing, useBagStore } from '@/systems/inventory/bagStore';
-import { useJournalStore } from '@/systems/journal/journalStore';
+import { useBagStore } from '@/systems/inventory/bagStore';
+import { items } from '@/systems/inventory/equipment';
 import { playerState } from '@/systems/player/playerState';
 import { pullAt } from '@/systems/portals/journey';
 import { travelState } from '@/systems/portals/travelState';
 import { useTravelStore } from '@/systems/portals/travelStore';
+import { usePanelStore } from '@/systems/session/panelStore';
 import { useSessionStore } from '@/systems/session/sessionStore';
 import { surfaceAt } from './footing';
 import { soundEngine } from './soundEngine';
@@ -50,11 +51,8 @@ export function SoundDirector() {
       useInteractionStore.subscribe(({ inspection }, before) => {
         if ((inspection === null) !== (before.inspection === null)) soundEngine.play('page');
       }),
-      useJournalStore.subscribe(({ isOpen }, before) => {
-        if (isOpen !== before.isOpen) soundEngine.play('page');
-      }),
-      useBagStore.subscribe(({ isOpen }, before) => {
-        if (isOpen !== before.isOpen) soundEngine.play('page');
+      usePanelStore.subscribe(({ open }, before) => {
+        if (open !== before.open) soundEngine.play('page');
       }),
       gameEvents.on('photo:taken', () => soundEngine.play('shutter')),
       useTravelStore.subscribe(({ phase, selected }, before) => {
@@ -96,7 +94,12 @@ export function SoundDirector() {
     const stepped = footfalls !== feet.falls;
     feet.falls = footfalls;
     // Every other step, so running stays gentle on the ears.
-    if (stepped && footfalls % 2 === 0 && isUsing('bells')) soundEngine.play('bells');
+    if (stepped && footfalls % 2 === 0) {
+      for (const id of useBagStore.getState().inUse) {
+        const sound = items.has(id) && items.get(id).stepSound;
+        if (sound) soundEngine.play(sound);
+      }
+    }
 
     if (!grounded) {
       feet.airborne = true;

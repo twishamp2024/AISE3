@@ -17,6 +17,8 @@ const ACTION_BY_CODE = new Map<string, Action>(
 class InputManager {
   private readonly heldCodes = new Set<string>();
   private readonly pressed = new Set<Action>();
+  /** Keys that belong to panels, and whether each was just pressed. */
+  private readonly claimed = new Map<string, boolean>();
   private lookX = 0;
   private lookY = 0;
   private zoom = 0;
@@ -33,6 +35,7 @@ class InputManager {
   clear(): void {
     this.heldCodes.clear();
     this.pressed.clear();
+    for (const code of this.claimed.keys()) this.claimed.set(code, false);
     this.lookX = this.lookY = this.zoom = 0;
     this.clicked = false;
   }
@@ -44,6 +47,22 @@ class InputManager {
   /** True once per key press; the press is then spent. */
   consumePress(action: Action): boolean {
     return this.pressed.delete(action);
+  }
+
+  /** Sets a key aside, and returns a function that gives it back. Throws if it is in use. */
+  claimKey(code: string): () => void {
+    if (ACTION_BY_CODE.has(code) || this.claimed.has(code)) throw new Error(`The key "${code}" is already in use.`);
+    this.claimed.set(code, false);
+    return () => {
+      this.claimed.delete(code);
+    };
+  }
+
+  /** Like `consumePress`, for a claimed key. */
+  consumeKey(code: string): boolean {
+    const pressed = this.claimed.get(code) ?? false;
+    if (pressed) this.claimed.set(code, false);
+    return pressed;
   }
 
   /** Movement intent: x is right, z is forward. Not normalised. */
@@ -96,11 +115,15 @@ class InputManager {
   private readonly onKeyDown = (event: KeyboardEvent) => {
     const action = ACTION_BY_CODE.get(event.code);
     // Leave browser shortcuts such as Cmd+W and Ctrl+C alone.
-    if (!this.enabled || !action || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (!this.enabled || (!action && !this.claimed.has(event.code)) || event.metaKey || event.ctrlKey || event.altKey) return;
     // Let Space press a focused button, as it would on any page.
     if (event.target instanceof HTMLButtonElement && action === 'jump') return;
     event.preventDefault();
     if (event.repeat) return;
+    if (!action) {
+      this.claimed.set(event.code, true);
+      return;
+    }
     this.heldCodes.add(event.code);
     this.pressed.add(action);
   };

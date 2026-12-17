@@ -1,6 +1,7 @@
 import { createRandom, type Random } from '@/art/random';
 import type { Surface } from './footing';
 import type { Bus, Mixer } from './mixer';
+import { voices } from './sounds';
 import { pitchOf, pluckedString, type NoiseColor } from './waveforms';
 
 /*
@@ -23,7 +24,7 @@ export interface Strike {
 export const SOFTEST_START = 0.004;
 
 /** One sound's own level, position and echo. It tidies itself away afterwards. */
-class Strip {
+export class Strip {
   readonly context: BaseAudioContext;
   private readonly input: GainNode;
   private readonly nodes: AudioNode[];
@@ -128,11 +129,12 @@ function stringFor(context: BaseAudioContext, note: number): AudioBuffer {
   return buffer;
 }
 
-type Play = (strip: Strip, at: number, strike: { note: number; random: Random }) => void;
+export type PlayVoice = (strip: Strip, at: number, strike: { note: number; random: Random }) => void;
 
-const between = (random: Random, low: number, high: number) => low + random() * (high - low);
+export const between = (random: Random, low: number, high: number) => low + random() * (high - low);
 
-const VOICES = {
+/** Sounds used in more than one place. The rest live with their own world. */
+export const COMMON_VOICES: Record<string, PlayVoice> = {
   /** Struck glass. */
   chime: (strip, at, { note }) => {
     const frequency = pitchOf(note);
@@ -178,12 +180,6 @@ const VOICES = {
     strip.tone(at, { frequency, glide: frequency * 1.9, attack: 0.006, decay: 0.13 });
     strip.tone(at + 0.09, { frequency: frequency * 1.3, glide: frequency * 2.2, level: 0.35, decay: 0.1 });
   },
-  /** Thick ice settling. The sound bends downwards as it crosses a lake. */
-  ice: (strip, at, { random }) => {
-    const top = between(random, 900, 1700);
-    strip.tone(at, { frequency: top, glide: 150, attack: 0.015, decay: between(random, 0.5, 1) });
-    strip.tone(at + 0.05, { frequency: top * 0.66, glide: 110, level: 0.5, attack: 0.03, decay: 0.9 });
-  },
   /** Old wood or a hinge, moved a little by the wind. */
   creak: (strip, at, { random }) => {
     const home = between(random, 190, 280);
@@ -193,30 +189,12 @@ const VOICES = {
     });
     strip.tone(at + 0.1, { frequency: home * 2.9, glide: home * 3.3, level: 0.16, attack: 0.2, decay: 0.6 });
   },
-  /** Metal ringing somewhere far across the yard. */
-  clank: (strip, at, { random }) => {
-    const home = between(random, 150, 240);
-    [1, 2.32, 3.87, 5.21].forEach((ratio, index) =>
-      strip.tone(at, {
-        frequency: home * ratio, level: 0.6 / (1 + index), attack: 0.03, decay: 2.6 / (1 + index * 0.6),
-      }),
-    );
-  },
   /** Something large and gentle, calling a long way off. */
   longCall: (strip, at, { note, random }) => {
     const frequency = pitchOf(note);
     const answer = frequency * (random() < 0.5 ? 1.335 : 0.75);
     strip.tone(at, { frequency, glide: answer, attack: 0.7, decay: 2.6, vibrato: { rate: 4.2, depth: 5 } });
     strip.tone(at, { frequency: frequency * 2, glide: answer * 2, level: 0.2, attack: 0.9, decay: 2 });
-  },
-  /** Bubbles rising through something thick. */
-  bubbles: (strip, at, { random }) => {
-    let time = at;
-    for (let bubble = 3 + Math.floor(random() * 4); bubble > 0; bubble--) {
-      const frequency = between(random, 260, 620);
-      strip.tone(time, { frequency, glide: frequency * 2.1, attack: 0.02, decay: 0.16, level: between(random, 0.4, 1) });
-      time += between(random, 0.07, 0.24);
-    }
   },
   /** A lamp or a fire catching light. */
   spark: (strip, at, { random }) => {
@@ -245,12 +223,6 @@ const VOICES = {
     strip.hiss(at, { filter: 'bandpass', frequency: 2300, glide: 4200, q: 0.9, attack: 0.05, decay: 0.16, level: 0.5, from: random() });
     strip.hiss(at + 0.1, { filter: 'bandpass', frequency: 3600, glide: 1900, q: 0.9, attack: 0.04, decay: 0.2, level: 0.35, from: random() });
   },
-  /** One of three small bells on a rope, never quite the same twice. */
-  bells: (strip, at, { random }) => {
-    const frequency = pitchOf([86, 88, 93][Math.floor(random() * 3)]) * between(random, 0.995, 1.005);
-    strip.tone(at, { frequency, decay: 0.9, attack: 0.008, level: 0.7 });
-    strip.tone(at, { frequency: frequency * 2.4, decay: 0.35, attack: 0.006, level: 0.18 });
-  },
   /** A small camera: the leaf opens, then closes. */
   shutter: (strip, at, { random }) => {
     strip.hiss(at, { filter: 'bandpass', frequency: 2400, q: 1.6, attack: 0.006, decay: 0.05, level: 0.6, from: random() });
@@ -262,21 +234,12 @@ const VOICES = {
       strip.tone(at + index * 0.09, { frequency: pitchOf(note), level: 0.5, attack: 0.05, decay: 1.1 }),
     );
   },
-  /** Every stone in the circle awake at once. */
-  bloom: (strip, at) => {
-    [50, 57, 62, 65, 69, 74, 77].forEach((note, index) =>
-      strip.tone(at + 0.5 + index * 0.16, { frequency: pitchOf(note), level: 0.4, attack: 0.25, decay: 4.5 }),
-    );
-  },
-} satisfies Record<string, Play>;
+};
 
-export type VoiceName = keyof typeof VOICES;
-
-export const VOICE_NAMES = Object.keys(VOICES) as VoiceName[];
-
-export function playVoice(mixer: Mixer, bus: Bus, voice: VoiceName, strike: Strike): void {
-  const play: Play = VOICES[voice];
-  play(new Strip(mixer, bus, strike), strike.at, { note: strike.note ?? 69, random: strike.random });
+/** Does nothing if there is no such voice, so a missing sound is only silence. */
+export function playVoice(mixer: Mixer, bus: Bus, voice: string, strike: Strike): void {
+  if (!voices.has(voice)) return;
+  voices.get(voice).play(new Strip(mixer, bus, strike), strike.at, { note: strike.note ?? 69, random: strike.random });
 }
 
 interface Tread {

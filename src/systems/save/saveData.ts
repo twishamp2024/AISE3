@@ -1,7 +1,6 @@
 import { HOME, isPlaceId, places, type PlaceId } from '@/systems/dimensions/catalogue';
 import type { Pose } from '@/systems/dimensions/place';
 import type { BagContents } from '@/systems/inventory/bagStore';
-import { isItemId } from '@/systems/inventory/equipment';
 import type { JournalEntry } from '@/systems/journal/journalStore';
 
 /**
@@ -33,10 +32,13 @@ function isEntry(value: unknown): value is JournalEntry {
   return isText(id) && isPlaceId(place) && isText(title) && Array.isArray(text) && text.every(isText);
 }
 
-/** Anything in use must also have been found. */
+/**
+ * Anything in use must also have been found. Items the game does not know are
+ * kept, because their world may only have failed to download this time.
+ */
 function readBag(value: unknown): BagContents {
   const { found, inUse } = (value ?? {}) as Partial<Record<keyof BagContents, unknown>>;
-  const kept = Array.isArray(found) ? [...new Set(found.filter(isItemId))] : [];
+  const kept = Array.isArray(found) ? [...new Set(found.filter(isText))] : [];
   return { found: kept, inUse: Array.isArray(inUse) ? kept.filter((item) => inUse.includes(item)) : [] };
 }
 

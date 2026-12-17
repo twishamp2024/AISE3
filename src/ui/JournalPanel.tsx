@@ -9,11 +9,6 @@ import { JournalPhoto, JournalPhotos } from './JournalPhotos';
 
 /** Everything the explorer has looked at closely or photographed, one page per world. */
 export function JournalPanel() {
-  const isOpen = useJournalStore((state) => state.isOpen);
-  return isOpen ? <Journal /> : null;
-}
-
-function Journal() {
   const entries = useJournalStore((state) => state.entries);
   const visited = usePlaceStore((state) => state.visited);
   const current = usePlaceStore((state) => state.current);

@@ -3,9 +3,9 @@ import { DirectionalLight, HemisphereLight, Mesh, PerspectiveCamera, Scene, Sphe
 import { facetMaterial, radiantMaterial } from '@/art/materials';
 import { PALETTE } from '@/art/palette';
 import { FrameOrder } from '@/config/frameOrder';
+import { usePanelStore } from '@/systems/session/panelStore';
 import { useBagStore } from './bagStore';
-import type { ItemId } from './equipment';
-import { createGear } from './gearGeometry';
+import { createGear, items, type ItemId } from './equipment';
 
 const SIZE = 240;
 const FOV = 24;
@@ -43,9 +43,9 @@ function draw(gl: WebGLRenderer, item: ItemId): string | null {
 /** Draws pictures for the bag from the real models, one a frame, when it is opened. */
 export function Portraits() {
   useFrame(({ gl }) => {
-    const { isOpen, found, portraits, setPortrait } = useBagStore.getState();
-    if (!isOpen) return;
-    const missing = found.find((item) => portraits[item] === undefined);
+    const { found, portraits, setPortrait } = useBagStore.getState();
+    if (usePanelStore.getState().open !== 'bag') return;
+    const missing = found.find((item) => items.has(item) && portraits[item] === undefined);
     if (missing) setPortrait(missing, draw(gl, missing) ?? '');
   }, FrameOrder.photography);
   return null;

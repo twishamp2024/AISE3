@@ -6,18 +6,10 @@ import { PALETTE } from '@/art/palette';
 import { hashPoint } from '@/art/random';
 import { useDisposable } from '@/art/useDisposable';
 import { ColliderGroup } from '@/config/collisionGroups';
-import { RING_WORLDS, type RingWorld } from '@/systems/dimensions/catalogue';
+import { RING_WORLDS } from '@/systems/dimensions/catalogue';
+import { displays } from '@/systems/portals/displays';
 import { Blocks, type Block } from '@/world/shared/Blocks';
 import { PLATFORM_RADIUS, PORTAL_DISTANCE, portalAngle } from './layout';
-
-/** The ground each world has sent through its portal. */
-const GROUNDS: Record<RingWorld, readonly [string, string]> = {
-  'forgotten-ruins': [PALETTE.jungle, PALETTE.jungleLight],
-  'red-frontier': [PALETTE.rust, PALETTE.rustLight],
-  'frozen-outpost': [PALETTE.snowField, PALETTE.snowBlue],
-  'iron-district': [PALETTE.yard, PALETTE.yardDark],
-  'unknown-planet': [PALETTE.alienSoil, PALETTE.alienSoilLight],
-};
 
 const SPILL_RADIUS = 7;
 const SIDES = 50;
@@ -31,7 +23,8 @@ function platformColor({ center: { x, y, z }, normal }: FacetInfo): Color {
     const along = x * Math.sin(angle) - z * Math.cos(angle);
     const across = Math.abs(x * Math.cos(angle) + z * Math.sin(angle));
     const toPortal = Math.hypot(along - PORTAL_DISTANCE, across);
-    if (toPortal < SPILL_RADIUS + patch * 1.1) return new Color(GROUNDS[id][patch > 0.1 ? 1 : 0]);
+    const ground = displays.has(id) && displays.get(id).nexus?.ground;
+    if (ground && toPortal < SPILL_RADIUS + patch * 1.1) return new Color(ground[patch > 0.1 ? 1 : 0]);
     if (along > 3 && across < 1.15) return new Color(PALETTE.nexusPath);
   }
   return new Color(patch > 0.1 ? PALETTE.nexusTile : PALETTE.nexusTileDark);

@@ -1,12 +1,11 @@
 import { lazy, Suspense, type ComponentType } from 'react';
 import { ArrivalCaption } from '@/ui/ArrivalCaption';
-import { BagPanel } from '@/ui/BagPanel';
 import { Hud } from '@/ui/Hud';
 import { InspectionPanel } from '@/ui/InspectionPanel';
-import { JournalPanel } from '@/ui/JournalPanel';
 import { PauseScreen } from '@/ui/PauseScreen';
 import { TitleScreen } from '@/ui/TitleScreen';
 import { TravelPanel } from '@/ui/TravelPanel';
+import { panels, usePanelStore } from '@/systems/session/panelStore';
 import { useSessionStore } from '@/systems/session/sessionStore';
 
 const GameCanvas = lazy<ComponentType>(() =>
@@ -18,6 +17,8 @@ const GameCanvas = lazy<ComponentType>(() =>
 
 export function App() {
   const phase = useSessionStore((state) => state.phase);
+  const open = usePanelStore((state) => state.open);
+  const Panel = open !== null && panels.has(open) && panels.get(open).Panel;
 
   return (
     <>
@@ -31,8 +32,7 @@ export function App() {
       {phase === 'exploring' && <Hud />}
       <ArrivalCaption />
       <InspectionPanel />
-      <JournalPanel />
-      <BagPanel />
+      {Panel && <Panel />}
       <TravelPanel />
     </>
   );

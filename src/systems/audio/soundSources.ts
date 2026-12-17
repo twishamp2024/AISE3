@@ -1,9 +1,9 @@
 import type { Vector3 } from 'three';
-import type { LoopName } from './loops';
 
 /** An object in the world that makes a steady sound. */
 export interface SoundSourceState {
-  loop: LoopName;
+  /** The id of a registered loop. */
+  loop: string;
   position: Vector3;
   active: boolean;
   level: number;

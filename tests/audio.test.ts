@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createRandom } from '@/art/random';
 import { PLAYER } from '@/config/player';
 import { surfaceAt, type Footing } from '@/systems/audio/footing';
-import { LOOP_NAMES, makeLoop } from '@/systems/audio/loops';
+import { makeLoop } from '@/systems/audio/loops';
+import { loops, voices } from '@/systems/audio/sounds';
 import { gainFor, parseSettings } from '@/systems/audio/soundStore';
 import { echoTail, noise, normalise, pitchOf, pluckedString, seamless } from '@/systems/audio/waveforms';
 import { ExplorerAnimation } from '@/systems/player/explorerAnimation';
@@ -61,7 +62,7 @@ describe('sound made from numbers', () => {
   });
 
   it('makes every loop finite, repeatable and equally loud', () => {
-    for (const name of LOOP_NAMES) {
+    for (const { id: name } of loops.all()) {
       const loop = makeLoop(name, 8000, createRandom(6));
       expect(loop.every(Number.isFinite), name).toBe(true);
       expect(loudest(loop), name).toBeCloseTo(0.8);
@@ -88,6 +89,10 @@ describe('soundscapes', () => {
       expect(longest).toBeGreaterThan(shortest * 1.8);
     }
     expect(SOUNDSCAPE.pad.hold).toBeGreaterThan(10);
+  });
+
+  it.each(Object.entries(places))('%s only calls on sounds that exist', (_, { SOUNDSCAPE }) => {
+    for (const { voice } of SOUNDSCAPE.calls) expect(voices.has(voice), voice).toBe(true);
   });
 
   it.each(Object.entries(places))('%s has no harsh chords', (_, { SOUNDSCAPE }) => {

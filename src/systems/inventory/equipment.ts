@@ -1,13 +1,37 @@
+import type { ComponentType } from 'react';
+import type { BufferGeometry } from 'three';
+import { Registry, type Registrable } from '@/systems/extensions/registry';
+
 /*
  * The few useful things left behind in the worlds. Nothing here is needed to go
  * anywhere, so there is no order to them and no count of what is still out there.
  */
 
-export const ITEM_IDS = ['lamp', 'bells', 'scarf', 'compass', 'seed'] as const;
+/** Any item. One from a world that is missing may not be registered. */
+export type ItemId = string;
 
-export type ItemId = (typeof ITEM_IDS)[number];
+/**
+ * What an item can do while it is in use.
+ * - `light`: lights the way around the explorer.
+ * - `drift`: slows a fall.
+ * - `compass`: shows a dial that points to the nearest portal.
+ */
+export type ItemEffect = 'light' | 'drift' | 'compass';
 
-export interface ItemInfo {
+export interface GearGeometry {
+  solid: BufferGeometry;
+  /** Parts that shine whatever the light. */
+  glow?: BufferGeometry;
+}
+
+/** How the explorer is moving, smoothed. Read it in the frame loop. */
+export interface WornMotion {
+  speed: number;
+  /** Speed downwards. */
+  fall: number;
+}
+
+export interface ItemRegistration extends Registrable {
   name: string;
   /** One line for the bag. */
   does: string;
@@ -15,54 +39,34 @@ export interface ItemInfo {
   prompt: string;
   /** Read on finding it. One entry per paragraph. */
   text: readonly string[];
+  /**
+   * The same shape lies in the world, is worn and is drawn in the bag. Hanging
+   * things hang from their origin.
+   */
+  model: () => GearGeometry;
+  /**
+   * How it looks in use. Positions are relative to the explorer's hips: the
+   * face looks down -Z and the pack is on +Z.
+   */
+  Worn?: ComponentType<{ motion: WornMotion }>;
+  effects?: readonly ItemEffect[];
+  /** A voice to play on every other step. */
+  stepSound?: string;
 }
 
-export const EQUIPMENT: Record<ItemId, ItemInfo> = {
-  lamp: {
-    name: 'Traveller’s lamp',
-    does: 'Lights the way around you.',
-    prompt: 'Pick up the lamp',
-    text: [
-      'A small brass lamp, left on a fallen stone where the daylight reaches it. The glass has been wiped clean.',
-      'A scrap of cloth is tied to the handle: “For whoever comes next. Leave it burning as long as you like.”',
-    ],
-  },
-  bells: {
-    name: 'Trail bells',
-    does: 'Ring softly as you walk.',
-    prompt: 'Take down the bells',
-    text: [
-      'Three brass bells on a loop of rope, hung where the wind cannot reach them.',
-      'Each has a word scratched inside the rim. One says “road”, one says “company”, and the last one only says “nice”.',
-    ],
-  },
-  scarf: {
-    name: 'Long scarf',
-    does: 'Keeps you warm. It does nothing else.',
-    prompt: 'Try on the scarf',
-    text: [
-      'Red and white wool, and far too long for anybody. Whoever knitted it was enjoying themselves.',
-      'A paper label is pinned to one end: “Spare. Please take.”',
-    ],
-  },
-  compass: {
-    name: 'Gate compass',
-    does: 'Points to the nearest portal.',
-    prompt: 'Pick up the compass',
-    text: [
-      'A brass compass that takes no interest in north. The needle swings round and settles on the portal you came in by.',
-      'Engraved on the back: “So that nobody has to worry about the way home.”',
-    ],
-  },
-  seed: {
-    name: 'Drifting seed',
-    does: 'Lets you float gently down.',
-    prompt: 'Reach for the seed',
-    text: [
-      'A seed as light as a breath, hanging in the air at the top of the stair. It leans towards you as you come closer.',
-      'When you take hold of the stalk, your boots hardly seem to touch the stone.',
-    ],
-  },
-};
+export const items = new Registry<ItemRegistration>('item');
 
-export const isItemId = (value: unknown): value is ItemId => (ITEM_IDS as readonly unknown[]).includes(value);
+export const itemHas = (id: ItemId, effect: ItemEffect) =>
+  items.has(id) && (items.get(id).effects?.includes(effect) ?? false);
+
+/** For `useDisposable`, which frees everything a thing is made of. */
+export function createGear(item: ItemId): GearGeometry & { dispose(): void } {
+  const gear = items.get(item).model();
+  return {
+    ...gear,
+    dispose: () => {
+      gear.solid.dispose();
+      gear.glow?.dispose();
+    },
+  };
+}

@@ -1,3 +1,4 @@
+import { loadOfficialContent } from '@/systems/extensions/official';
 import { useBagStore } from '@/systems/inventory/bagStore';
 import { useJournalStore } from '@/systems/journal/journalStore';
 import { loadPhotos } from '@/systems/photography/photoLibrary';
@@ -36,7 +37,7 @@ export async function startGame(): Promise<void> {
   }
 
   try {
-    const definition = await loadPlace(id);
+    const [definition] = await Promise.all([loadPlace(id), loadOfficialContent()]);
     if (save) {
       usePlaceStore.getState().restoreVisited(save.visited);
       useJournalStore.getState().restore(save.journal);

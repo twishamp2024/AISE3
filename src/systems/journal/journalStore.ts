@@ -15,10 +15,8 @@ interface JournalState {
   entries: readonly JournalEntry[];
   /** The last thing looked at, if that was the first time. */
   justAdded: JournalEntry | null;
-  isOpen: boolean;
   record: (entry: JournalEntry) => void;
   restore: (entries: readonly JournalEntry[]) => void;
-  setOpen: (isOpen: boolean) => void;
 }
 
 /** An object that changes, like the floating core, gets a page per title. */
@@ -34,12 +32,10 @@ export function withEntry(entries: readonly JournalEntry[], entry: JournalEntry)
 export const useJournalStore = create<JournalState>((set) => ({
   entries: [],
   justAdded: null,
-  isOpen: false,
   record: (entry) =>
     set(({ entries }) => {
       const next = withEntry(entries, entry);
       return { entries: next, justAdded: next.length > entries.length ? entry : null };
     }),
   restore: (entries) => set({ entries }),
-  setOpen: (isOpen) => set({ isOpen }),
 }));

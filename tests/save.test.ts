@@ -61,9 +61,9 @@ describe('parseSave', () => {
     expect(parseSave(older)?.bag).toEqual({ found: [], inUse: [] });
   });
 
-  it('keeps what it knows from a damaged bag, and uses only what was found', () => {
+  it('keeps what it can from a damaged bag, and uses only what was found', () => {
     const bag = { found: ['lamp', 'sword', 'lamp', 4], inUse: ['lamp', 'seed'] };
-    expect(parseSave({ ...good, bag })?.bag).toEqual({ found: ['lamp'], inUse: ['lamp'] });
+    expect(parseSave({ ...good, bag })?.bag).toEqual({ found: ['lamp', 'sword'], inUse: ['lamp'] });
     for (const broken of [null, 'bag', { found: 'lamp' }, { inUse: ['lamp'] }]) {
       expect(parseSave({ ...good, bag: broken })?.bag).toEqual({ found: [], inUse: [] });
     }
