@@ -1,0 +1,56 @@
+import {
+  check, dictionary, list, object, oneOf, optional, pattern, text, withDefault, type Format, type Infer, type Result,
+} from './format';
+import { PERMISSION_NAMES } from './permissions';
+import { API_VERSION, isRange, isVersion, satisfies } from './version';
+
+export const MANIFEST_FILE = 'mod.json';
+
+/** The name of one thing, unique within its mod. Permanent, as saved games refer to it. */
+export const localName = pattern(
+  /^(?=.{1,40}$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/, 'must be lower-case letters, numbers and single hyphens, up to 40',
+);
+
+const satisfying = (test: (value: string) => boolean, rule: string): Format<string> => ({
+  read: (value, where, report) => {
+    if (typeof value === 'string' && test(value)) return value;
+    report(where, rule);
+    return undefined as never;
+  },
+});
+
+const version = satisfying(isVersion, 'must be three numbers, such as "1.0.0".');
+const versionRange = satisfying(isRange, 'must be a range of versions, such as "^1.0.0".');
+
+/** Always inside the mod: there is no way to write one that climbs out of it. */
+const file = pattern(/^(?=.{1,100}$)(?:[a-z0-9_-]+\/){0,4}[a-z0-9_-]+\.json$/i, 'must be a path such as "worlds/orchard.json"');
+const files = (most: number) => withDefault(list(file, 0, most), []);
+
+const MANIFEST = object({
+  id: localName,
+  name: text(50),
+  version,
+  /** Versions of the modding API that this was written for. */
+  api: versionRange,
+  description: text(300),
+  author: optional(text(60)),
+  permissions: withDefault(list(oneOf(PERMISSION_NAMES), 0, PERMISSION_NAMES.length), []),
+  /** Mods that must be present too, and which versions of them will do. */
+  dependencies: withDefault(dictionary(localName, versionRange, 20), new Map()),
+  content: object({ worlds: files(8), items: files(24), sounds: files(8) }),
+});
+
+export type ModManifest = Infer<typeof MANIFEST>;
+
+/** Reads `mod.json`. A mod made for another version of the game is told so first. */
+export function checkManifest(value: unknown): Result<ModManifest> {
+  // Looked at alone, because a newer format may have fields this game does not know.
+  const api = typeof value === 'object' && value !== null && 'api' in value ? value.api : undefined;
+  if (typeof api === 'string' && isRange(api) && !satisfies(API_VERSION, api)) {
+    return { ok: false, problems: [{
+      where: `${MANIFEST_FILE}.api`,
+      message: `needs version ${api} of the modding API, but this game has ${API_VERSION}.`,
+    }] };
+  }
+  return check(MANIFEST, value, MANIFEST_FILE);
+}

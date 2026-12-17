@@ -168,6 +168,7 @@ src/
     audio/        Sound made in code: the mixer, each kind of sound, footsteps, settings
     save/         Autosave to IndexedDB
   base/         What every world shares: the journal and bag panels, and common sounds
+  modding/      Reads mods, which are JSON, and builds worlds, items and sounds from them
   ui/           Title, HUD, viewfinder, travel, inspection, journal and bag panels, pause
                 screen
   world/
@@ -294,7 +295,8 @@ so it is freed when the player leaves. Leave `SAVE_VERSION` alone: raising it ma
 the game ignore everybody's saved progress.
 
 [docs/architecture.md](docs/architecture.md) explains how extensions work and what
-is planned for mods.
+is planned for mods. [docs/modding-api.md](docs/modding-api.md) describes the format of a
+mod. Players cannot install mods yet.
 
 ## Decisions and trade-offs
 

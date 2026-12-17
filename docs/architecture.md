@@ -3,7 +3,7 @@
 The game is becoming a platform: developers add content without editing the engine,
 and players will install mods. This page says what exists, what is planned, and why.
 
-Milestones 1 and 2 are built. **Players cannot install mods yet.**
+Milestones 1 to 3 are built. **Players cannot install mods yet.**
 
 ## What exists
 
@@ -103,7 +103,35 @@ stops the others.
 | `item:found` | `item`, `place` |
 | `photo:taken` | `place` |
 
-### Limits today
+## Mods as data
+
+Everything is in `src/modding/`. **Nothing in the game uses it yet:** the loader comes next.
+[modding-api.md](modding-api.md) is the reference for authors.
+
+| File | What it does |
+| --- | --- |
+| `version.ts` | The version of the API, and which versions a range allows |
+| `format.ts` | The pieces that formats are made of. Each checks a value and explains what is wrong |
+| `manifest.ts`, `formats/` | What each file may contain, and every limit |
+| `permissions.ts` | What a mod can ask for, and the gate that holds it to that |
+| `modPackage.ts` | Reads a whole mod, then checks what is only wrong together |
+| `modExtension.ts` | Makes a mod into an ordinary extension |
+| `build/` | Builds worlds, models, items and sounds from the data |
+
+1. `readMod` takes parsed JSON. Nothing is used until a format has read it, and a fresh
+   copy is all that leaves. It must run after the game's own content has loaded.
+2. Names become full ids, such as `quiet-orchard:pear`.
+3. `modExtension` gives an extension for the usual host, so mods start, fail and stop as
+   the game's own content does.
+4. Its context goes through `limitContext`, which refuses anything without permission, or
+   without the mod's id in front. `readMod` has already checked both. The gate is there in
+   case it missed something.
+
+To add a field, put it in the format with a limit, use it in `build/`, describe it in the
+reference, and raise the middle number of `API_VERSION`.
+
+## Limits today
+
 
 - Descriptions, portal holograms and the photo viewfinder belong to the engine, and are not
   registered panels.
@@ -111,6 +139,9 @@ stops the others.
   it. Nothing does this yet, but the Mod Manager will.
 - The host is **not** a security boundary. Extensions are trusted code that ships
   with the game. Never load anything from players through it.
+- A mod's items and journal entries go in the main save for now. Giving each mod its own
+  comes with the loader.
+- The five gates in the Nexus do not lead to mods' worlds. Every other portal does.
 - Stopping the extension that owns the current place does not move the explorer out.
 
 ## Decisions
@@ -148,8 +179,8 @@ registered again.
 | --- | --- | --- |
 | 1 | Foundation: registries, ownership, lifecycle, events | Done |
 | 2 | Move items, panels, sounds, emblems and Nexus displays over | Done |
-| 3 | Extension API: data formats, permissions, versions | Next |
-| 4 | Mod loader and sandbox: manifests, dependencies, load order, failures | Planned |
+| 3 | Extension API: data formats, permissions, versions | Done |
+| 4 | Mod loader and sandbox: manifests, dependencies, load order, failures | Next |
 | 5 | Example mods: a new dimension, and a content mod | Planned |
 | 6 | Mod Manager | Planned |
 | 7 | Hardening: hostile and crashing mods, limits, other browsers | Planned |

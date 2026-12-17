@@ -1,0 +1,275 @@
+# Modding API reference
+
+Version **0.1.0**. A preview: **players cannot install mods yet**, and formats may still
+change. It becomes 1.0.0 when they can.
+
+A mod is a folder of JSON files. It describes worlds, things and sounds, and the game
+builds them. There is no code in a mod, so it cannot read saves, use the network or
+change the game's own worlds. Every shape is faceted, so everything looks like it belongs.
+
+The example on this page is a complete mod. The game's tests read it from here.
+
+## `mod.json`
+
+```json mod.json
+{
+  "id": "quiet-orchard",
+  "name": "The Quiet Orchard",
+  "version": "1.0.0",
+  "api": "^0.1.0",
+  "description": "A small island of fruit trees, and something left behind in them.",
+  "author": "A gardener",
+  "permissions": ["worlds", "items", "sounds"],
+  "content": {
+    "worlds": ["worlds/orchard.json"],
+    "items": ["items/pear.json"],
+    "sounds": ["sounds/orchard.json"]
+  }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Lower-case letters, numbers and hyphens. **Never change it:** saved games use it |
+| `version` | Three numbers |
+| `api` | The versions of this API it works with |
+| `permissions` | What it asks the player for |
+| `dependencies` | Other mods it needs, such as `{ "stone-set": "^1.2.0" }` |
+| `content` | Its files. Anything not listed is ignored |
+
+### Permissions
+
+| Permission | The player is told |
+| --- | --- |
+| `worlds` | Add worlds: new places that portals can take you to |
+| `items` | Add things for your bag: things to find, carry and use |
+| `sounds` | Add sounds: sounds for its own worlds and things |
+
+Ask for exactly what you use. Asking for too little or too much is an error.
+
+### Versions
+
+| Range | Allows |
+| --- | --- |
+| `1.2.0` | Only that one |
+| `~1.2.0` | 1.2.0 or later, below 1.3.0 |
+| `^1.2.0` | 1.2.0 or later, below 2.0.0 |
+| `^0.1.0` | 0.1.0 or later, below 0.2.0: anything may change before 1.0.0 |
+| `>=1.2.0` | 1.2.0 or later |
+| `*` | Any |
+
+Use `^` with the version you wrote for.
+
+## Names
+
+Give each world, item and sound a short `id`, such as `pear`. The game calls it
+`quiet-orchard:pear`, so mods never clash with each other or with the game.
+
+To use something, write its short name. Your own things are found first, then the game's.
+For something in another mod, list it in `dependencies` and write `other-mod:name`.
+
+A mod cannot leave the game's own finds, such as the lamp, in its worlds.
+
+## Worlds
+
+Positions are in metres from the middle of the world. North is `-z`, and east is `+x`.
+Angles are in degrees.
+
+```json worlds/orchard.json
+{
+  "id": "orchard",
+  "name": "The Quiet Orchard",
+  "description": "Pear trees, and the sea on every side.",
+  "accent": "#f2c14e",
+  "radius": 30,
+  "ground": {
+    "height": 1.5,
+    "rolling": { "height": 0.5, "width": 28 },
+    "hills": [{ "at": [-12, -14], "radius": 11, "height": 3.5 }],
+    "flats": [{ "at": [9, -8], "radius": 4, "height": 1.8 }],
+    "colors": {
+      "main": "grass", "patches": "grassLight", "path": "path", "cliff": "cliff", "shore": "sand"
+    }
+  },
+  "water": { "level": 0 },
+  "paths": [[[0, 15], [2, 6], [8, -4]], [[2, 6], [-8, -6]]],
+  "portal": { "at": [0, 18], "facing": 180 },
+
+  "sky": { "top": "skyTop", "middle": "skyMiddle", "horizon": "skyHorizon" },
+  "bodies": [{ "toward": 20, "up": 24, "radius": 22, "light": "moon", "shade": "moonShade" }],
+  "haze": { "color": "haze", "near": 55, "far": 320 },
+  "sun": { "color": "sunlight", "strength": 2.7 },
+  "soft": { "sky": "skylight", "ground": "groundlight", "strength": 2.4 },
+  "clouds": { "light": "cloud", "shade": "cloudShade" },
+  "motes": { "color": "petalWhite", "drift": [0.4, -0.15, 0.1] },
+  "horizon": {
+    "shape": "peak", "height": [20, 45], "light": "mountain", "shade": "mountainShade", "cap": "snow"
+  },
+
+  "models": {
+    "pear-tree": [
+      { "shape": "column", "size": [0.4, 1.8, 0.4], "taper": 0.7, "wear": 0.1, "color": "trunk" },
+      {
+        "shape": "rock", "size": [2.6, 2.2, 2.6], "at": [0, 1.5, 0], "wear": 0.08,
+        "color": ["leafLight", "leaf", "grassDeep"]
+      },
+      { "shape": "crystal", "size": [0.18, 0.26, 0.18], "at": [0.9, 1.6, 0.6], "color": "petalGold", "solid": false },
+      { "shape": "crystal", "size": [0.18, 0.26, 0.18], "at": [-0.7, 1.5, 0.9], "color": "petalGold", "solid": false }
+    ],
+    "press": [
+      { "shape": "block", "size": [2, 0.4, 1.4], "color": "woodDark" },
+      { "shape": "column", "size": [1.1, 0.8, 1.1], "at": [0, 0.4, 0], "sides": 9, "color": "wood" },
+      { "shape": "block", "size": [0.2, 2.2, 0.2], "at": [-0.8, 0.4, 0], "color": "wood" },
+      { "shape": "block", "size": [0.2, 2.2, 0.2], "at": [0.8, 0.4, 0], "color": "wood" },
+      { "shape": "block", "size": [2, 0.22, 0.3], "at": [0, 2.5, 0], "color": "woodDark" },
+      { "shape": "ring", "size": [0.5, 0.5, 0.08], "at": [0, 2.75, 0], "color": "brass" }
+    ]
+  },
+  "objects": [
+    {
+      "model": "press", "at": [9, -8], "turn": 35,
+      "read": {
+        "id": "press", "prompt": "Look at the press", "title": "The cider press",
+        "text": ["The boards are still sweet. Somebody has oiled the screw, not long ago."]
+      },
+      "hum": { "loop": "hive", "level": 0.12, "reach": 9 }
+    }
+  ],
+  "plants": [
+    { "what": "pear-tree", "count": 26, "size": [0.85, 1.3], "spacing": 4, "solid": true },
+    { "what": "rock", "count": 12, "size": [0.3, 0.9], "spacing": 3 },
+    { "what": "grass", "count": 240, "size": [0.7, 1.4] },
+    { "what": "flower", "colors": ["petalWhite"], "count": 60, "near": { "at": [-8, -6], "radius": 10 } }
+  ],
+  "finds": [{ "item": "pear", "at": [-10, -10], "above": 0.12, "turn": 30 }],
+  "emblem": [
+    { "shape": "column", "size": [0.08, 0.26, 0.08], "color": "trunk" },
+    { "shape": "rock", "size": [0.42, 0.36, 0.42], "at": [0, 0.2, 0], "color": "leaf" }
+  ],
+
+  "sound": {
+    "air": [{ "noise": "pink", "pitch": 420, "level": 0.16, "gusts": { "depth": 0.7, "seconds": 16 } }],
+    "chords": [[48, 55, 60, 64], [45, 52, 57, 64], [53, 60, 65, 69]],
+    "calls": [
+      { "voice": "songbird", "every": [6, 16], "level": 0.05 },
+      { "voice": "pear-bell", "every": [9, 24], "level": 0.08, "echo": 0.6, "notes": [72, 76, 79, 84] }
+    ],
+    "ground": "grass",
+    "built": "wood"
+  }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `radius` | How far explorers can walk from the middle: 15 to 45 |
+| `revision` | Raise it when the world changes shape, so nobody resumes inside a new wall |
+| `ground.hills`, `ground.flats` | Rises and hollows, and level places to build on |
+| `ground.ridge` | Height of the cliffs around the edge. Leave it out for a shore, which needs `water` |
+| `portal` | The way in and out. `facing` 0 looks south, and 90 looks east |
+| `sky`, `haze`, `sun`, `soft` | Light and air. `soft` is the light in the shadows |
+| `clouds`, `motes`, `bodies`, `horizon` | Optional: clouds, specks in the air, planets, and far-off land |
+| `models` | Shapes used by this world |
+| `objects` | One model in one place. `read` makes it something to look at, and the journal keeps it |
+| `plants` | Many of one thing, placed at random and clear of paths, objects and the portal. Your own models need `"solid": true` to be bumped into |
+| `lanterns` | Up to four that can be lit, such as `{ "id": "porch", "at": [3, 4], "above": 2.2 }` |
+| `finds` | Your items, waiting to be found |
+| `emblem` | A tiny model above portals that lead here. It takes the colour of `accent` |
+
+**Heights are measured from the ground**, so `above` is 0 for something standing on it.
+
+**Plants from the game:** `pine`, `broadleaf`, `palm`, `cactus`, `giant-cap`, `bush`,
+`rock`, `grass`, `flower`.
+
+**Surfaces** for `ground` and `built`: `grass`, `sand`, `snow`, `ice`, `stone`, `wood`,
+`gravel`, `moss`.
+
+## Models
+
+A model is a list of up to 60 parts.
+
+| Field | Meaning |
+| --- | --- |
+| `shape` | `block`, `column`, `cone`, `crystal`, `rock` or `ring` |
+| `size` | Width, height and depth |
+| `at` | The middle of its base |
+| `turn` | Turns about x, y and z |
+| `color` | One colour, or `[top, side, underside]` |
+| `sides` | 3 to 12, for a column or cone |
+| `taper` | Width of the top as a share of the base, for a block or column |
+| `wear` | How rough it is, from 0 to 0.4 |
+| `glows` | Shines in the dark |
+| `solid` | `false` lets explorers walk through it. Rings are never solid |
+
+**Colours** are names from the game's [palette](../src/art/palette.ts), which suit it
+best, or `"#rrggbb"`.
+
+## Items
+
+```json items/pear.json
+{
+  "id": "pear",
+  "name": "Brass pear",
+  "does": "Chimes softly as you walk.",
+  "prompt": "Pick up the pear",
+  "text": ["A pear made of brass, as heavy as a real one. It rings when you turn it over."],
+  "model": [
+    { "shape": "rock", "size": [0.16, 0.16, 0.16], "at": [0, -0.24, 0], "color": "brass" },
+    { "shape": "cone", "size": [0.1, 0.12, 0.1], "at": [0, -0.12, 0], "color": "brass" },
+    { "shape": "column", "size": [0.015, 0.05, 0.015], "at": [0, -0.03, 0], "sides": 4, "color": "trunk" }
+  ],
+  "worn": { "at": [0.25, 0.28, 0.2], "swings": true },
+  "stepSound": "pear-bell"
+}
+```
+
+`worn.at` is measured from the explorer's hips: `x` is to their right, `y` is up, and the
+pack is on `+z`. Something that hangs should hang down from its origin, as this one does.
+
+`effects` can include `light`, `drift` (float gently down) and `compass`.
+
+## Sounds
+
+```json sounds/orchard.json
+{
+  "voices": [
+    {
+      "id": "pear-bell",
+      "level": 0.06,
+      "tones": [
+        { "attack": 0.012, "decay": 1.8 },
+        { "times": 2.4, "level": 0.25, "decay": 0.8 }
+      ]
+    }
+  ],
+  "loops": [{ "id": "hive", "seconds": 6, "notes": [45, 52, 57] }]
+}
+```
+
+A **voice** is a short sound made of `tones` and `hisses`. A tone without a `note` plays
+the one the world asks for. `times` multiplies the pitch, for overtones. `slide` is where
+the pitch ends, as a multiple of where it began.
+
+A **loop** is a steady hum for an object. Notes are MIDI numbers: 60 is middle C.
+
+**Voices from the game** include `chime`, `pluck`, `songbird`, `dove`, `insects`, `drip`,
+`creak` and `longCall`. **Loops:** `fire` and `portal`.
+
+Nothing can start suddenly or be very loud. This is a calm game.
+
+## Limits
+
+| | Most |
+| --- | --- |
+| Files in one mod | 8 worlds, 24 items, 8 sound files |
+| Facets in one world | 250,000, not counting the ground |
+| Solid parts and plants in one world | 600 |
+| Objects in one world | 200 |
+| Depth of water to wade through | 1.25 m |
+
+The game refuses a mod with anything wrong in it, and says what and where:
+
+```text
+worlds/orchard.json.ground.hills[0].radius: must be from 3 to 40, but is 90.
+worlds/orchard.json.ground.colors: has an unknown field "clif". Did you mean "cliff"?
+```
