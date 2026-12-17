@@ -10,6 +10,9 @@ joined by portals. There are no enemies, timers or missions.
 Open the link and select **Start exploring**. It is free, with nothing to install
 and no account. See [Controls](#controls) for the keys.
 
+**Have a question?** The [player guide](docs/player-guide.md) answers the common ones, such
+as how to use your bag, take photos and get home.
+
 You need a desktop or laptop with a keyboard and mouse. Chrome is the only browser
 tested so far. Phones and tablets are not supported. The game saves your place in
 the browser you play in, and nowhere else.
