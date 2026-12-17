@@ -1,4 +1,5 @@
 import { loops, voices } from '@/systems/audio/sounds';
+import { places } from '@/systems/dimensions/catalogue';
 import { extensionHost } from '@/systems/extensions/extensionHost';
 import { items } from '@/systems/inventory/equipment';
 import { modExtension } from '../modExtension';
@@ -10,7 +11,7 @@ import { useModStore } from './modStore';
 import { planOrder } from './order';
 import { openPackage } from './package';
 
-const REGISTRIES = { voice: voices, loop: loops, item: items };
+const REGISTRIES = { voice: voices, loop: loops, item: items, world: places };
 
 interface Ready {
   installed: InstalledMod;

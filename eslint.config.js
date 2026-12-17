@@ -18,4 +18,9 @@ export default tseslint.config(
       'react-hooks/exhaustive-deps': 'error',
     },
   },
+  {
+    // All that a mod's script has. See docs/modding-api.md.
+    files: ['mods/**/*.js'],
+    languageOptions: { sourceType: 'script', globals: { mod: 'readonly', setTimeout: 'readonly', setInterval: 'readonly' } },
+  },
 );

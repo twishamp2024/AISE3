@@ -6,6 +6,7 @@ import type { ContentContext } from '@/systems/extensions/extension';
  */
 export const PERMISSIONS = {
   worlds: { title: 'Add worlds', detail: 'New places that portals can take you to.' },
+  additions: { title: 'Add things to other worlds', detail: 'New things to look at and find in worlds that are already there.' },
   items: { title: 'Add things for your bag', detail: 'Things to find, carry and use.' },
   sounds: { title: 'Add sounds', detail: 'Sounds for its own worlds and things.' },
   script: {
@@ -19,10 +20,10 @@ export type Permission = keyof typeof PERMISSIONS;
 export const PERMISSION_NAMES = Object.keys(PERMISSIONS) as Permission[];
 
 /** The part of the extension context that a mod's content can reach. */
-export type ModContext = Pick<ContentContext, 'id' | 'places' | 'items' | 'displays' | 'voices' | 'loops'>;
+export type ModContext = Pick<ContentContext, 'id' | 'places' | 'items' | 'displays' | 'additions' | 'voices' | 'loops'>;
 
 const NEEDS = {
-  places: 'worlds', displays: 'worlds', items: 'items', voices: 'sounds', loops: 'sounds',
+  places: 'worlds', displays: 'worlds', additions: 'additions', items: 'items', voices: 'sounds', loops: 'sounds',
 } as const satisfies Record<Exclude<keyof ModContext, 'id'>, Permission>;
 
 interface Registers<T> {
@@ -60,6 +61,7 @@ export function limitContext(context: ContentContext, granted: readonly Permissi
     id: context.id,
     places: limitPlaces(context, granted),
     displays: limit('displays', context.displays),
+    additions: limit('additions', context.additions),
     items: limit('items', context.items),
     voices: limit('voices', context.voices),
     loops: limit('loops', context.loops),

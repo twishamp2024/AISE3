@@ -1,6 +1,6 @@
 # Modding API reference
 
-Version **0.2.0**. A preview: **players cannot install mods yet**, and formats may still
+Version **0.3.0**. A preview: **players cannot install mods yet**, and formats may still
 change. It becomes 1.0.0 when they can.
 
 A mod is a folder of JSON files. It describes worlds, things and sounds, and the game
@@ -9,7 +9,11 @@ builds them. Every shape is faceted, so everything looks like it belongs.
 It can also have one [script](#scripts), which reacts to what the explorer does. A script
 runs in a sandbox. It cannot read saves, use the network or change the game's own worlds.
 
-The example on this page is a complete mod. The game's tests read it from here.
+The example on this page is a complete mod. The game's tests read it from here. There are
+two more in [`mods/`](../mods):
+
+- [The Lamplit Fen](../mods/lamplit-fen) is a new world, with a find and a script.
+- [The Wandering Painter](../mods/wandering-painter) adds things to three of the game's worlds.
 
 ## `mod.json`
 
@@ -18,7 +22,7 @@ The example on this page is a complete mod. The game's tests read it from here.
   "id": "quiet-orchard",
   "name": "The Quiet Orchard",
   "version": "1.0.0",
-  "api": "^0.2.0",
+  "api": "^0.3.0",
   "description": "A small island of fruit trees, and something left behind in them.",
   "author": "A gardener",
   "permissions": ["worlds", "items", "sounds", "script"],
@@ -45,6 +49,7 @@ The example on this page is a complete mod. The game's tests read it from here.
 | Permission | The player is told |
 | --- | --- |
 | `worlds` | Add worlds: new places that portals can take you to |
+| `additions` | Add things to other worlds: new things to look at and find in worlds that are already there |
 | `items` | Add things for your bag: things to find, carry and use |
 | `sounds` | Add sounds: sounds for its own worlds and things |
 | `script` | React to what you do: it runs a small program that is told where you go and what you find. The program cannot reach your saves or the internet |
@@ -58,7 +63,7 @@ Ask for exactly what you use. Asking for too little or too much is an error.
 | `1.2.0` | Only that one |
 | `~1.2.0` | 1.2.0 or later, below 1.3.0 |
 | `^1.2.0` | 1.2.0 or later, below 2.0.0 |
-| `^0.2.0` | 0.2.0 or later, below 0.3.0: anything may change before 1.0.0 |
+| `^0.3.0` | 0.3.0 or later, below 0.4.0: anything may change before 1.0.0 |
 | `>=1.2.0` | 1.2.0 or later |
 | `*` | Any |
 
@@ -72,7 +77,8 @@ Give each world, item and sound a short `id`, such as `pear`. The game calls it
 To use something, write its short name. Your own things are found first, then the game's.
 For something in another mod, list it in `dependencies` and write `other-mod:name`.
 
-A mod cannot leave the game's own finds, such as the lamp, in its worlds.
+A mod can only leave its own finds in a world, or those of a mod it depends on. It can never
+leave the game's, such as the lamp.
 
 ### Depending on other mods
 
@@ -192,6 +198,38 @@ Angles are in degrees.
 
 **Surfaces** for `ground` and `built`: `grass`, `sand`, `snow`, `ice`, `stone`, `wood`,
 `gravel`, `moss`.
+
+## Things for other worlds
+
+A mod can put things in a world that is already there: one of the game's, or a world of a
+mod in its `dependencies`. List the files under `"additions"` in `content`.
+
+```json
+{
+  "world": "red-frontier",
+  "models": {
+    "cairn": [{ "shape": "rock", "size": [0.8, 0.6, 0.8], "color": "mesa" }]
+  },
+  "objects": [{
+    "model": "cairn", "at": [2, 4.4],
+    "read": {
+      "id": "cairn", "prompt": "Look at the stones", "title": "A pile of stones",
+      "text": ["Somebody stopped here and wanted to remember it."]
+    }
+  }]
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `world` | `nexus`, `forgotten-ruins`, `red-frontier`, `frozen-outpost`, `iron-district`, `unknown-planet`, or `other-mod:world` |
+| `models`, `objects`, `finds` | The same as in a world |
+
+Use one file for each world. Everything stands on the ground, not on floors or roofs, so
+walk around and check that nothing is inside a wall.
+
+Nothing that was there can be moved or taken away. If something solid is in front of a
+portal, or where an explorer appears, they can walk through it.
 
 ## Models
 
@@ -318,13 +356,14 @@ cannot start, sends more than 100 messages in a second, or does not answer for a
 
 | | Most |
 | --- | --- |
-| Files in one mod | 8 worlds, 24 items, 8 sound files, 1 script |
+| Files in one mod | 8 worlds, 12 additions, 24 items, 8 sound files, 1 script |
 | Size of one mod | 2,000,000 characters |
 | Size of a script | 100,000 characters |
 | What a script can save | 32,000 characters |
 | Facets in one world | 250,000, not counting the ground |
 | Solid parts and plants in one world | 600 |
 | Objects in one world | 200 |
+| Added to another world | 40 objects, 4 finds, 20,000 facets, 80 solid parts |
 | Depth of water to wade through | 1.25 m |
 
 The game refuses a mod with anything wrong in it, and says what and where:

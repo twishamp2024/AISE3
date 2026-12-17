@@ -29,7 +29,8 @@ export function shareOf(mod: string | null, { visited, journal, bag }: Progress)
   const mine = (id: string) => modOf(id) === mod;
   return {
     visited: visited.filter(mine),
-    journal: journal.filter(({ place }) => mine(place)),
+    // By its own id, because a mod can add things to one of the game's worlds.
+    journal: journal.filter(({ id }) => mine(id)),
     bag: { found: bag.found.filter(mine), inUse: bag.inUse.filter(mine) },
   };
 }

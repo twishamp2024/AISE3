@@ -64,7 +64,7 @@ const SCATTER = object({
   solid: withDefault(flag, false),
 });
 
-const OBJECT = object({
+export const OBJECT = object({
   model: localName,
   at: spot,
   /** Height above the ground beneath `at`. */
@@ -85,6 +85,14 @@ const OBJECT = object({
     level: withDefault(number(0.02, 0.5), 0.25),
     reach: withDefault(number(3, 30), 12),
   })),
+});
+
+export const FIND = object({
+  item: reference,
+  at: spot,
+  above: withDefault(number(0, 20), 0.1),
+  turn: withDefault(degrees, 0),
+  floats: withDefault(flag, false),
 });
 
 const SOUND = object({
@@ -175,9 +183,7 @@ export const WORLD = object({
   /** Hang these from something: the chain reaches 0.7 m above the glass. */
   lanterns: withDefault(list(object({ id: localName, at: spot, above: number(0.5, 12), lit: withDefault(flag, false) }), 0, 4), []),
   /** Things for the bag, left somewhere to be found. */
-  finds: withDefault(list(object({
-    item: reference, at: spot, above: withDefault(number(0, 20), 0.1), turn: withDefault(degrees, 0), floats: withDefault(flag, false),
-  }), 0, 12), []),
+  finds: withDefault(list(FIND, 0, 12), []),
   /** A tiny model shown above portals that lead here. It takes the accent colour. */
   emblem: optional(smallModel),
   sound: SOUND,

@@ -1,0 +1,13 @@
+{
+  "voices": [
+    {
+      "id": "brushes",
+      "level": 0.05,
+      "tones": [
+        { "note": 86, "kind": "triangle", "attack": 0.01, "decay": 0.06 },
+        { "note": 81, "kind": "triangle", "after": 0.07, "attack": 0.01, "decay": 0.07, "level": 0.7 },
+        { "note": 89, "kind": "triangle", "after": 0.12, "attack": 0.01, "decay": 0.05, "level": 0.5 }
+      ]
+    }
+  ]
+}

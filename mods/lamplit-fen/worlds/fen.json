@@ -1,0 +1,296 @@
+{
+  "id": "fen",
+  "name": "The Lamplit Fen",
+  "description": "Still water at dusk, and a way across it.",
+  "accent": "lamp",
+  "radius": 32,
+  "ground": {
+    "height": -0.55,
+    "rolling": { "height": 0.25, "width": 18 },
+    "flats": [
+      { "at": [0, 0], "radius": 4.5, "height": 0.7 },
+      { "at": [0, 19.5], "radius": 6, "height": 0.7 },
+      { "at": [-17.82, -2.51], "radius": 4.5, "height": 0.7 },
+      { "at": [16.31, -7.61], "radius": 4.5, "height": 0.7 },
+      { "at": [-3.13, -17.73], "radius": 4.5, "height": 0.7 },
+      { "at": [-8.91, -1.25], "radius": 2, "height": -0.6 },
+      { "at": [8.16, -3.8], "radius": 2, "height": -0.6 },
+      { "at": [-1.56, -8.86], "radius": 2, "height": -0.6 },
+      { "at": [0, 9], "radius": 2, "height": -0.6 },
+      { "at": [-13.6, 4.6], "radius": 2, "height": -0.5 }
+    ],
+    "colors": { "main": "grassDeep", "patches": "moss", "cliff": "stoneDark", "shore": "#7d8463" }
+  },
+  "water": { "level": 0 },
+  "portal": { "at": [0, 20.5], "facing": 180 },
+  "sky": { "top": "#2c4668", "middle": "#7c93a6", "horizon": "#f2bd8c", "stars": 140 },
+  "bodies": [{ "toward": 35, "up": 26, "radius": 20, "light": "moon", "shade": "moonShade" }],
+  "haze": { "color": "#c8b09a", "near": 30, "far": 250 },
+  "sun": { "color": "#ffcf9e", "strength": 1.7 },
+  "soft": { "sky": "#a9bddb", "ground": "#8d8f78", "strength": 2 },
+  "clouds": { "light": "#e8c3ae", "shade": "#8d8ea8" },
+  "motes": { "color": "lamp", "count": 110, "size": 0.035, "drift": [0.12, 0.05, 0.08] },
+  "horizon": { "shape": "peak", "height": [14, 34], "light": "#7d8ea0", "shade": "#63778c", "cap": "#a9a9b0" },
+  "models": {
+    "boardwalk": [
+      { "shape": "block", "size": [1.5, 0.12, 12.4], "at": [0, 1.26, 0], "color": "woodDark" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, -5.9], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, -5.28], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, -4.66], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, -4.04], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, -3.42], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, -2.8], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, -2.18], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, -1.56], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, -0.94], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, -0.32], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, 0.3], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, 0.92], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, 1.54], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, 2.16], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, 2.78], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, 3.4], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, 4.02], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, 4.64], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, 5.26], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1.64, 0.05, 0.5], "at": [0, 1.36, 5.88], "wear": 0.12, "solid": false, "color": "wood" },
+      { "shape": "column", "size": [0.17, 1.95, 0.17], "at": [-0.8, 0, -5.6], "sides": 5, "taper": 0.8, "solid": false, "color": "woodDark" },
+      { "shape": "column", "size": [0.17, 1.95, 0.17], "at": [0.8, 0, -5.6], "sides": 5, "taper": 0.8, "solid": false, "color": "woodDark" },
+      { "shape": "column", "size": [0.17, 1.95, 0.17], "at": [-0.8, 0, -1.9], "sides": 5, "taper": 0.8, "solid": false, "color": "woodDark" },
+      { "shape": "column", "size": [0.17, 1.95, 0.17], "at": [0.8, 0, -1.9], "sides": 5, "taper": 0.8, "solid": false, "color": "woodDark" },
+      { "shape": "column", "size": [0.17, 1.95, 0.17], "at": [-0.8, 0, 1.9], "sides": 5, "taper": 0.8, "solid": false, "color": "woodDark" },
+      { "shape": "column", "size": [0.17, 1.95, 0.17], "at": [0.8, 0, 1.9], "sides": 5, "taper": 0.8, "solid": false, "color": "woodDark" },
+      { "shape": "column", "size": [0.17, 1.95, 0.17], "at": [-0.8, 0, 5.6], "sides": 5, "taper": 0.8, "solid": false, "color": "woodDark" },
+      { "shape": "column", "size": [0.17, 1.95, 0.17], "at": [0.8, 0, 5.6], "sides": 5, "taper": 0.8, "solid": false, "color": "woodDark" }
+    ],
+    "lamp-post": [
+      { "shape": "column", "size": [0.3, 0.16, 0.3], "sides": 6, "color": "stoneDark" },
+      { "shape": "column", "size": [0.15, 2.75, 0.15], "sides": 6, "taper": 0.75, "color": "woodDark" },
+      { "shape": "block", "size": [0.9, 0.09, 0.09], "at": [0.36, 2.55, 0], "solid": false, "color": "wood" },
+      { "shape": "block", "size": [0.07, 0.5, 0.07], "at": [0.12, 2.2, 0], "turn": [0, 0, -40], "solid": false, "color": "wood" }
+    ],
+    "shelter": [
+      { "shape": "block", "size": [3.6, 0.12, 2.8], "color": "wood" },
+      { "shape": "block", "size": [3.4, 2, 0.14], "at": [0, 0.12, -1.25], "color": ["woodDark", "wood", "woodDark"] },
+      { "shape": "block", "size": [0.14, 2, 2.4], "at": [-1.65, 0.12, -0.1], "color": "woodDark" },
+      { "shape": "block", "size": [0.14, 2, 2.4], "at": [1.65, 0.12, -0.1], "color": "woodDark" },
+      { "shape": "block", "size": [4.4, 1.1, 3.6], "at": [0, 2.1, 0], "taper": 0.3, "wear": 0.04, "color": ["pineLight", "pine", "woodDark"] },
+      { "shape": "block", "size": [2.6, 0.09, 0.5], "at": [0, 0.55, -0.9], "color": "wood" },
+      { "shape": "block", "size": [0.1, 0.44, 0.4], "at": [-1.1, 0.12, -0.9], "color": "woodDark" },
+      { "shape": "block", "size": [0.1, 0.44, 0.4], "at": [1.1, 0.12, -0.9], "color": "woodDark" },
+      {
+        "shape": "block",
+        "size": [0.42, 0.06, 0.3],
+        "at": [0.3, 0.64, -0.86],
+        "turn": [0, 18, 0],
+        "solid": false,
+        "color": ["petalWhite", "scarf", "scarf"]
+      },
+      { "shape": "ring", "size": [0.5, 0.5, 0.07], "at": [-1.15, 1.2, -1.14], "color": "rope" }
+    ],
+    "punt": [
+      { "shape": "block", "size": [0.95, 0.36, 4.2], "taper": 1.15, "color": ["wood", "gate", "gateShade"] },
+      { "shape": "block", "size": [0.86, 0.02, 3.9], "at": [0, 0.35, 0], "solid": false, "color": "woodDark" },
+      { "shape": "block", "size": [1, 0.07, 0.35], "at": [0, 0.36, -0.9], "solid": false, "color": "wood" },
+      { "shape": "block", "size": [1, 0.07, 0.35], "at": [0, 0.36, 1.1], "solid": false, "color": "wood" },
+      { "shape": "column", "size": [0.07, 4.4, 0.07], "at": [0.3, 0.45, -2.1], "sides": 5, "turn": [90, 0, 0], "solid": false, "color": "rope" }
+    ],
+    "stone-heron": [
+      { "shape": "column", "size": [1.7, 0.3, 1.7], "sides": 8, "taper": 0.9, "color": "stoneDark" },
+      {
+        "shape": "column",
+        "size": [1.2, 0.45, 1.2],
+        "at": [0, 0.3, 0],
+        "sides": 8,
+        "taper": 0.9,
+        "wear": 0.03,
+        "color": ["moss", "stone", "stoneDark"]
+      },
+      { "shape": "column", "size": [0.09, 1.15, 0.09], "at": [-0.12, 0.75, 0], "sides": 5, "color": "stoneDark" },
+      { "shape": "column", "size": [0.09, 1.15, 0.09], "at": [0.12, 0.75, 0], "sides": 5, "color": "stoneDark" },
+      { "shape": "rock", "size": [0.62, 0.62, 1.25], "at": [0, 1.75, -0.1], "wear": 0.05, "color": ["moss", "stone", "stoneDark"] },
+      { "shape": "cone", "size": [0.4, 0.75, 0.2], "at": [0, 1.95, -0.55], "sides": 5, "turn": [-115, 0, 0], "solid": false, "color": "stone" },
+      {
+        "shape": "column",
+        "size": [0.22, 0.75, 0.22],
+        "at": [0, 2.1, 0.4],
+        "sides": 6,
+        "taper": 0.7,
+        "turn": [22, 0, 0],
+        "solid": false,
+        "color": "stone"
+      },
+      {
+        "shape": "column",
+        "size": [0.16, 0.55, 0.16],
+        "at": [0, 2.75, 0.67],
+        "sides": 6,
+        "taper": 0.8,
+        "turn": [-18, 0, 0],
+        "solid": false,
+        "color": "stone"
+      },
+      { "shape": "rock", "size": [0.22, 0.22, 0.34], "at": [0, 3.2, 0.56], "solid": false, "color": "stone" },
+      { "shape": "cone", "size": [0.11, 0.62, 0.11], "at": [0, 3.3, 0.66], "sides": 4, "turn": [98, 0, 0], "solid": false, "color": "stoneDark" }
+    ],
+    "willow": [
+      { "shape": "column", "size": [1, 3.4, 1], "sides": 7, "taper": 0.55, "wear": 0.08, "color": "trunk" },
+      { "shape": "cone", "size": [0.5, 1.3, 0.5], "at": [0.45, 0, 0.35], "sides": 5, "turn": [0, 0, 18], "solid": false, "color": "trunk" },
+      { "shape": "cone", "size": [0.5, 1.2, 0.5], "at": [-0.45, 0, -0.3], "sides": 5, "turn": [0, 0, -18], "solid": false, "color": "trunk" },
+      { "shape": "rock", "size": [5.2, 2.4, 5.2], "at": [0, 2.9, 0], "wear": 0.06, "solid": false, "color": ["leafLight", "grassDeep", "pine"] },
+      { "shape": "crystal", "size": [0.75, 2.3, 0.5], "at": [2.15, 1.35, 0], "solid": false, "color": ["leafLight", "grassDeep", "pine"] },
+      { "shape": "crystal", "size": [0.75, 2.65, 0.5], "at": [1.65, 1.15, 1.38], "solid": false, "color": ["leafLight", "leaf", "pine"] },
+      { "shape": "crystal", "size": [0.75, 3, 0.5], "at": [0.37, 0.95, 2.12], "solid": false, "color": ["leafLight", "grassDeep", "pine"] },
+      { "shape": "crystal", "size": [0.75, 2.3, 0.5], "at": [-1.07, 1.35, 1.86], "solid": false, "color": ["leafLight", "leaf", "pine"] },
+      { "shape": "crystal", "size": [0.75, 2.65, 0.5], "at": [-2.02, 1.15, 0.74], "solid": false, "color": ["leafLight", "grassDeep", "pine"] },
+      { "shape": "crystal", "size": [0.75, 3, 0.5], "at": [-2.02, 0.95, -0.74], "solid": false, "color": ["leafLight", "leaf", "pine"] },
+      { "shape": "crystal", "size": [0.75, 2.3, 0.5], "at": [-1.08, 1.35, -1.86], "solid": false, "color": ["leafLight", "grassDeep", "pine"] },
+      { "shape": "crystal", "size": [0.75, 2.65, 0.5], "at": [0.37, 1.15, -2.12], "solid": false, "color": ["leafLight", "leaf", "pine"] },
+      { "shape": "crystal", "size": [0.75, 3, 0.5], "at": [1.65, 0.95, -1.38], "solid": false, "color": ["leafLight", "grassDeep", "pine"] },
+      { "shape": "crystal", "size": [0.1, 0.16, 0.1], "at": [1.5, 2.1, 0], "glows": true, "solid": false, "color": "lamp" },
+      { "shape": "crystal", "size": [0.1, 0.16, 0.1], "at": [-1.11, 2.45, 1.01], "glows": true, "solid": false, "color": "lamp" },
+      { "shape": "crystal", "size": [0.1, 0.16, 0.1], "at": [0.13, 2.1, -1.49], "glows": true, "solid": false, "color": "lamp" },
+      { "shape": "crystal", "size": [0.1, 0.16, 0.1], "at": [0.91, 2.45, 1.19], "glows": true, "solid": false, "color": "lamp" },
+      { "shape": "crystal", "size": [0.1, 0.16, 0.1], "at": [-1.48, 2.1, -0.26], "glows": true, "solid": false, "color": "lamp" },
+      { "shape": "crystal", "size": [0.1, 0.16, 0.1], "at": [1.27, 2.45, -0.8], "glows": true, "solid": false, "color": "lamp" }
+    ],
+    "stump": [{ "shape": "column", "size": [0.75, 0.5, 0.75], "sides": 8, "taper": 0.85, "wear": 0.04, "color": ["rope", "trunk", "trunk"] }],
+    "reeds": [
+      { "shape": "cone", "size": [0.1, 2.1, 0.1], "at": [0, 0, 0], "sides": 4, "turn": [2, 0, -3], "solid": false, "color": "moss" },
+      { "shape": "cone", "size": [0.1, 1.7, 0.1], "at": [0.2, 0, 0.1], "sides": 4, "turn": [5, 0, -8], "solid": false, "color": "grassDeep" },
+      { "shape": "cone", "size": [0.1, 1.8, 0.1], "at": [-0.2, 0, 0.12], "sides": 4, "turn": [4, 0, 8], "solid": false, "color": "moss" },
+      { "shape": "cone", "size": [0.1, 1.5, 0.1], "at": [0.08, 0, -0.24], "sides": 4, "turn": [-9, 0, -3], "solid": false, "color": "grassDeep" },
+      { "shape": "cone", "size": [0.1, 1.9, 0.1], "at": [-0.1, 0, -0.16], "sides": 4, "turn": [-6, 0, 4], "solid": false, "color": "moss" },
+      { "shape": "cone", "size": [0.1, 1.4, 0.1], "at": [0.3, 0, -0.12], "sides": 4, "turn": [-4, 0, -12], "solid": false, "color": "grassDeep" },
+      { "shape": "column", "size": [0.035, 1.75, 0.035], "at": [0.1, 0, 0.02], "sides": 3, "solid": false, "color": "moss" },
+      { "shape": "column", "size": [0.11, 0.34, 0.11], "at": [0.1, 1.6, 0.02], "sides": 6, "solid": false, "color": "trunk" }
+    ]
+  },
+  "objects": [
+    { "model": "boardwalk", "at": [-8.91, -1.25], "turn": 262 },
+    { "model": "boardwalk", "at": [8.16, -3.8], "turn": 115 },
+    { "model": "boardwalk", "at": [-1.56, -8.86], "turn": 190 },
+    { "model": "boardwalk", "at": [0, 9], "turn": 0 },
+    { "model": "lamp-post", "at": [2.3, 17] },
+    { "model": "lamp-post", "at": [2.4, 2] },
+    { "model": "lamp-post", "at": [-16.2, 0.4] },
+    { "model": "lamp-post", "at": [1, -16.6] },
+    {
+      "model": "shelter",
+      "at": [-18.82, -2.64],
+      "turn": 82,
+      "read": {
+        "id": "ferry-book",
+        "prompt": "Read the ferry book",
+        "title": "The ferry book",
+        "text": [
+          "Every crossing is written down in small, neat letters. Most are for one passenger.",
+          "The last line has tomorrow’s date. The space for a name has been left empty."
+        ]
+      }
+    },
+    {
+      "model": "punt",
+      "at": [-13.6, 4.6],
+      "above": 0.36,
+      "turn": 24,
+      "read": {
+        "id": "punt",
+        "prompt": "Look at the punt",
+        "title": "The punt",
+        "text": ["It is dry inside, and the pole is worn to the shape of two hands. It has not been tied up.", "It does not drift."]
+      }
+    },
+    {
+      "model": "stone-heron",
+      "at": [17.22, -8.03],
+      "turn": -65,
+      "read": {
+        "id": "heron",
+        "prompt": "Look at the stone heron",
+        "title": "The stone heron",
+        "text": ["One foot has been touched so often that it shines. The heron looks out over the lanterns, as if it were counting them."]
+      }
+    },
+    { "model": "willow", "at": [-3.7, -19.04], "hum": { "loop": "old-tree", "level": 0.12, "reach": 10 } },
+    { "model": "stump", "at": [-1, -15.6] },
+    { "model": "reeds", "at": [25.9, 3.8], "turn": 60, "size": 0.89 },
+    { "model": "reeds", "at": [2.5, 9], "turn": 240, "size": 0.89 },
+    { "model": "reeds", "at": [-12.4, -10], "turn": 210, "size": 0.98 },
+    { "model": "reeds", "at": [-11, -22.3], "turn": 180, "size": 0.84 },
+    { "model": "reeds", "at": [6.9, 0.7], "turn": 120, "size": 1.03 },
+    { "model": "reeds", "at": [4, -24.9], "turn": 345, "size": 0.85 },
+    { "model": "reeds", "at": [26.8, -1.4], "turn": 30, "size": 0.97 },
+    { "model": "reeds", "at": [-7.6, 4.2], "turn": 15, "size": 0.95 },
+    { "model": "reeds", "at": [-20.2, -14.7], "turn": 270, "size": 1.16 },
+    { "model": "reeds", "at": [-10.9, -13.8], "turn": 15, "size": 1.02 },
+    { "model": "reeds", "at": [24.3, 8.9], "turn": 270, "size": 1.01 },
+    { "model": "reeds", "at": [-7.9, -13.5], "turn": 255, "size": 0.96 },
+    { "model": "reeds", "at": [-6.4, 6.7], "turn": 285, "size": 0.84 },
+    { "model": "reeds", "at": [-7.3, 22.6], "turn": 240, "size": 1.08 },
+    { "model": "reeds", "at": [-22.5, 8.6], "turn": 330, "size": 1.05 },
+    { "model": "reeds", "at": [20.8, -14], "turn": 135, "size": 0.95 },
+    { "model": "reeds", "at": [15.1, -1.6], "turn": 180, "size": 0.93 },
+    { "model": "reeds", "at": [-7.4, -4.9], "turn": 315, "size": 1.18 },
+    { "model": "reeds", "at": [4.2, 26.1], "turn": 75, "size": 0.94 },
+    { "model": "reeds", "at": [4.4, -10.3], "turn": 195, "size": 1.05 },
+    { "model": "reeds", "at": [4.5, -6.8], "turn": 30, "size": 0.93 },
+    { "model": "reeds", "at": [4.6, 6.8], "turn": 45, "size": 1.14 },
+    { "model": "reeds", "at": [-6.4, 15.2], "turn": 60, "size": 1.24 },
+    { "model": "reeds", "at": [2.6, 6.3], "turn": 60, "size": 0.95 },
+    { "model": "reeds", "at": [14.7, -13.2], "turn": 225, "size": 0.89 },
+    { "model": "reeds", "at": [-5.1, 5.1], "turn": 270, "size": 0.88 },
+    { "model": "reeds", "at": [7.3, 7.7], "turn": 105, "size": 1.02 },
+    { "model": "reeds", "at": [1.6, -9.5], "turn": 45, "size": 0.85 },
+    { "model": "reeds", "at": [13.7, 21.5], "turn": 270, "size": 0.98 },
+    { "model": "reeds", "at": [8.5, -7.1], "turn": 90, "size": 0.82 },
+    { "model": "reeds", "at": [-11, 16.6], "turn": 195, "size": 1.04 },
+    { "model": "reeds", "at": [-13.7, -18.8], "turn": 270, "size": 0.89 },
+    { "model": "reeds", "at": [17.1, 2.2], "turn": 345, "size": 1.03 },
+    { "model": "reeds", "at": [11.7, 4.1], "turn": 135, "size": 1.21 },
+    { "model": "reeds", "at": [-25.5, -1.1], "turn": 180, "size": 0.9 },
+    { "model": "reeds", "at": [-6, 21.7], "turn": 135, "size": 1.09 },
+    { "model": "reeds", "at": [10.4, 12.7], "turn": 180, "size": 1.23 },
+    { "model": "reeds", "at": [-10.6, 7.4], "turn": 135, "size": 0.98 },
+    { "model": "reeds", "at": [16.9, -18.9], "turn": 240, "size": 1.22 },
+    { "model": "reeds", "at": [-8.5, -11], "turn": 195, "size": 0.89 },
+    { "model": "reeds", "at": [-15.2, 7.5], "turn": 30, "size": 0.92 },
+    { "model": "reeds", "at": [9, 19.6], "turn": 120, "size": 1.24 },
+    { "model": "reeds", "at": [-19, 3.6], "turn": 120, "size": 1.24 },
+    { "model": "reeds", "at": [23.1, -3.5], "turn": 120, "size": 0.92 }
+  ],
+  "plants": [
+    { "what": "bush", "colors": ["moss", "pine"], "count": 14, "size": [0.5, 0.9], "spacing": 2.5 },
+    { "what": "rock", "count": 14, "size": [0.25, 0.6], "spacing": 3 },
+    { "what": "grass", "colors": ["moss"], "count": 260, "size": [0.8, 1.6] },
+    { "what": "flower", "colors": ["petalViolet"], "count": 46, "size": [0.8, 1.2] }
+  ],
+  "lanterns": [
+    { "id": "landing", "at": [3.02, 17], "above": 1.86 },
+    { "id": "crossing", "at": [3.12, 2], "above": 1.86 },
+    { "id": "ferry", "at": [-15.48, 0.4], "above": 1.86 },
+    { "id": "willow", "at": [1.72, -16.6], "above": 1.86 }
+  ],
+  "finds": [{ "item": "firefly-jar", "at": [-1, -15.6], "above": 0.79 }],
+  "emblem": [
+    { "shape": "column", "size": [0.06, 0.46, 0.06], "at": [-0.1, 0, 0], "color": "woodDark" },
+    { "shape": "block", "size": [0.28, 0.04, 0.04], "at": [0.02, 0.44, 0], "color": "woodDark" },
+    { "shape": "crystal", "size": [0.16, 0.22, 0.16], "at": [0.12, 0.2, 0], "color": "lamp" }
+  ],
+  "sound": {
+    "air": [
+      { "noise": "pink", "pitch": 300, "level": 0.1, "gusts": { "depth": 0.6, "seconds": 20 } },
+      { "noise": "brown", "filter": "lowpass", "pitch": 240, "level": 0.08 }
+    ],
+    "chords": [[45, 52, 59, 60], [41, 48, 57, 64], [43, 50, 59, 62], [40, 47, 55, 62]],
+    "hold": 18,
+    "brightness": 520,
+    "calls": [
+      { "voice": "frog", "every": [3, 9], "level": 0.05, "echo": 0.35, "notes": [50, 52, 55] },
+      { "voice": "drip", "every": [5, 14], "level": 0.05, "echo": 0.5 },
+      { "voice": "heron-call", "every": [40, 90], "level": 0.05, "echo": 0.7 }
+    ],
+    "ground": "moss",
+    "built": "wood"
+  }
+}

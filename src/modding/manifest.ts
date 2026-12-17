@@ -41,7 +41,9 @@ const MANIFEST = object({
   /** Mods that must be present too, and which versions of them will do. */
   dependencies: withDefault(dictionary(localName, versionRange, 20), new Map()),
   content: object({
-    worlds: files(8), items: files(24), sounds: files(8),
+    worlds: files(8),
+    /** Things for worlds that belong to the game or to other mods. */
+    additions: files(12), items: files(24), sounds: files(8),
     /** One file of JavaScript. It runs in a sandbox, with only the script API. */
     script: optional(pattern(SCRIPT_FILE, 'must be a path such as "script.js"')),
   }),

@@ -1,0 +1,43 @@
+{
+  "world": "unknown-planet",
+  "models": {
+    "easel": [
+      { "shape": "block", "size": [0.07, 1.75, 0.06], "at": [-0.46, 0, 0.02], "turn": [0, 0, -8], "color": "wood" },
+      { "shape": "block", "size": [0.07, 1.75, 0.06], "at": [0.46, 0, 0.02], "turn": [0, 0, 8], "color": "wood" },
+      { "shape": "block", "size": [0.07, 1.75, 0.06], "at": [0, 0, -0.62], "turn": [20, 0, 0], "color": "woodDark" },
+      { "shape": "block", "size": [1.05, 0.06, 0.16], "at": [0, 0.78, 0.06], "solid": false, "color": "woodDark" },
+      { "shape": "block", "size": [1.06, 0.8, 0.05], "at": [0, 0.84, 0.07], "color": ["canvas", "canvas", "canvas"] },
+      { "shape": "block", "size": [0.96, 0.7, 0.02], "at": [0, 0.89, 0.1], "solid": false, "color": "desertTop" },
+      { "shape": "block", "size": [0.96, 0.2, 0.02], "at": [0, 1.04, 0.108], "solid": false, "color": "desertHorizon" },
+      { "shape": "block", "size": [0.36, 0.3, 0.02], "at": [-0.24, 1.04, 0.116], "solid": false, "taper": 0.75, "color": "mesa" },
+      { "shape": "block", "size": [0.96, 0.17, 0.02], "at": [0, 0.89, 0.124], "solid": false, "color": "rustLight" },
+      { "shape": "block", "size": [0.05, 0.34, 0.02], "at": [0.22, 1.04, 0.116], "solid": false, "color": "woodDark" },
+      { "shape": "block", "size": [0.18, 0.1, 0.02], "at": [0.22, 1.36, 0.116], "solid": false, "taper": 1.2, "color": "adobeShade" }
+    ],
+    "stool": [
+      { "shape": "block", "size": [0.46, 0.06, 0.46], "at": [0, 0.4, 0], "color": "canvasShade" },
+      { "shape": "block", "size": [0.05, 0.4, 0.05], "at": [-0.18, 0, -0.18], "solid": false, "color": "wood" },
+      { "shape": "block", "size": [0.05, 0.4, 0.05], "at": [-0.18, 0, 0.18], "solid": false, "color": "wood" },
+      { "shape": "block", "size": [0.05, 0.4, 0.05], "at": [0.18, 0, -0.18], "solid": false, "color": "wood" },
+      { "shape": "block", "size": [0.05, 0.4, 0.05], "at": [0.18, 0, 0.18], "solid": false, "color": "wood" }
+    ]
+  },
+  "objects": [
+    {
+      "model": "easel",
+      "at": [-6, 10.7],
+      "turn": 22,
+      "read": {
+        "id": "easel",
+        "prompt": "Look at the painting",
+        "title": "A painting of a watchtower",
+        "text": [
+          "Red sand, and a tower with nobody in it. One corner has not been finished.",
+          "The stool is still pulled up, at the right height for someone about your size."
+        ]
+      }
+    },
+    { "model": "stool", "at": [-4.84, 11.04], "turn": 34 }
+  ],
+  "finds": [{ "item": "paint-box", "at": [-4.84, 11.04], "above": 0.46, "turn": 52 }]
+}

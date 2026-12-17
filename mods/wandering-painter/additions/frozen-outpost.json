@@ -1,0 +1,40 @@
+{
+  "world": "frozen-outpost",
+  "models": {
+    "easel": [
+      { "shape": "block", "size": [0.07, 1.75, 0.06], "at": [-0.46, 0, 0.02], "turn": [0, 0, -8], "color": "wood" },
+      { "shape": "block", "size": [0.07, 1.75, 0.06], "at": [0.46, 0, 0.02], "turn": [0, 0, 8], "color": "wood" },
+      { "shape": "block", "size": [0.07, 1.75, 0.06], "at": [0, 0, -0.62], "turn": [20, 0, 0], "color": "woodDark" },
+      { "shape": "block", "size": [1.05, 0.06, 0.16], "at": [0, 0.78, 0.06], "solid": false, "color": "woodDark" },
+      { "shape": "block", "size": [1.06, 0.8, 0.05], "at": [0, 0.84, 0.07], "color": ["canvas", "canvas", "canvas"] },
+      { "shape": "block", "size": [0.96, 0.7, 0.02], "at": [0, 0.89, 0.1], "solid": false, "color": "alienMiddle" },
+      { "shape": "rock", "size": [0.24, 0.24, 0.02], "at": [0.26, 1.28, 0.108], "solid": false, "color": "alienHorizon" },
+      { "shape": "block", "size": [0.96, 0.2, 0.02], "at": [0, 0.89, 0.116], "solid": false, "color": "alienSoil" },
+      { "shape": "block", "size": [0.05, 0.26, 0.02], "at": [-0.2, 1.04, 0.124], "solid": false, "color": "alienStem" },
+      { "shape": "block", "size": [0.34, 0.11, 0.02], "at": [-0.2, 1.28, 0.124], "solid": false, "taper": 0.4, "color": "alienCap" },
+      { "shape": "block", "size": [0.04, 0.14, 0.02], "at": [0.1, 1.04, 0.124], "solid": false, "color": "alienStem" },
+      { "shape": "block", "size": [0.2, 0.07, 0.02], "at": [0.1, 1.17, 0.124], "solid": false, "taper": 0.4, "color": "alienCapLight" }
+    ],
+    "stool": [
+      { "shape": "block", "size": [0.46, 0.06, 0.46], "at": [0, 0.4, 0], "color": "canvasShade" },
+      { "shape": "block", "size": [0.05, 0.4, 0.05], "at": [-0.18, 0, -0.18], "solid": false, "color": "wood" },
+      { "shape": "block", "size": [0.05, 0.4, 0.05], "at": [-0.18, 0, 0.18], "solid": false, "color": "wood" },
+      { "shape": "block", "size": [0.05, 0.4, 0.05], "at": [0.18, 0, -0.18], "solid": false, "color": "wood" },
+      { "shape": "block", "size": [0.05, 0.4, 0.05], "at": [0.18, 0, 0.18], "solid": false, "color": "wood" }
+    ]
+  },
+  "objects": [
+    {
+      "model": "easel",
+      "at": [9.6, 2.5],
+      "turn": -46,
+      "read": {
+        "id": "easel",
+        "prompt": "Look at the painting",
+        "title": "A painting of pale caps",
+        "text": ["Pink caps on a violet plain, and a low orange sun. The paint froze before it could run, so every stroke still stands up."]
+      }
+    },
+    { "model": "stool", "at": [9.72, 3.7], "turn": -34 }
+  ]
+}

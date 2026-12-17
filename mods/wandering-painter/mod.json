@@ -1,0 +1,15 @@
+{
+  "id": "wandering-painter",
+  "name": "The Wandering Painter",
+  "version": "1.0.0",
+  "api": "^0.3.0",
+  "description": "Somebody has been through the worlds before you, with an easel and a box of paints.",
+  "author": "The Infinite Elsewhere",
+  "permissions": ["additions", "items", "sounds", "script"],
+  "content": {
+    "additions": ["additions/red-frontier.json", "additions/frozen-outpost.json", "additions/unknown-planet.json"],
+    "items": ["items/paint-box.json"],
+    "sounds": ["sounds/brushes.json"],
+    "script": "script.js"
+  }
+}

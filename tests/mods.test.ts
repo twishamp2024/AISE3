@@ -8,7 +8,7 @@ import { modOf } from '@/systems/extensions/ids';
 import { startMods } from '@/systems/extensions/mods';
 import { items } from '@/systems/inventory/equipment';
 import { playerState } from '@/systems/player/playerState';
-import { combined, parseModSave } from '@/systems/save/modSave';
+import { combined, parseModSave, shareOf } from '@/systems/save/modSave';
 import { parseSave } from '@/systems/save/saveData';
 import { installMod, parseInstalled, removeMod, setModEnabled } from '@/modding/library/library';
 import { useModStore } from '@/modding/library/modStore';
@@ -326,6 +326,13 @@ describe('saves', () => {
     stored.set('mod-save:quiet-orchard', { version: 9 });
     expect((await play(WORLD, [ORCHARD])).mods.saves).toEqual([]);
     expect(stored.get('mod-unreadable:quiet-orchard')).toEqual({ version: 9 });
+  });
+
+  it('count something a mod added to one of the game’s worlds as the mod’s', () => {
+    const added = { id: 'quiet-orchard:red-frontier.easel', place: 'red-frontier', title: 'A painting', text: ['Snow.'] };
+    const both = { ...progress, journal: [progress.journal[0], added] };
+    expect(shareOf(null, both).journal).toEqual([progress.journal[0]]);
+    expect(parseModSave(ORCHARD, { version: 1, ...shareOf(ORCHARD, both) })?.journal).toEqual([added]);
   });
 
   it('let a mod keep only what is its own', () => {

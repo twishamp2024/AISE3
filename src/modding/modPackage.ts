@@ -1,5 +1,7 @@
 import { loops, voices } from '@/systems/audio/sounds';
 import { check, Problems, type Format, type Report, type Result } from './format';
+import { places } from '@/systems/dimensions/catalogue';
+import { ADDITION, type AdditionData } from './formats/addition';
 import { ITEM, type ItemData } from './formats/item';
 import { modelFacets, solidParts } from './formats/model';
 import { SOUNDS, type LoopData, type VoiceData } from './formats/sound';
@@ -12,6 +14,7 @@ import { landscape } from './build/terrain';
 export interface Mod {
   manifest: ModManifest;
   worlds: WorldData[];
+  additions: AdditionData[];
   items: ItemData[];
   voices: VoiceData[];
   loops: LoopData[];
@@ -22,12 +25,12 @@ export interface Mod {
 }
 
 export interface Borrowed {
-  kind: 'voice' | 'loop' | 'item';
+  kind: 'voice' | 'loop' | 'item' | 'world';
   id: string;
 }
 
 /** What one world may hold, so that it runs on an ordinary computer. */
-export const LIMITS = { facets: 250_000, solids: 600, script: 100_000 } as const;
+export const LIMITS = { facets: 250_000, solids: 600, addedFacets: 20_000, addedSolids: 80, script: 100_000 } as const;
 
 /** Deeper than this and the explorer's head goes under. */
 const WADEABLE = 1.25;
@@ -58,6 +61,7 @@ export function readMod(files: ReadonlyMap<string, unknown>): Result<Mod> {
       return [];
     });
   const worlds = read(manifest.content.worlds, WORLD);
+  const additions = read(manifest.content.additions, ADDITION);
   const items = read(manifest.content.items, ITEM);
   const sounds = read(manifest.content.sounds, SOUNDS);
   const { script: scriptFile } = manifest.content;
@@ -72,6 +76,7 @@ export function readMod(files: ReadonlyMap<string, unknown>): Result<Mod> {
   const mod: Mod = {
     manifest,
     worlds: worlds.map(({ data }) => data),
+    additions: additions.map(({ data }) => data),
     items: items.map(({ data }) => data),
     voices: sounds.flatMap(({ data }) => data.voices),
     loops: sounds.flatMap(({ data }) => data.loops),
@@ -87,22 +92,35 @@ export function readMod(files: ReadonlyMap<string, unknown>): Result<Mod> {
   const loop = namesOf('loop', mod, mod.loops, (id) => loops.has(id));
   // The game's own finds are part of exploring its worlds, so mods cannot hand them out.
   const item = namesOf('item', mod, mod.items, () => false);
+  // Its own worlds already have a file of their own to put things in.
+  const world = namesOf('world', mod, [], (id) => places.has(id) && places.get(id).kind !== 'test' && !id.includes(':'));
   const { report } = problems;
+  const named = <T extends Pick<WorldData, 'objects' | 'finds'>>(data: T, where: string) => ({
+    ...data,
+    objects: data.objects.map((object, index) => ({
+      ...object,
+      hum: object.hum && { ...object.hum, loop: loop(object.hum.loop, `${where}.objects[${index}].hum.loop`, report) },
+    })),
+    finds: data.finds.map((find, index) => ({ ...find, item: item(find.item, `${where}.finds[${index}].item`, report) })),
+  });
 
   const full: Mod = {
     ...mod,
     items: items.map(({ where, data }) => ({
       ...data, stepSound: data.stepSound && voice(data.stepSound, `${where}.stepSound`, report),
     })),
+    additions: additions.map(({ where, data }) => {
+      checkAddition(data, where, report);
+      if (mod.worlds.some(({ id }) => id === data.world)) {
+        report(`${where}.world`, 'is a world of this mod. Put things straight into its own file.');
+        return data;
+      }
+      return { ...named(data, where), world: world(data.world, `${where}.world`, report) };
+    }),
     worlds: worlds.map(({ where, data }) => {
       checkWorld(data, where, report);
       return {
-        ...data,
-        objects: data.objects.map((object, index) => ({
-          ...object,
-          hum: object.hum && { ...object.hum, loop: loop(object.hum.loop, `${where}.objects[${index}].hum.loop`, report) },
-        })),
-        finds: data.finds.map((find, index) => ({ ...find, item: item(find.item, `${where}.finds[${index}].item`, report) })),
+        ...named(data, where),
         sound: {
           ...data.sound,
           calls: data.sound.calls.map((call, index) => ({
@@ -112,20 +130,23 @@ export function readMod(files: ReadonlyMap<string, unknown>): Result<Mod> {
       };
     }),
   };
+  for (const id of repeated(full.additions.map((each) => each.world))) report(MANIFEST_FILE, `adds to "${id}" in two files. Put it all in one.`);
   return problems.result(full);
 }
 
 const repeated = (ids: readonly string[]) => new Set(ids.filter((id, index) => ids.indexOf(id) !== index));
 
-function checkPermissions({ manifest, worlds, items, voices, loops, script }: Mod, report: Report): void {
+const WHAT = { worlds: 'worlds', additions: 'things to other worlds', items: 'items', sounds: 'sounds' } as const;
+
+function checkPermissions({ manifest, worlds, additions, items, voices, loops, script }: Mod, report: Report): void {
   const used: Record<Permission, boolean> = {
-    worlds: worlds.length > 0, items: items.length > 0, sounds: voices.length + loops.length > 0,
+    worlds: worlds.length > 0, additions: additions.length > 0, items: items.length > 0, sounds: voices.length + loops.length > 0,
     script: script !== undefined,
   };
   for (const name of Object.keys(PERMISSIONS) as Permission[]) {
     const asked = manifest.permissions.includes(name);
-    if (used[name] && !asked) report(`${MANIFEST_FILE}.permissions`, `must include "${name}", because the mod ${name === 'script' ? 'has a script' : `adds ${name}`}.`);
-    if (asked && !used[name]) report(`${MANIFEST_FILE}.permissions`, `asks for "${name}", but the mod ${name === 'script' ? 'has no script' : `adds no ${name}`}.`);
+    if (used[name] && !asked) report(`${MANIFEST_FILE}.permissions`, `must include "${name}", because the mod ${name === 'script' ? 'has a script' : `adds ${WHAT[name]}`}.`);
+    if (asked && !used[name]) report(`${MANIFEST_FILE}.permissions`, `asks for "${name}", but the mod ${name === 'script' ? 'has no script' : `adds no ${WHAT[name]}`}.`);
   }
 }
 
@@ -149,9 +170,37 @@ function namesOf(
         ? `is in this mod, so leave out "${id}:".`
         : `belongs to the mod "${other}", which is not listed in "dependencies".`);
     } else if (names.has(name)) return modded(id, name);
-    else if (!inGame(name)) report(where, `names a ${kind} that does not exist: "${name}".`);
+    else if (!inGame(name)) report(where, `names ${kind === 'item' ? 'an' : 'a'} ${kind} that does not exist: "${name}".`);
     return name;
   };
+}
+
+/** Looks at each object, and returns what they cost together. */
+function checkObjects({ models, objects }: Pick<WorldData, 'models' | 'objects'>, where: string, report: Report, portal?: readonly [number, number]) {
+  let facets = 0;
+  let solids = 0;
+  objects.forEach(({ model, at }, index) => {
+    const parts = models.get(model);
+    if (!parts) return report(`${where}.objects[${index}].model`, `names a model that does not exist: "${model}".`);
+    facets += modelFacets(parts);
+    const solid = solidParts(parts);
+    solids += solid;
+    if (solid && portal && Math.hypot(at[0] - portal[0], at[1] - portal[1]) < PORTAL_ROOM) {
+      report(`${where}.objects[${index}].at`, `is too close to the portal. Keep solid things ${PORTAL_ROOM} m away.`);
+    }
+  });
+  return { facets, solids };
+}
+
+function checkAddition(addition: AdditionData, where: string, report: Report): void {
+  const { objects, finds } = addition;
+  if (!objects.length && !finds.length) report(where, 'adds nothing. Give it "objects" or "finds".');
+  for (const id of repeated([...objects.flatMap(({ read }) => read?.id ?? []), ...finds.map(({ item }) => item)])) {
+    report(where, `has two things to use called "${id}".`);
+  }
+  const { facets, solids } = checkObjects(addition, where, report);
+  if (facets > LIMITS.addedFacets) report(where, `has ${facets} facets. The most to add to a world is ${LIMITS.addedFacets}.`);
+  if (solids > LIMITS.addedSolids) report(where, `has ${solids} solid parts. The most to add to a world is ${LIMITS.addedSolids}.`);
 }
 
 /** Catches what no single field can: things that are wrong only together. */
@@ -176,19 +225,8 @@ function checkWorld(world: WorldData, where: string, report: Report): void {
   const ids = [...objects.flatMap(({ read }) => read?.id ?? []), ...lanterns.map(({ id }) => id), ...finds.map(({ item }) => item)];
   for (const id of repeated(ids)) report(where, `has two things to use called "${id}".`);
 
-  let facets = 0;
-  let solids = 0;
   for (const [name] of models) if (Object.hasOwn(PLANTS, name)) report(`${where}.models.${name}`, 'has the name of one of the game’s plants.');
-  objects.forEach(({ model, at }, index) => {
-    const parts = models.get(model);
-    if (!parts) return report(`${where}.objects[${index}].model`, `names a model that does not exist: "${model}".`);
-    facets += modelFacets(parts);
-    const solid = solidParts(parts);
-    solids += solid;
-    if (solid && Math.hypot(at[0] - portal.at[0], at[1] - portal.at[1]) < PORTAL_ROOM) {
-      report(`${where}.objects[${index}].at`, `is too close to the portal. Keep solid things ${PORTAL_ROOM} m away.`);
-    }
-  });
+  let { facets, solids } = checkObjects(world, where, report, portal.at);
   plants.forEach(({ what, count, colors, solid }, index) => {
     const path = `${where}.plants[${index}]`;
     const parts = models.get(what);

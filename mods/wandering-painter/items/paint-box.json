@@ -1,0 +1,20 @@
+{
+  "id": "paint-box",
+  "name": "Paint box",
+  "does": "The brushes rattle as you walk.",
+  "prompt": "Pick up the paint box",
+  "text": ["Eleven colours, worn down unevenly. Whoever owned it was running out of blue."],
+  "model": [
+    { "shape": "block", "size": [0.3, 0.07, 0.2], "color": ["woodDark", "wood", "woodDark"] },
+    { "shape": "block", "size": [0.3, 0.03, 0.2], "at": [0, 0.075, 0], "color": ["wood", "woodDark", "wood"] },
+    { "shape": "block", "size": [0.05, 0.03, 0.02], "at": [0, 0.06, 0.105], "color": "brass" },
+    { "shape": "block", "size": [0.05, 0.012, 0.05], "at": [-0.09, 0.104, 0.02], "color": "rust" },
+    { "shape": "block", "size": [0.05, 0.012, 0.05], "at": [-0.03, 0.104, 0.02], "color": "alienCap" },
+    { "shape": "block", "size": [0.05, 0.012, 0.05], "at": [0.03, 0.104, 0.02], "color": "turquoise" },
+    { "shape": "block", "size": [0.05, 0.012, 0.05], "at": [0.09, 0.104, 0.02], "color": "petalGold" },
+    { "shape": "column", "size": [0.014, 0.24, 0.014], "at": [-0.11, 0.11, -0.06], "sides": 4, "turn": [0, 0, -90], "color": "rope" },
+    { "shape": "cone", "size": [0.024, 0.05, 0.024], "at": [0.13, 0.11, -0.06], "sides": 5, "turn": [0, 0, -90], "color": "ink" }
+  ],
+  "worn": { "at": [0.31, -0.02, 0.06], "turn": [0, 90, 90], "size": 0.8 },
+  "stepSound": "brushes"
+}

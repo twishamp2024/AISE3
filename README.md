@@ -176,6 +176,7 @@ src/
     nexus/        The hub, with five portals
     <dimension>/  One folder per dimension
     glade/        The milestone 1 island, kept for testing
+mods/           Two example mods, which the game does not include
 tests/          Unit tests for the pure logic
 ```
 
@@ -296,7 +297,7 @@ the game ignore everybody's saved progress.
 
 [docs/architecture.md](docs/architecture.md) explains how extensions work and what
 is planned for mods. [docs/modding-api.md](docs/modding-api.md) describes the format of a
-mod. Players cannot install mods yet.
+mod, and [mods/](mods) has two examples. Players cannot install mods yet.
 
 ## Decisions and trade-offs
 

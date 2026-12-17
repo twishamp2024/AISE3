@@ -3,7 +3,7 @@
 The game is becoming a platform: developers add content without editing the engine,
 and players will install mods. This page says what exists, what is planned, and why.
 
-Milestones 1 to 4 are built. The game starts and saves mods, but **players cannot install
+Milestones 1 to 5 are built. The game starts and saves mods, but **players cannot install
 them yet**, because there is no Mod Manager.
 
 ## What exists
@@ -24,6 +24,7 @@ Each registry sits with the system that reads it:
 | Content | Registry | Registered in |
 | --- | --- | --- |
 | Places | `systems/dimensions/catalogue.ts` | `activate` |
+| Things added to another's place | `systems/dimensions/additions.ts` | `content` |
 | Panels with a key, such as the journal | `systems/session/panelStore.ts` | `activate` |
 | Items for the bag | `systems/inventory/equipment.ts` | `content` |
 | Emblems and Nexus displays | `systems/portals/displays.ts` | `content` |
@@ -128,6 +129,19 @@ Everything is in `src/modding/`. It downloads only if a mod is installed.
    without the mod's id in front. `readMod` has already checked both. The gate is there in
    case it missed something.
 
+`mods/` holds two example mods. Nothing in `src/` knows about them, and they are not part of
+the published game. `tests/exampleMods.test.ts` installs them as a player would.
+
+### Things added to existing places
+
+An addition belongs to one extension and stands in a place that belongs to another.
+`PlaceHost` draws every addition beside the place's own `World`, so a world never knows what
+has been added to it. A place must give its ground `height` to be added to. The test island
+does not.
+
+The world was not built around these things, so one near a portal, or where the explorer
+appears, has no colliders during that visit. Nobody can be shut in.
+
 To add a field, put it in the format with a limit, use it in `build/`, describe it in the
 reference, and raise the middle number of `API_VERSION`.
 
@@ -175,7 +189,7 @@ method in the prelude of `sandbox.ts`, and a line in the reference.
 | Key | Holds |
 | --- | --- |
 | `autosave` | The main save. It never mentions a mod |
-| `mod-save:<id>` | What was found in one mod |
+| `mod-save:<id>` | What was found in one mod, including anything it added to the game's worlds |
 | `mod-data:<id>` | What its script has saved |
 | `mod-whereabouts` | Where the explorer stands, while that is in a mod's world |
 | `mod:<id>` | The installed mod itself |
@@ -233,7 +247,7 @@ registered again.
 | 2 | Move items, panels, sounds, emblems and Nexus displays over | Done |
 | 3 | Extension API: data formats, permissions, versions | Done |
 | 4 | Mod loader and sandbox: manifests, dependencies, load order, failures | Done |
-| 5 | Example mods: a new dimension, and a content mod | Next |
-| 6 | Mod Manager | Planned |
+| 5 | Example mods: a new dimension, and a content mod | Done |
+| 6 | Mod Manager | Next |
 | 7 | Hardening: hostile and crashing mods, limits, other browsers | Planned |
 | 8 | Modding guides, templates and distribution | Planned |

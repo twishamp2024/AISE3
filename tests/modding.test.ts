@@ -22,7 +22,8 @@ import { limitContext, PERMISSION_NAMES } from '@/modding/permissions';
 import { API_VERSION, isRange, satisfies } from '@/modding/version';
 import { partGeometry } from '@/modding/build/model';
 import { plantFrom } from '@/modding/build/plants';
-import { hullsOf, planWorld } from '@/modding/build/world';
+import { hullsOf } from '@/modding/build/things';
+import { planWorld } from '@/modding/build/world';
 import { landscape } from '@/modding/build/terrain';
 
 /* The example in the reference is the mod these tests use, so it always works. */
@@ -112,7 +113,7 @@ describe('reading a mod', () => {
     ['a path out of the mod', MOD, (m) => { m.content.worlds = ['../save.json']; }, 'mod.json.content.worlds[0]: must be a path such as "worlds/orchard.json", but is "../save.json".'],
     ['a voice that does not exist', ITEM, (i) => { i.stepSound = 'kazoo'; }, 'items/pear.json.stepSound: names a voice that does not exist: "kazoo".'],
     ['a mod it does not depend on', ITEM, (i) => { i.stepSound = 'brass-band:kazoo'; }, 'items/pear.json.stepSound: belongs to the mod "brass-band", which is not listed in "dependencies".'],
-    ['one of the game’s own finds', WORLD, (w) => { w.finds[0].item = 'lamp'; }, 'worlds/orchard.json.finds[0].item: names a item that does not exist: "lamp".'],
+    ['one of the game’s own finds', WORLD, (w) => { w.finds[0].item = 'lamp'; }, 'worlds/orchard.json.finds[0].item: names an item that does not exist: "lamp".'],
     ['a model that does not exist', WORLD, (w) => { w.objects[0].model = 'pres'; }, 'worlds/orchard.json.objects[0].model: names a model that does not exist: "pres".'],
     ['the same point twice in a path', WORLD, (w) => { w.paths[0] = [[1, 1], [1, 1]]; }, 'worlds/orchard.json.paths[0]: has the same point twice in a row.'],
     ['a wall in the portal', WORLD, (w) => { w.objects[0].at = [1, 17]; }, 'worlds/orchard.json.objects[0].at: is too close to the portal. Keep solid things 3 m away.'],
@@ -256,7 +257,7 @@ describe('building a mod', () => {
     expect(() => limited.voices.register({ id: 'chime', play: silent })).toThrow('does not begin with');
     expect(() => limited.voices.register({ id: 'quiet-orchardist:x', play: silent })).toThrow('does not begin with');
     expect(() => limited.items.register({ ...items.get('lamp'), id: 'quiet-orchard:lamp' })).toThrow('"items" permission');
-    expect(Object.keys(limited).sort()).toEqual(['displays', 'id', 'items', 'loops', 'places', 'voices']);
+    expect(Object.keys(limited).sort()).toEqual(['additions', 'displays', 'id', 'items', 'loops', 'places', 'voices']);
     limited.voices.register({ id: 'quiet-orchard:ok', play: silent });
     scope.close();
     expect(voices.has('quiet-orchard:ok')).toBe(false);

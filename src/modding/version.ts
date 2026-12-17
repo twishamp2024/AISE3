@@ -6,7 +6,7 @@
  * - Raise the middle one when something is added. Below 1, also when something breaks.
  * - From 1.0.0 on, raise the first one when an existing mod could break.
  */
-export const API_VERSION = '0.2.0';
+export const API_VERSION = '0.3.0';
 
 type Version = readonly [major: number, minor: number, patch: number];
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Player } from '@/systems/player/Player';
 import { Portal } from '@/systems/portals/Portal';
+import { additionsTo } from './additions';
 import type { PlaceId } from './catalogue';
 import { resolveArrival, type PlaceDefinition } from './place';
 import { usePlaceStore } from './placeStore';
@@ -15,6 +16,7 @@ function CurrentPlace({ id, definition }: { id: PlaceId; definition: PlaceDefini
   return (
     <>
       <World />
+      {additionsTo(id).map(({ id: addition, Things }) => <Things key={addition} definition={definition} />)}
       {portals.map((placement, index) => (
         <Portal key={index} id={`${id}.portal-${index}`} place={id} placement={placement} />
       ))}

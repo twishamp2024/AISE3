@@ -1,4 +1,5 @@
 import { loops, voices, type LoopRegistration, type VoiceRegistration } from '@/systems/audio/sounds';
+import { additions, type Addition } from '@/systems/dimensions/additions';
 import { places, type PlaceRegistration } from '@/systems/dimensions/catalogue';
 import { items, type ItemRegistration } from '@/systems/inventory/equipment';
 import { displays, type PlaceDisplay } from '@/systems/portals/displays';
@@ -35,6 +36,7 @@ export interface ExtensionContext {
 export interface ContentContext extends ExtensionContext {
   readonly items: Registers<ItemRegistration>;
   readonly displays: Registers<PlaceDisplay>;
+  readonly additions: Registers<Addition>;
   readonly voices: Registers<VoiceRegistration>;
   readonly loops: Registers<LoopRegistration>;
 }
@@ -61,6 +63,7 @@ export function createContext(id: string, scope: Scope): ContentContext {
     panels: { register: (panel) => scope.add(addPanel(id, panel)) },
     items: { register: (item) => scope.add(items.register(id, item)) },
     displays: { register: (display) => scope.add(displays.register(id, display)) },
+    additions: { register: (addition) => scope.add(additions.register(id, addition)) },
     voices: { register: (voice) => scope.add(voices.register(id, voice)) },
     loops: { register: (loop) => scope.add(loops.register(id, loop)) },
     events: { on: (name, handler) => scope.add(gameEvents.on(name, handler)) },
