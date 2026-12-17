@@ -1,7 +1,7 @@
 # Player guide
 
 Answers to common questions about [The Infinite Elsewhere](https://twishamp2024.github.io/AISE3/).
-The title and pause screens link here, and list the keys too. Press Esc to pause.
+The list of keys is also in the game: press Esc at any time.
 
 - [Getting started](#getting-started)
 - [Looking around](#looking-around)

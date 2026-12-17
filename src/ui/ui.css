@@ -238,13 +238,6 @@ kbd {
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 
-.main-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.5rem;
-}
-
 .veil {
   position: fixed;
   inset: 0;
@@ -828,16 +821,6 @@ kbd {
 .quiet[aria-pressed='true'] {
   outline: none;
   border-bottom-color: var(--marigold);
-}
-
-/* Underlined from the start, as nothing else about it says it is a link. */
-.guide-link {
-  border-bottom-color: var(--mist-soft);
-}
-
-.guide-link:focus-visible {
-  outline: 2px solid var(--marigold);
-  outline-offset: 2px;
 }
 
 @media (max-width: 640px) {

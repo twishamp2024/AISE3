@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { captureMouse } from '@/systems/session/pointerLock';
 import { ControlsList } from './ControlsList';
-import { GuideLink } from './GuideLink';
 import { SoundControl } from './SoundControl';
 
 export function PauseScreen() {
@@ -14,12 +13,9 @@ export function PauseScreen() {
         <h2 id="pause-heading">Paused</h2>
         <ControlsList />
         <SoundControl />
-        <div className="main-actions">
-          <button ref={resume} type="button" className="action" onClick={captureMouse}>
-            Keep exploring
-          </button>
-          <GuideLink />
-        </div>
+        <button ref={resume} type="button" className="action" onClick={captureMouse}>
+          Keep exploring
+        </button>
       </section>
     </div>
   );
