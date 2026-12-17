@@ -8,7 +8,7 @@ import { SOUNDS, type LoopData, type VoiceData } from './formats/sound';
 import { PLANTS, WORLD, type PlantName, type WorldData } from './formats/world';
 import { checkManifest, MANIFEST_FILE, type ModManifest } from './manifest';
 import { modded, PERMISSIONS, type Permission } from './permissions';
-import { landscape } from './build/terrain';
+import { landscape } from './builders/terrain';
 
 /** A mod that has been read and found to be sound. Every name in it is a full id. */
 export interface Mod {

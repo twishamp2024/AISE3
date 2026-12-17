@@ -20,11 +20,11 @@ import { modExtension } from '@/modding/modExtension';
 import { readMod, type Mod } from '@/modding/modPackage';
 import { limitContext, PERMISSION_NAMES } from '@/modding/permissions';
 import { API_VERSION, isRange, satisfies } from '@/modding/version';
-import { partGeometry } from '@/modding/build/model';
-import { plantFrom } from '@/modding/build/plants';
-import { hullsOf } from '@/modding/build/things';
-import { planWorld } from '@/modding/build/world';
-import { landscape } from '@/modding/build/terrain';
+import { partGeometry } from '@/modding/builders/model';
+import { plantFrom } from '@/modding/builders/plants';
+import { hullsOf } from '@/modding/builders/things';
+import { planWorld } from '@/modding/builders/world';
+import { landscape } from '@/modding/builders/terrain';
 
 /* The example in the reference is the mod these tests use, so it always works. */
 const REFERENCE = readFileSync('docs/modding-api.md', 'utf8');

@@ -30,14 +30,14 @@ export function modExtension(mod: Mod, granted: readonly Permission[], services?
           id: place, kind: 'dimension', order: ORDER, name: title, description, accent, revision,
           // Planned on the first visit. If it fails, the portal says so and stays open to try again.
           load: async () => {
-            const { worldFrom } = await import('./build/world');
+            const { worldFrom } = await import('./builders/world');
             return { default: (made ??= worldFrom(place, world)) };
           },
         });
       }
     },
     content: async () => {
-      const [{ registerContent }, { runScript }] = await Promise.all([import('./build/content'), import('./sandbox/runScript')]);
+      const [{ registerContent }, { runScript }] = await Promise.all([import('./builders/content'), import('./sandbox/runScript')]);
       return {
         default: (context) => {
           registerContent(mod, limitContext(context, granted));

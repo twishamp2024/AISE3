@@ -118,7 +118,7 @@ Everything is in `src/modding/`. It downloads only if a mod is installed.
 | `permissions.ts` | What a mod can ask for, and the gate that holds it to that |
 | `modPackage.ts` | Reads a whole mod, then checks what is only wrong together |
 | `modExtension.ts` | Makes a mod into an ordinary extension |
-| `build/` | Builds worlds, models, items and sounds from the data |
+| `builders/` | Builds worlds, models, items and sounds from the data |
 
 1. `readMod` takes parsed JSON. Nothing is used until a format has read it, and a fresh
    copy is all that leaves. It must run after the game's own content has loaded.
@@ -142,7 +142,7 @@ does not.
 The world was not built around these things, so one near a portal, or where the explorer
 appears, has no colliders during that visit. Nobody can be shut in.
 
-To add a field, put it in the format with a limit, use it in `build/`, describe it in the
+To add a field, put it in the format with a limit, use it in `builders/`, describe it in the
 reference, and raise the middle number of `API_VERSION`.
 
 ## Loading mods
