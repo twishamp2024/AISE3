@@ -1,0 +1,14 @@
+{
+  "id": "bell",
+  "name": "Small bell",
+  "does": "Rings softly as you walk.",
+  "prompt": "Pick up the bell",
+  "text": ["No bigger than a plum, and still bright."],
+  "model": [
+    { "shape": "ring", "size": [0.06, 0.06, 0.015], "at": [0, -0.05, 0], "color": "brass" },
+    { "shape": "column", "size": [0.16, 0.16, 0.16], "at": [0, -0.2, 0], "sides": 8, "taper": 0.5, "color": "brass" },
+    { "shape": "rock", "size": [0.05, 0.05, 0.05], "at": [0, -0.23, 0], "color": "iron" }
+  ],
+  "worn": { "at": [0.25, 0.28, 0.2], "swings": true },
+  "stepSound": "ring"
+}

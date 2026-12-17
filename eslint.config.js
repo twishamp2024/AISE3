@@ -20,7 +20,7 @@ export default tseslint.config(
   },
   {
     // All that a mod's script has. See docs/modding-api.md.
-    files: ['mods/**/*.js'],
+    files: ['{mods,templates}/**/*.js'],
     languageOptions: { sourceType: 'script', globals: { mod: 'readonly', setTimeout: 'readonly', setInterval: 'readonly' } },
   },
 );

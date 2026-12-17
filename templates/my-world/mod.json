@@ -1,0 +1,12 @@
+{
+  "id": "my-world",
+  "name": "My World",
+  "version": "1.0.0",
+  "api": "^0.4.0",
+  "description": "A small island with one thing to look at.",
+  "author": "Your name",
+  "permissions": ["worlds"],
+  "content": {
+    "worlds": ["worlds/island.json"]
+  }
+}

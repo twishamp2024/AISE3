@@ -155,7 +155,7 @@ function checkPermissions({ manifest, worlds, additions, items, voices, loops, s
  * name the game starts to use later never changes what an older mod means.
  */
 function namesOf(
-  kind: Borrowed['kind'], { manifest: { id, dependencies }, borrowed }: Mod, own: readonly { id: string }[], inGame: (id: string) => boolean,
+  kind: Borrowed['kind'], { manifest: { id, dependencies, optionalDependencies }, borrowed }: Mod, own: readonly { id: string }[], inGame: (id: string) => boolean,
 ) {
   const names = new Set(own.map((each) => each.id));
   return (name: string, where: string, report: Report): string => {
@@ -166,8 +166,11 @@ function namesOf(
         borrowed.push({ kind, id: name });
         return name;
       }
+      const optional = optionalDependencies.has(other);
+      if (optional && kind === 'world') return name;
       report(where, other === id
         ? `is in this mod, so leave out "${id}:".`
+        : optional ? `belongs to the mod "${other}", which is optional. Only the "world" of an addition can.`
         : `belongs to the mod "${other}", which is not listed in "dependencies".`);
     } else if (names.has(name)) return modded(id, name);
     else if (!inGame(name)) report(where, `names ${kind === 'item' ? 'an' : 'a'} ${kind} that does not exist: "${name}".`);

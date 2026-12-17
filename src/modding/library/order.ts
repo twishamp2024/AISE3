@@ -1,7 +1,7 @@
 import type { ModManifest } from '../manifest';
 import { satisfies } from '../version';
 
-type Needs = Pick<ModManifest, 'id' | 'name' | 'version' | 'dependencies'>;
+type Needs = Pick<ModManifest, 'id' | 'name' | 'version' | 'dependencies' | 'conflicts'>;
 
 export interface Plan {
   /** Every mod that can start, after everything it depends on. */
@@ -44,6 +44,10 @@ export function planOrder(mods: readonly Needs[], others: ReadonlyMap<string, st
     }
     if (done.has(mod.id)) return;
     done.add(mod.id);
+    // Whoever says so steps aside, so which of the two was installed first never matters.
+    const rival = [...mod.conflicts].map(([id, range]) => ({ mod: byId.get(id), range }))
+      .find((each) => each.mod && satisfies(each.mod.version, each.range))?.mod;
+    if (rival && !blocked.has(mod.id)) blocked.set(mod.id, `It does not work with ${rival.name}. Switch one of them off.`);
     for (const [id, range] of needs) {
       if (blocked.has(mod.id)) break;
       const problem = problemWith(id, range);

@@ -1,12 +1,14 @@
 import { loops, voices } from '@/systems/audio/sounds';
 import { places } from '@/systems/dimensions/catalogue';
 import { extensionHost } from '@/systems/extensions/extensionHost';
+import { modOf } from '@/systems/extensions/ids';
 import { items } from '@/systems/inventory/equipment';
 import { useSessionStore } from '@/systems/session/sessionStore';
 import { modExtension } from '../modExtension';
 import type { Borrowed, Mod } from '../modPackage';
 import { readScriptData } from '../sandbox/scriptData';
 import { scriptServices } from '../sandbox/scriptServices';
+import { satisfies } from '../version';
 import type { InstalledMod } from './library';
 import { useModStore } from './modStore';
 import { survey, type About } from './survey';
@@ -28,9 +30,12 @@ export async function startInstalled(stored: readonly unknown[]): Promise<string
 
   const byId = new Map(mods.map((each) => [each.installed.id, each]));
   const running: string[] = [];
+  const present = new Map(order.map((id) => [id, byId.get(id)!.mod!.manifest.version]));
+  const optional: { id: string; world: string }[] = [];
   for (const id of order) {
-    const { installed, about, mod } = byId.get(id)!;
-    if (!mod) continue;
+    const { installed, about, mod: whole } = byId.get(id)!;
+    if (!whole) continue;
+    const mod = forThese(whole, present);
     const missing = [...mod.manifest.dependencies.keys()].find((each) => !running.includes(each));
     const reason = missing
       ? `It needs ${byId.get(missing)!.about.name}, which could not start.`
@@ -40,9 +45,31 @@ export async function startInstalled(stored: readonly unknown[]): Promise<string
       continue;
     }
     running.push(id);
+    optional.push(...mod.additions.filter(({ world }) => optionalOwner(mod, world)).map(({ world }) => ({ id, world })));
+  }
+  // Only known now, as a mod does not wait for those that are optional to it.
+  for (const { id, world } of optional) {
+    if (running.includes(modOf(world)!) && !places.has(world)) {
+      useModStore.getState().warn(id, `It adds to the world "${world}", which does not exist.`);
+    }
   }
   useSessionStore.setState({ modsFailed: useModStore.getState().mods.filter(({ state }) => state === 'failed').length });
   return running;
+}
+
+/** The mod that a world belongs to, if this one only adds to it when it is there. */
+function optionalOwner({ manifest }: Mod, world: string): string | null {
+  const other = modOf(world);
+  return other !== null && manifest.optionalDependencies.has(other) ? other : null;
+}
+
+/** Leaves out what is meant for optional mods that are not there, or are the wrong version. */
+function forThese(mod: Mod, present: ReadonlyMap<string, string>): Mod {
+  const additions = mod.additions.filter(({ world }) => {
+    const other = optionalOwner(mod, world);
+    return other === null || satisfies(present.get(other) ?? '', mod.manifest.optionalDependencies.get(other)!);
+  });
+  return { ...mod, additions };
 }
 
 /** Dependencies run by now, so whatever this mod uses from them must be there. */

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { statusOf } from '@/modding/library/manager';
 import { useModStore } from '@/modding/library/modStore';
 import type { SurveyedMod } from '@/modding/library/survey';
@@ -26,7 +26,12 @@ function InstalledMod({ mod, changed, onSwitch, onRemove }: Actions & { mod: Sur
   const { installed: { id, enabled, granted }, about: { name, version, author, description }, problems } = mod;
   const running = useModStore((state) => state.mods.find((each) => each.id === id));
   const status = statusOf(mod, running, changed);
-  const needs = [...(mod.mod?.manifest.dependencies ?? [])];
+  const manifest = mod.mod?.manifest;
+  const others = [
+    ['It needs these mods', manifest?.dependencies],
+    ['It has more to find with these mods', manifest?.optionalDependencies],
+    ['It does not work with these mods', manifest?.conflicts],
+  ] as const;
 
   return (
     <li className="mod">
@@ -73,12 +78,12 @@ function InstalledMod({ mod, changed, onSwitch, onRemove }: Actions & { mod: Sur
         ) : (
           <p>Do nothing.</p>
         )}
-        {needs.length > 0 && (
-          <>
-            <h4>It needs these mods</h4>
-            <ul>{needs.map(([other, range]) => <li key={other}>{other} {range}</li>)}</ul>
-          </>
-        )}
+        {others.map(([title, named]) => named && named.size > 0 && (
+          <Fragment key={title}>
+            <h4>{title}</h4>
+            <ul>{[...named].map(([other, range]) => <li key={other}>{other} {range}</li>)}</ul>
+          </Fragment>
+        ))}
         {problems.length > 0 && (
           <>
             <h4>Tell its author</h4>

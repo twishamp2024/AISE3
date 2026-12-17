@@ -1,5 +1,5 @@
 import {
-  check, dictionary, list, object, oneOf, optional, pattern, text, withDefault, type Format, type Infer, type Result,
+  check, dictionary, list, object, oneOf, optional, pattern, Problems, text, withDefault, type Format, type Infer, type Result,
 } from './format';
 import { PERMISSION_NAMES } from './permissions';
 import { API_VERSION, isRange, isVersion, satisfies } from './version';
@@ -29,6 +29,8 @@ export const SCRIPT_FILE = /^(?=.{1,100}$)(?:[a-z0-9_-]+\/){0,4}[a-z0-9_-]+\.js$
 const file = pattern(MOD_FILE, 'must be a path such as "worlds/orchard.json"');
 const files = (most: number) => withDefault(list(file, 0, most), []);
 
+const otherMods = withDefault(dictionary(localName, versionRange, 20), new Map());
+
 const MANIFEST = object({
   id: localName,
   name: text(50),
@@ -39,7 +41,11 @@ const MANIFEST = object({
   author: optional(text(60)),
   permissions: withDefault(list(oneOf(PERMISSION_NAMES), 0, PERMISSION_NAMES.length), []),
   /** Mods that must be present too, and which versions of them will do. */
-  dependencies: withDefault(dictionary(localName, versionRange, 20), new Map()),
+  dependencies: otherMods,
+  /** Mods whose worlds it adds to if they are there. It starts without them too. */
+  optionalDependencies: otherMods,
+  /** Mods that it must not run beside. */
+  conflicts: otherMods,
   content: object({
     worlds: files(8),
     /** Things for worlds that belong to the game or to other mods. */
@@ -67,5 +73,21 @@ export function checkManifest(value: unknown): Result<ModManifest> {
       message: `needs version ${api} of the modding API, but this game has ${API_VERSION}.`,
     }] };
   }
-  return check(MANIFEST, value, MANIFEST_FILE);
+  const checked = check(MANIFEST, value, MANIFEST_FILE);
+  return checked.ok ? checkOthers(checked.value) : checked;
+}
+
+/** A mod can stand in only one relation to another, and in none to itself. */
+function checkOthers(manifest: ModManifest): Result<ModManifest> {
+  const problems = new Problems();
+  const said = new Map<string, string>();
+  for (const field of ['dependencies', 'optionalDependencies', 'conflicts'] as const) {
+    for (const id of manifest[field].keys()) {
+      const where = `${MANIFEST_FILE}.${field}`;
+      if (id === manifest.id) problems.report(where, 'names this mod itself.');
+      else if (said.has(id)) problems.report(where, `names "${id}", which is in "${said.get(id)}" too. Use one of them.`);
+      said.set(id, field);
+    }
+  }
+  return problems.result(manifest);
 }

@@ -2,7 +2,7 @@
   "id": "wandering-painter",
   "name": "The Wandering Painter",
   "version": "1.0.0",
-  "api": "^0.3.0",
+  "api": "^0.4.0",
   "description": "Somebody has been through the worlds before you, with an easel and a box of paints.",
   "author": "The Infinite Elsewhere",
   "permissions": ["additions", "items", "sounds", "script"],

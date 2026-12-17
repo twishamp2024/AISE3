@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { additionsTo } from '@/systems/dimensions/additions';
 import { places } from '@/systems/dimensions/catalogue';
@@ -13,7 +13,11 @@ import { planObjects } from '@/modding/builders/things';
 import { planWorld } from '@/modding/builders/world';
 import { installMod } from '@/modding/library/library';
 import { openPackage } from '@/modding/library/package';
+import { gather } from '@/modding/library/packed';
+import { openZip } from '@/modding/library/zip';
 import type { Mod } from '@/modding/modPackage';
+import { filesIn, modDownloads } from '../tools/modDownloads';
+import { modsPage } from '../tools/modsPage';
 
 const stored = vi.hoisted(() => new Map<string, unknown>());
 vi.mock('@/systems/save/database', () => ({
@@ -25,17 +29,13 @@ vi.mock('@/systems/save/database', () => ({
 // Node has no frames or workers. The scripts are tried below without them.
 vi.mock('@/modding/sandbox/runScript', async (original) => ({ ...(await original()), runScript: () => () => {} }));
 
-/** As a player would get it: the files of one folder, and nothing from the game. */
-function read(name: string): Record<string, string> {
-  const root = join('mods', name);
-  const files = readdirSync(root, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
-  return Object.fromEntries(files.map((entry) => {
-    const path = join(entry.parentPath, entry.name);
-    return [relative(root, path), readFileSync(path, 'utf8')];
-  }));
-}
+const foldersIn = (folder: string) => readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map(({ name }) => name);
+const EXAMPLES = foldersIn('mods');
+const TEMPLATES = foldersIn('templates');
+const NAMES = [...EXAMPLES, ...TEMPLATES];
 
-const NAMES = readdirSync('mods', { withFileTypes: true }).filter((entry) => entry.isDirectory()).map(({ name }) => name);
+/** As a player would get it: the files of one folder, and nothing from the game. */
+const read = (name: string): Record<string, string> => Object.fromEntries(filesIn(join(TEMPLATES.includes(name) ? 'templates' : 'mods', name)));
 
 function open(name: string): Mod {
   const opened = openPackage(read(name));
@@ -60,7 +60,7 @@ afterEach(() => {
   for (const id of extensionHost.active) if (!OFFICIAL.includes(id)) extensionHost.deactivate(id);
 });
 
-describe.each(NAMES)('the example mod "%s"', (name) => {
+describe.each(NAMES)('the mod "%s"', (name) => {
   it('has nothing wrong in it, and is named after its folder', () => {
     expect(open(name).manifest.id).toBe(name);
   });
@@ -68,7 +68,14 @@ describe.each(NAMES)('the example mod "%s"', (name) => {
   it('lists every file it has', () => {
     const { content } = open(name).manifest;
     const listed = ['mod.json', ...content.worlds, ...content.additions, ...content.items, ...content.sounds, ...(content.script ? [content.script] : [])];
-    expect(Object.keys(read(name)).sort()).toEqual(listed.sort());
+    expect(Object.keys(read(name)).filter((path) => path !== 'README.md').sort()).toEqual(listed.sort());
+  });
+
+  it('can be downloaded, and is the same mod when it arrives', async () => {
+    const zip = modDownloads().get(`${name}.zip`) as Buffer;
+    const gathered = await gather(await openZip(new Blob([new Uint8Array(zip)])));
+    const files = Object.entries(read(name)).filter(([path]) => path !== 'README.md');
+    expect(gathered).toEqual({ ok: true, value: Object.fromEntries(files) });
   });
 });
 
@@ -81,10 +88,82 @@ describe('the example mods', () => {
       expect(items.has(item)).toBe(true);
       createGear(item).dispose();
     }
-    expect(additionsTo('red-frontier').map(({ id }) => id)).toEqual(['wandering-painter:red-frontier']);
+    expect(places.has('my-world:island')).toBe(true);
+    expect(additionsTo('red-frontier').map(({ id }) => id).sort()).toEqual(['my-find:red-frontier', 'wandering-painter:red-frontier']);
 
     extensionHost.deactivate('wandering-painter');
-    expect(additionsTo('red-frontier')).toEqual([]);
+    expect(additionsTo('red-frontier').map(({ id }) => id)).toEqual(['my-find:red-frontier']);
+  });
+});
+
+describe('the page of downloads', () => {
+  it('links to every zip, and to nothing that is not there', () => {
+    const made = modDownloads();
+    const links = [...(made.get('index.html') as string).matchAll(/href="([^"/]+)"/g)].map(([, file]) => file);
+    expect(links.sort()).toEqual([...made.keys()].filter((file) => file !== 'index.html').sort());
+  });
+
+  it('shows what a mod says as text, whatever it says', () => {
+    const page = modsPage([{ file: 'a.zip', name: '<img src=x onerror=alert(1)>', description: '"&', version: '1.0.0' }], []);
+    expect(page).not.toContain('<img');
+    expect(page).toContain('&#34;&#38;');
+  });
+});
+
+describe('the guide for authors', () => {
+  const guide = readFileSync('docs/making-mods.md', 'utf8');
+  const changed = (change: (island: string) => string) => {
+    const files = read('my-world');
+    return openPackage({ ...files, 'worlds/island.json': change(files['worlds/island.json']) });
+  };
+
+  it('suggests changes that work', () => {
+    expect(changed((text) => text.replace('"main": "grass"', '"main": "snowField"').replace('"broadleaf", "count": 12', '"pine", "count": 20')).ok).toBe(true);
+    const bench = JSON.parse(`{${/```json\n("models"[^]*?)```/.exec(guide)![1]}}`);
+    expect(changed((text) => {
+      const island = JSON.parse(text);
+      return JSON.stringify({ ...island, models: { ...island.models, ...bench.models }, objects: [...island.objects, ...bench.objects] });
+    }).ok).toBe(true);
+  });
+
+  it('quotes a mistake as the game reports it', () => {
+    const opened = changed((text) => text.replace('"main": "grass"', '"mian": "grass"'));
+    const told = opened.ok ? [] : opened.problems.map(({ where, message }) => `${where}: ${message}`);
+    expect(told.some((line) => guide.includes(line))).toBe(true);
+  });
+});
+
+describe('every page of documentation', () => {
+  it.each(['README.md', ...readdirSync('docs').map((file) => `docs/${file}`)])('%s links only to files and headings that exist', (page) => {
+    const headings = (file: string) => [...readFileSync(file, 'utf8').matchAll(/^#+ (.+)$/gm)]
+      .map(([, title]) => title.toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, '').replaceAll(' ', '-'));
+    for (const [, target] of readFileSync(page, 'utf8').matchAll(/\]\((?!https?:)([^)]+)\)/g)) {
+      const [path, heading] = target.split('#');
+      const file = path ? join(dirname(page), path) : page;
+      expect(existsSync(file), target).toBe(true);
+      if (heading) expect(headings(file), target).toContain(heading);
+    }
+  });
+});
+
+describe('the starter templates', () => {
+  it('put their things where explorers can reach them', async () => {
+    const [data] = open('my-find').additions;
+    const { height, portals } = await loadPlace(data.world);
+    const [stones] = planObjects('my-find:red-frontier', data, height!);
+    expect(canBlock(stones, portals, { position: [0, 0, 30] })).toBe(true);
+    const [x, , z] = stones.position;
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) expect(Math.abs(height!(x + dx, z + dz) - height!(x, z))).toBeLessThan(0.35);
+  });
+
+  it('say something the first time the bell is found, and never again', () => {
+    const find = (game: ReturnType<typeof perform>) => game.bus.emit('item:found', { item: 'my-find:bell', place: 'red-frontier' });
+    const first = perform('my-find');
+    find(first);
+    expect(first.say).toHaveBeenCalledOnce();
+    const next = perform('my-find', first.save.mock.lastCall![0]);
+    find(next);
+    expect(next.say).not.toHaveBeenCalled();
   });
 });
 

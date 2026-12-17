@@ -1,11 +1,12 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import { modDownloadsPlugin } from './tools/modDownloads.ts';
 
 export default defineConfig({
   // Relative links, so the built game works at any address, such as /AISE3/.
   base: './',
-  plugins: [react()],
+  plugins: [react(), modDownloadsPlugin()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

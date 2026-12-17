@@ -1,9 +1,14 @@
 # Extension architecture
 
-The game is becoming a platform: developers add content without editing the engine,
-and players will install mods. This page says what exists, what is planned, and why.
+Developers add content without editing the engine, and players add mods without touching
+the source code. Both go through the same registries. This page says how, and why.
 
-Milestones 1 to 7 are built. Players can add mods from a file or a folder.
+| You want to | Read |
+| --- | --- |
+| Make a mod | [Making a mod](making-mods.md), then the [reference](modding-api.md) |
+| Add official content, such as a world or an item | [What exists](#what-exists) |
+| Let mods do something new | [Extending the modding API](#extending-the-modding-api) |
+| Change how mods are loaded or contained | [Loading mods](#loading-mods) |
 
 ## What exists
 
@@ -91,6 +96,21 @@ so the engine never needs to know an item by name. A new kind of effect is an en
 **Panels** bring their own key. A key that is already in use is refused, and the hints on
 screen are written from what is registered.
 
+### Which registry to use
+
+| To add | Register it with | Copy |
+| --- | --- | --- |
+| A world | `places`, and `displays` for its emblem | `src/world/red-frontier/` |
+| An item | `items`, then place a `Find` | `src/world/forgotten-ruins/lamp.tsx` |
+| A panel with a key | `panels` | `src/base/` |
+| A sound | `voices` or `loops` | `src/world/iron-district/sounds.ts` |
+| Something in another's world | `additions` | `src/modding/builders/addition.tsx` |
+| A reaction to what happens | `events.on` | The example above |
+| Anything else that must be undone | `onShutdown` | The example above |
+
+A new **kind** of content needs a `Registry` beside the system that reads it, and a line in
+`createContext` in `extension.ts`. Nothing else in the host changes.
+
 ### Events
 
 Each is sent after it has happened. A listener that fails is reported, and never
@@ -128,8 +148,8 @@ Everything is in `src/modding/`. It downloads only if a mod is installed.
    without the mod's id in front. `readMod` has already checked both. The gate is there in
    case it missed something.
 
-`mods/` holds two example mods. Nothing in `src/` knows about them, and they are not part of
-the published game. `tests/exampleMods.test.ts` installs them as a player would.
+`mods/` holds two example mods and `templates/` two starting points. Nothing in `src/` knows
+about them, and the game does not contain them. `tests/exampleMods.test.ts` installs them as a player would.
 
 ### Things added to existing places
 
@@ -141,8 +161,16 @@ does not.
 The world was not built around these things, so one near a portal, or where the explorer
 appears, has no colliders during that visit. Nobody can be shut in.
 
-To add a field, put it in the format with a limit, use it in `builders/`, describe it in the
-reference, and raise the middle number of `API_VERSION`.
+### Extending the modding API
+
+1. Put the field in its format in `formats/`, with a limit.
+2. Use it in `builders/`. If it reaches a registry mods could not use before, give it a
+   permission in `permissions.ts`.
+3. Test what it allows and what it refuses.
+4. Describe it in the [reference](modding-api.md), and raise the middle number of `API_VERSION`.
+
+Below 1.0.0, step 4 means every mod must change its `api`. From 1.0.0 on, mods written for an
+older version keep working.
 
 ## Loading mods
 
@@ -162,9 +190,11 @@ any, it waits for the game's own content, then hands over to `src/modding/librar
 
 1. Stored mods are read and checked again. What is stored is never trusted.
 2. `planOrder` puts each mod after its dependencies. The order never depends on when
-   something was installed.
+   something was installed. Of two mods that conflict, the one that says so does not start.
 3. Each mod starts, then its content loads. If either fails, all of it is undone.
 4. A mod that fails is reported, and takes with it only the mods that need it.
+5. Optional mods change nothing about the order. Additions to their worlds are left out unless
+   a suitable version is there.
 
 **Changes take effect the next time the game starts.** Nothing is pulled out from under an
 explorer, and worlds never change shape while somebody is in them.
@@ -229,6 +259,24 @@ In a mod's world, the main save keeps the last spot in one of the game's own pla
 the mod, explorers go back there. Its part is kept in case the mod returns. A mod that does
 not start has its save neither read nor written.
 
+## Giving mods to people
+
+| Kind | Where it lives | Checked by |
+| --- | --- | --- |
+| Official content | `src/`, as trusted code | Review and tests |
+| A mod being written | A folder on its author's computer, added with **Add a folder** | The game |
+| A player's mods | The browser's storage | The game, when added and at every start |
+| Mods on the website | `mods/` and `templates/`, as zips | Tests, then the game |
+
+`tools/modDownloads.ts` makes the zips and the [page that lists them](https://twishamp2024.github.io/AISE3/mods/)
+during the build. The game links to the page and knows nothing about what is on it.
+
+**A library of mods in the game** is possible without changing the core. It would list names,
+addresses and a SHA-256 of each zip. A chosen zip would be fetched, compared with its hash, and
+then go through `openZip`, `gather` and `examine`, the same door as a file. The hash shows that a zip is the one
+that was listed, not that it is safe, so the player would still be asked. It was left out
+because someone would have to look after the list.
+
 ## Limits today
 
 - Descriptions, portal holograms and the photo viewfinder belong to the engine, and are not
@@ -237,6 +285,8 @@ not start has its save neither read nor written.
   still make it slow.
 - An error in a `useFrame` is not contained, because React does not see it. Mods have no way
   to cause one that we know of.
+- Mods cannot change how the explorer looks or moves, add panels, or add new effects to items.
+  Each would need its own format.
 - Mods are not signed, and nothing looks for updates. Players add a new version by hand.
 - The host is **not** a security boundary. Extensions are trusted code that ships
   with the game. Mods go through it only as data, and their scripts go to the sandbox.
@@ -273,6 +323,12 @@ never mentions mods, so its format need not change and removing a mod cannot har
 this time, and the next autosave would otherwise lose them. They are hidden until they are
 registered again.
 
+**A mod names only the API version, not the game's.** Two numbers that mean nearly the same
+would sooner or later disagree. Anything a mod can rely on is part of the API.
+
+**Mods cannot contain pictures, models or recordings.** The game has none itself, and a mod made
+only of shapes cannot break the art style or hide anything in a file.
+
 ## Milestones
 
 | | Milestone | State |
@@ -284,4 +340,4 @@ registered again.
 | 5 | Example mods: a new dimension, and a content mod | Done |
 | 6 | Mod Manager | Done |
 | 7 | Hardening: hostile and crashing mods, limits, other browsers | Done, except Firefox |
-| 8 | Modding guides, templates and distribution | Next |
+| 8 | Modding guides, templates and distribution | Done |

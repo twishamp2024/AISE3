@@ -1,0 +1,20 @@
+{
+  "world": "red-frontier",
+  "models": {
+    "stones": [
+      { "shape": "rock", "size": [0.8, 0.45, 0.7], "color": "mesa" },
+      { "shape": "rock", "size": [0.5, 0.35, 0.5], "at": [0.03, 0.38, 0], "color": "mesaLight" },
+      { "shape": "rock", "size": [0.28, 0.22, 0.28], "at": [0, 0.68, 0.02], "color": "mesa" }
+    ]
+  },
+  "objects": [
+    {
+      "model": "stones", "at": [-3, 6],
+      "read": {
+        "id": "stones", "prompt": "Look at the stones", "title": "A pile of stones",
+        "text": ["Three stones, balanced with care. There is a hollow beside them, as if something is kept there."]
+      }
+    }
+  ],
+  "finds": [{ "item": "bell", "at": [-2.1, 6.5], "above": 0.3 }]
+}

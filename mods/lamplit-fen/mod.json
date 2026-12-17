@@ -2,7 +2,7 @@
   "id": "lamplit-fen",
   "name": "The Lamplit Fen",
   "version": "1.0.0",
-  "api": "^0.3.0",
+  "api": "^0.4.0",
   "description": "A marsh at dusk, with boardwalks between its islands and four lanterns that nobody has lit for a while.",
   "author": "The Infinite Elsewhere",
   "permissions": ["worlds", "items", "sounds", "script"],

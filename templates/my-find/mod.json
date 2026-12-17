@@ -1,0 +1,15 @@
+{
+  "id": "my-find",
+  "name": "My Find",
+  "version": "1.0.0",
+  "api": "^0.4.0",
+  "description": "A small bell, left beside a pile of stones in Red Frontier.",
+  "author": "Your name",
+  "permissions": ["additions", "items", "sounds", "script"],
+  "content": {
+    "additions": ["additions/red-frontier.json"],
+    "items": ["items/bell.json"],
+    "sounds": ["sounds/bell.json"],
+    "script": "script.js"
+  }
+}

@@ -103,7 +103,8 @@ export default function ModManager({ onClose }: { onClose: () => void }) {
           <div className="mods-sheet">
             <p>
               Mods add worlds and things made by other people. They stay in this browser, and what you find in them is
-              saved apart from the rest of your progress.
+              saved apart from the rest of your progress.{' '}
+              <a href="mods/" target="_blank" rel="noreferrer">Get mods to try, or make your own</a> (opens a new tab).
             </p>
             <div role="status" className="mods-notices">
               {notice && <p className="mods-notice">{notice}</p>}

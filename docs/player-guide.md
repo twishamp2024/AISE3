@@ -247,16 +247,15 @@ find in the worlds you know. The game has none until you add some.
 
 ### How do I add one?
 
-1. Download the mod. It is a zip file.
+1. Download the mod. It is a zip file, and there is no need to unzip it. There are two to try
+   on the [mods page](https://twishamp2024.github.io/AISE3/mods/).
 2. Select **Mods** on the title screen, or press Esc and select it there.
 3. Select **Add a zip file** and choose the mod.
 4. Read what it asks to do. If you agree, select **Allow and add**.
 5. Select **Restart the game**.
 
-There are two to try in the game's
-[mods folder](https://github.com/twishamp2024/AISE3/tree/main/mods). To get them, select
-**Code**, then **Download ZIP** on the [project page](https://github.com/twishamp2024/AISE3).
-Unzip it, then use **Add a folder** to choose `lamplit-fen` or `wandering-painter`.
+If your browser has unzipped it for you, as Safari does, use **Add a folder** instead and
+choose the folder it made.
 
 ### How do I get to a world from a mod?
 
@@ -288,8 +287,14 @@ Add the new version the same way. It replaces the old one, and you keep what you
 
 ### Why does a mod not start?
 
-Select **Mods**. The reason is under its name. It may need another mod, or have been made
-for a different version of the game. **Details** lists anything its author should fix.
+Select **Mods**. The reason is under its name. It may need another mod, not work beside one,
+or have been made for a different version of the game. In that last case, look for a newer
+version of it. **Details** lists anything its author should fix.
+
+### Can I make one?
+
+Yes, and you only need to program if you want to. [Making a mod](making-mods.md) starts from a
+template that already works.
 
 ## When something goes wrong
 

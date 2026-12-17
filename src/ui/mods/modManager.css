@@ -49,6 +49,16 @@
   overflow-wrap: anywhere;
 }
 
+.mods a {
+  color: var(--marigold);
+  text-underline-offset: 0.2em;
+}
+
+.mods a:focus-visible {
+  outline: 2px solid var(--marigold);
+  outline-offset: 2px;
+}
+
 .mods-sheet {
   display: grid;
   align-content: start;

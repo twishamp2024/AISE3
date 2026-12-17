@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { voices } from '@/systems/audio/sounds';
+import { additionsTo } from '@/systems/dimensions/additions';
 import { places } from '@/systems/dimensions/catalogue';
 import { EventBus } from '@/systems/extensions/events';
 import { extensionHost } from '@/systems/extensions/extensionHost';
@@ -32,6 +33,9 @@ const WORLD = 'quiet-orchard:orchard';
 const PEAR = 'quiet-orchard:pear';
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+const STONES = JSON.parse(readFileSync('templates/my-find/additions/red-frontier.json', 'utf8'));
+delete STONES.finds;
 
 /** The example without its script, which needs a browser. */
 function orchard(change: (manifest: Json) => void = () => {}) {
@@ -76,7 +80,7 @@ afterEach(() => {
 
 describe('load order', () => {
   const mod = (id: string, dependencies: Record<string, string> = {}, version = '1.0.0') => ({
-    id, name: id.toUpperCase(), version, dependencies: new Map(Object.entries(dependencies)),
+    id, name: id.toUpperCase(), version, dependencies: new Map(Object.entries(dependencies)), conflicts: new Map<string, string>(),
   });
 
   it('starts each mod after everything it depends on, whatever order they came in', () => {
@@ -102,6 +106,18 @@ describe('load order', () => {
     expect(plan.order).toEqual(['e']);
     for (const id of ['a', 'b', 'c']) expect(plan.blocked.get(id)).toContain('These need each other');
     expect(plan.blocked.get('d')).toBe('It needs B, which could not start.');
+  });
+
+  it('keeps apart mods that do not work together, however they were installed', () => {
+    const rival = (id: string, conflicts: Record<string, string>) => ({ ...mod(id), conflicts: new Map(Object.entries(conflicts)) });
+    const mods = [rival('a', { b: '^1.0.0', gone: '*' }), mod('b'), mod('c', { a: '*' }), rival('d', { b: '^2.0.0' })];
+    for (const each of [mods, [...mods].reverse()]) {
+      const plan = planOrder(each);
+      expect(plan.order).toEqual(['b', 'd']);
+      expect(plan.blocked.get('a')).toBe('It does not work with B. Switch one of them off.');
+      expect(plan.blocked.get('c')).toBe('It needs A, which could not start.');
+    }
+    expect([...planOrder([rival('a', { b: '*' }), rival('b', { a: '*' })]).blocked.keys()]).toEqual(['a', 'b']);
   });
 
   it('never loses a mod, and never starts one too early', () => {
@@ -182,6 +198,59 @@ describe('installed mods', () => {
     await install(small('bells'));
     expect(await startMods()).toEqual(['bells', 'user']);
     expect(items.get('user:pear').stepSound).toBe('bells:bell');
+  });
+
+  describe('that add to the world of an optional mod', () => {
+    const visitor = (range = '^1.0.0', world = WORLD) => ({
+      'mod.json': JSON.stringify({
+        id: 'a-visitor', name: 'Visitor', version: '1.0.0', api: '*', description: 'A test.', permissions: ['additions'],
+        optionalDependencies: { [ORCHARD]: range }, content: { additions: ['here.json', 'there.json'] },
+      }),
+      'here.json': JSON.stringify({ ...STONES, world: 'red-frontier' }),
+      'there.json': JSON.stringify({ ...STONES, world }),
+    });
+
+    it('do so if it is there, although they start first', async () => {
+      await install(visitor());
+      await install(orchard());
+      expect(await startMods()).toEqual(['a-visitor', ORCHARD]);
+      expect(additionsTo(WORLD)).toHaveLength(1);
+      expect(stateOf('a-visitor')?.reason).toBeNull();
+    });
+
+    it.each([
+      ['is missing', async () => install(visitor())],
+      ['is switched off', async () => { await install(visitor()); await install(orchard()); await setModEnabled(ORCHARD, false); }],
+      ['is the wrong version', async () => { await install(visitor('^2.0.0')); await install(orchard()); }],
+    ])('start without it if it %s', async (_, prepare) => {
+      await prepare();
+      expect(await startMods()).toContain('a-visitor');
+      expect(additionsTo(WORLD)).toHaveLength(0);
+      expect(additionsTo('red-frontier')).toHaveLength(1);
+      expect(stateOf('a-visitor')?.reason).toBeNull();
+    });
+
+    it('say so if it has no such world', async () => {
+      await install(visitor('*', `${ORCHARD}:attic`));
+      await install(orchard());
+      expect(await startMods()).toContain('a-visitor');
+      expect(stateOf('a-visitor')?.reason).toBe(`It adds to the world "${ORCHARD}:attic", which does not exist.`);
+    });
+  });
+
+  it('can only name another mod once, never themselves, and use nothing but worlds from optional ones', () => {
+    const told = (files: Record<string, string>) => {
+      const opened = openPackage(files);
+      return opened.ok ? [] : opened.problems.map(({ where, message }) => `${where} ${message}`);
+    };
+    expect(told(orchard((m) => { m.dependencies = { bells: '*' }; m.conflicts = { bells: '*', [ORCHARD]: '*' }; }))).toEqual([
+      'mod.json.conflicts names "bells", which is in "dependencies" too. Use one of them.',
+      'mod.json.conflicts names this mod itself.',
+    ]);
+    const user = small('user', { uses: 'bells:bell' });
+    const manifest = { ...JSON.parse(user['mod.json']), optionalDependencies: { bells: '*' } };
+    expect(told({ ...user, 'mod.json': JSON.stringify(manifest) }))
+      .toEqual(['item.json.stepSound belongs to the mod "bells", which is optional. Only the "world" of an addition can.']);
   });
 
   it('do not start if a dependency lacks what they use', async () => {

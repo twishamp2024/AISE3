@@ -1,6 +1,6 @@
 # Modding API reference
 
-Version **0.3.0**. A preview: **formats may still change**, and a mod may then need an
+Version **0.4.0**. A preview: **formats may still change**, and a mod may then need an
 update. From 1.0.0 on, mods will keep working.
 
 A mod is a folder of JSON files. It describes worlds, things and sounds, and the game
@@ -10,10 +10,12 @@ It can also have one [script](#scripts), which reacts to what the explorer does.
 runs in a sandbox. It cannot read saves, use the network or change the game's own worlds.
 
 The example on this page is a complete mod. The game's tests read it from here. There are
-two more in [`mods/`](../mods):
+two more in [`mods/`](../mods), which you can [download](https://twishamp2024.github.io/AISE3/mods/):
 
 - [The Lamplit Fen](../mods/lamplit-fen) is a new world, with a find and a script.
 - [The Wandering Painter](../mods/wandering-painter) adds things to three of the game's worlds.
+
+**New to this?** Start with [Making a mod](making-mods.md), which begins from a template.
 
 ## Trying your mod
 
@@ -34,7 +36,7 @@ files too, such as a readme. The game only reads `mod.json` and what it lists.
   "id": "quiet-orchard",
   "name": "The Quiet Orchard",
   "version": "1.0.0",
-  "api": "^0.3.0",
+  "api": "^0.4.0",
   "description": "A small island of fruit trees, and something left behind in them.",
   "author": "A gardener",
   "permissions": ["worlds", "items", "sounds", "script"],
@@ -54,7 +56,12 @@ files too, such as a readme. The game only reads `mod.json` and what it lists.
 | `api` | The versions of this API it works with |
 | `permissions` | What it asks the player for |
 | `dependencies` | Other mods it needs, such as `{ "stone-set": "^1.2.0" }` |
+| `optionalDependencies` | Mods whose worlds it adds to [if they are there](#working-with-other-mods) |
+| `conflicts` | Mods it does not work with |
 | `content` | Its files. Anything not listed is ignored |
+
+`api` also decides which versions of the game a mod works in. Each game has one version of
+this API, so there is no separate field for the version of the game.
 
 ### Permissions
 
@@ -75,7 +82,7 @@ Ask for exactly what you use. Asking for too little or too much is an error.
 | `1.2.0` | Only that one |
 | `~1.2.0` | 1.2.0 or later, below 1.3.0 |
 | `^1.2.0` | 1.2.0 or later, below 2.0.0 |
-| `^0.3.0` | 0.3.0 or later, below 0.4.0: anything may change before 1.0.0 |
+| `^0.4.0` | 0.4.0 or later, below 0.5.0: anything may change before 1.0.0 |
 | `>=1.2.0` | 1.2.0 or later |
 | `*` | Any |
 
@@ -92,10 +99,15 @@ For something in another mod, list it in `dependencies` and write `other-mod:nam
 A mod can only leave its own finds in a world, or those of a mod it depends on. It can never
 leave the game's, such as the lamp.
 
-### Depending on other mods
+### Working with other mods
 
-A mod starts after everything in its `dependencies`. It does not start at all if one of them
-is missing, switched off, the wrong version or broken, or if two mods need each other.
+All three fields name mods and the versions meant, such as `{ "stone-set": "^1.2.0" }`.
+
+| Field | What it does |
+| --- | --- |
+| `dependencies` | This mod starts after those, and may use their things. It does not start at all if one is missing, switched off, the wrong version or broken, or if two mods need each other |
+| `optionalDependencies` | This mod may have [additions](#things-for-other-worlds) to their worlds. Without the other mod, those are left out and the rest starts. Nothing else of theirs can be used |
+| `conflicts` | This mod does not start while a mod named here is switched on. The player is told to switch one of them off |
 
 ## Worlds
 
@@ -214,7 +226,7 @@ Angles are in degrees.
 ## Things for other worlds
 
 A mod can put things in a world that is already there: one of the game's, or a world of a
-mod in its `dependencies`. List the files under `"additions"` in `content`.
+mod in its `dependencies` or `optionalDependencies`. List the files under `"additions"` in `content`.
 
 ```json
 {

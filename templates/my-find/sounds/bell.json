@@ -1,0 +1,12 @@
+{
+  "voices": [
+    {
+      "id": "ring",
+      "level": 0.05,
+      "tones": [
+        { "note": 84, "attack": 0.01, "decay": 0.9 },
+        { "note": 84, "times": 2.4, "level": 0.2, "decay": 0.4 }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,9 @@ and no account. See [Controls](#controls) for the keys.
 **Have a question?** The [player guide](docs/player-guide.md) answers the common ones, such
 as how to use your bag, take photos and get home.
 
+**Want more worlds?** Download a [mod](https://twishamp2024.github.io/AISE3/mods/), or
+[make your own](docs/making-mods.md).
+
 You need a desktop or laptop with a keyboard and mouse. Chrome is the only browser
 tested so far. Phones and tablets are not supported. The game saves your place in
 the browser you play in, and nowhere else.
@@ -177,6 +180,9 @@ src/
     <dimension>/  One folder per dimension
     glade/        The milestone 1 island, kept for testing
 mods/           Two example mods, which the game does not include
+templates/      Two small mods to start your own from
+tools/          Puts the mods on the website as zips when the game is built
+docs/           Guides for players, mod makers and developers
 tests/          Unit tests for the pure logic
 ```
 
@@ -295,10 +301,14 @@ Build from the pieces in `world/shared`, and create geometry with `useDisposable
 so it is freed when the player leaves. Leave `SAVE_VERSION` alone: raising it makes
 the game ignore everybody's saved progress.
 
-[docs/architecture.md](docs/architecture.md) explains how extensions work and what
-is planned for mods. [docs/modding-api.md](docs/modding-api.md) describes the format of a
-mod, and [mods/](mods) has two examples. Players add them
-from **Mods** on the title screen.
+[docs/architecture.md](docs/architecture.md) explains how extensions and mods work, and how to
+add to both.
+
+### Make a mod
+
+A mod adds worlds, things and sounds without touching this code. Follow
+[Making a mod](docs/making-mods.md). [docs/modding-api.md](docs/modding-api.md) lists everything
+a mod can contain.
 
 ## Decisions and trade-offs
 

@@ -1,13 +1,12 @@
 /**
  * The version of everything a mod can rely on: its file formats and
- * permissions. It stays below 1 until mods have been tried in Firefox, and the
- * guides for authors are written.
+ * permissions. It stays below 1 until mods have been tried in Firefox.
  *
  * - Raise the last number for fixes that no mod can notice.
  * - Raise the middle one when something is added. Below 1, also when something breaks.
  * - From 1.0.0 on, raise the first one when an existing mod could break.
  */
-export const API_VERSION = '0.3.0';
+export const API_VERSION = '0.4.0';
 
 type Version = readonly [major: number, minor: number, patch: number];
 
