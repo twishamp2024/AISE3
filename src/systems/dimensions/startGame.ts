@@ -1,3 +1,4 @@
+import { useBagStore } from '@/systems/inventory/bagStore';
 import { useJournalStore } from '@/systems/journal/journalStore';
 import { loadPhotos } from '@/systems/photography/photoLibrary';
 import { loadGame } from '@/systems/save/saveGame';
@@ -39,6 +40,7 @@ export async function startGame(): Promise<void> {
     if (save) {
       usePlaceStore.getState().restoreVisited(save.visited);
       useJournalStore.getState().restore(save.journal);
+      useBagStore.getState().restore(save.bag);
     }
     usePlaceStore.getState().enter(id, definition, arrival);
   } catch {

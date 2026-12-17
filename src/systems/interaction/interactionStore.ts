@@ -4,6 +4,8 @@ export interface Inspection {
   title: string;
   /** One entry per paragraph. */
   text: readonly string[];
+  /** A practical last line, which the journal leaves out. */
+  note?: string;
 }
 
 export interface Focus {

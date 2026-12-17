@@ -6,6 +6,7 @@ import { PALETTE } from '@/art/palette';
 import { useDisposable } from '@/art/useDisposable';
 import { Inspectable } from '@/systems/interaction/Inspectable';
 import { Interactable } from '@/systems/interaction/Interactable';
+import { Find } from '@/systems/inventory/Find';
 import { Blocks, type Block } from '@/world/shared/Blocks';
 import { Flames } from '@/world/shared/Flames';
 import { Lantern } from '@/world/shared/Lantern';
@@ -149,6 +150,8 @@ export function CabinInterior({ chimneyTop }: { chimneyTop: readonly [number, nu
       <mesh geometry={pencils} material={facetMaterial} castShadow />
       <Stove lit={fire} onToggle={() => setFire(!fire)} />
       <Smoke position={chimneyTop} rising={fire} />
+      {/* Over the edge of the bunk */}
+      <Find item="scarf" id="frozen-outpost.scarf" position={[-2.54, 0.68, 1.1]} rotation={Math.PI / 2} />
       <Lantern id="frozen-outpost.lantern" position={[-0.9, 2, 0.4]} intensity={5} startsLit />
       <Inspectable
         id="frozen-outpost.radio"

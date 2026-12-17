@@ -14,6 +14,8 @@ export const PLAYER = {
 
   gravity: 19,
   maxFallSpeed: 30,
+  /** Fall speed under the drifting seed. */
+  driftSpeed: 1.9,
   jumpSpeed: 6.6,
   /** Grace period for jumping just after leaving an edge. */
   coyoteTime: 0.12,

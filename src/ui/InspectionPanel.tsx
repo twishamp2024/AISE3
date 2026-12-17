@@ -16,6 +16,7 @@ export function InspectionPanel() {
       {inspection.text.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
+      {inspection.note && <p className="noted">{inspection.note}</p>}
       {isNew && <p className="noted">Noted in your journal.</p>}
       <button type="button" className="action" onClick={closePanel}>
         Step away <kbd>E</kbd>

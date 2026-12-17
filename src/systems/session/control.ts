@@ -1,4 +1,5 @@
 import { useInteractionStore } from '@/systems/interaction/interactionStore';
+import { useBagStore } from '@/systems/inventory/bagStore';
 import { useJournalStore } from '@/systems/journal/journalStore';
 import { useTravelStore } from '@/systems/portals/travelStore';
 import { useSessionStore } from './sessionStore';
@@ -7,6 +8,7 @@ import { useSessionStore } from './sessionStore';
 export const isPanelOpen = () =>
   useInteractionStore.getState().inspection !== null ||
   useJournalStore.getState().isOpen ||
+  useBagStore.getState().isOpen ||
   useTravelStore.getState().phase === 'choosing';
 
 /** True while the player steers the explorer and the camera. */

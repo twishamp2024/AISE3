@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ComponentType } from 'react';
 import { ArrivalCaption } from '@/ui/ArrivalCaption';
+import { BagPanel } from '@/ui/BagPanel';
 import { Hud } from '@/ui/Hud';
 import { InspectionPanel } from '@/ui/InspectionPanel';
 import { JournalPanel } from '@/ui/JournalPanel';
@@ -31,6 +32,7 @@ export function App() {
       <ArrivalCaption />
       <InspectionPanel />
       <JournalPanel />
+      <BagPanel />
       <TravelPanel />
     </>
   );

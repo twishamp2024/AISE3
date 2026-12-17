@@ -35,7 +35,7 @@ export class Locomotion {
   private sinceJumpPressed = Infinity;
 
   step(
-    intent: { direction: Axes; speed: number; jumpPressed: boolean },
+    intent: { direction: Axes; speed: number; jumpPressed: boolean; drifting?: boolean },
     grounded: boolean,
     dt: number,
   ): void {
@@ -56,7 +56,8 @@ export class Locomotion {
       // A slight downward push keeps ground contact when walking downhill.
       this.velocity.y = -1;
     } else {
-      this.velocity.y = Math.max(this.velocity.y - PLAYER.gravity * dt, -PLAYER.maxFallSpeed);
+      const slowest = intent.drifting ? PLAYER.driftSpeed : PLAYER.maxFallSpeed;
+      this.velocity.y = Math.max(this.velocity.y - PLAYER.gravity * dt, -slowest);
     }
   }
 

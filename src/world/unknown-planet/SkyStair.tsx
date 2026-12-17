@@ -6,6 +6,7 @@ import { PALETTE } from '@/art/palette';
 import { useDisposable } from '@/art/useDisposable';
 import { ColliderGroup } from '@/config/collisionGroups';
 import { Inspectable } from '@/systems/interaction/Inspectable';
+import { Find } from '@/systems/inventory/Find';
 import { Blocks, type Block } from '@/world/shared/Blocks';
 import { LOOKOUT, SLAB, SLABS, STAIR } from './structuresLayout';
 
@@ -71,6 +72,16 @@ export function SkyStair() {
       <Blocks blocks={BLOCKS} />
       <mesh geometry={keel} material={facetMaterial} castShadow />
       <mesh geometry={crystals} material={radiantMaterial} />
+      <Find
+        item="seed"
+        id="unknown-planet.seed"
+        position={[
+          LOOKOUT.x - Math.sin(TO_PLANET) * RING_DISTANCE,
+          LOOKOUT.top + 1.35,
+          LOOKOUT.z - Math.cos(TO_PLANET) * RING_DISTANCE,
+        ]}
+        floats
+      />
       <Inspectable
         id="unknown-planet.sky-ring"
         prompt="Look through the ring"

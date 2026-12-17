@@ -7,6 +7,7 @@ export type Action =
   | 'jump'
   | 'interact'
   | 'journal'
+  | 'bag'
   | 'photograph'
   | 'togglePerspective'
   | 'resetCamera'
@@ -23,6 +24,7 @@ export const KEY_BINDINGS: Record<Action, readonly string[]> = {
   jump: ['Space'],
   interact: ['KeyE'],
   journal: ['KeyJ'],
+  bag: ['KeyB'],
   photograph: ['KeyF'],
   togglePerspective: ['KeyV'],
   resetCamera: ['KeyC'],
@@ -39,6 +41,7 @@ export const CONTROL_HINTS: readonly { keys: string; does: string }[] = [
   { keys: 'E', does: 'Interact' },
   { keys: 'F', does: 'Raise your camera' },
   { keys: 'J', does: 'Open your journal' },
+  { keys: 'B', does: 'Open your bag' },
   { keys: 'V', does: 'Switch first and third person' },
   { keys: 'Wheel', does: 'Zoom in third person' },
   { keys: 'C', does: 'Bring the camera behind you' },

@@ -10,18 +10,19 @@ import { FrameOrder } from '@/config/frameOrder';
 import { viewDirection } from '@/systems/camera/cameraMath';
 import { cameraState } from '@/systems/camera/cameraState';
 import { input } from '@/systems/input/inputManager';
+import { useBagStore } from '@/systems/inventory/bagStore';
 import { useJournalStore } from '@/systems/journal/journalStore';
 import { usePhotoStore } from '@/systems/photography/photoStore';
 import { playerState } from '@/systems/player/playerState';
 import { hasControl, isPanelOpen } from '@/systems/session/control';
-import { closePanel, openJournal } from '@/systems/session/panels';
+import { closePanel, openBag, openJournal } from '@/systems/session/panels';
 import { releaseMouse } from '@/systems/session/pointerLock';
 import { useSessionStore } from '@/systems/session/sessionStore';
 import { chooseFocus } from './focus';
 import { interactionTargets, type InteractionTarget } from './interactionRegistry';
 import { useInteractionStore } from './interactionStore';
 
-/** Tracks what the explorer is facing, and handles E, J and Escape. */
+/** Tracks what the explorer is facing, and handles E, J, B and Escape. */
 export function InteractionSystem() {
   const { world, rapier } = useRapier();
   const ray = useMemo(
@@ -49,12 +50,14 @@ export function InteractionSystem() {
     const interact = input.consumePress('interact');
     const cancel = input.consumePress('cancel');
     const journal = input.consumePress('journal');
+    const bag = input.consumePress('bag');
 
     if (isPanelOpen()) {
       // The hologram needs a deliberate choice, so E only closes plain panels.
       const reading = useInteractionStore.getState().inspection !== null;
       const inJournal = useJournalStore.getState().isOpen;
-      if (cancel || (interact && reading) || (journal && inJournal)) closePanel();
+      const inBag = useBagStore.getState().isOpen;
+      if (cancel || (interact && reading) || (journal && inJournal) || (bag && inBag)) closePanel();
       return null;
     }
     if (!hasControl()) {
@@ -69,6 +72,10 @@ export function InteractionSystem() {
 
     if (journal) {
       openJournal();
+      return null;
+    }
+    if (bag) {
+      openBag();
       return null;
     }
     // Through the camera, E takes a photo instead.

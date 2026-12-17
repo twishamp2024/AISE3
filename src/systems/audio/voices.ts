@@ -245,6 +245,12 @@ const VOICES = {
     strip.hiss(at, { filter: 'bandpass', frequency: 2300, glide: 4200, q: 0.9, attack: 0.05, decay: 0.16, level: 0.5, from: random() });
     strip.hiss(at + 0.1, { filter: 'bandpass', frequency: 3600, glide: 1900, q: 0.9, attack: 0.04, decay: 0.2, level: 0.35, from: random() });
   },
+  /** One of three small bells on a rope, never quite the same twice. */
+  bells: (strip, at, { random }) => {
+    const frequency = pitchOf([86, 88, 93][Math.floor(random() * 3)]) * between(random, 0.995, 1.005);
+    strip.tone(at, { frequency, decay: 0.9, attack: 0.008, level: 0.7 });
+    strip.tone(at, { frequency: frequency * 2.4, decay: 0.35, attack: 0.006, level: 0.18 });
+  },
   /** A small camera: the leaf opens, then closes. */
   shutter: (strip, at, { random }) => {
     strip.hiss(at, { filter: 'bandpass', frequency: 2400, q: 1.6, attack: 0.006, decay: 0.05, level: 0.6, from: random() });

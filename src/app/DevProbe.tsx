@@ -7,6 +7,7 @@ import { cameraState } from '@/systems/camera/cameraState';
 import { useCameraStore } from '@/systems/camera/cameraStore';
 import { interactionTargets } from '@/systems/interaction/interactionRegistry';
 import { useInteractionStore } from '@/systems/interaction/interactionStore';
+import { useBagStore } from '@/systems/inventory/bagStore';
 import { useJournalStore } from '@/systems/journal/journalStore';
 import { usePlaceStore } from '@/systems/dimensions/placeStore';
 import { travelState } from '@/systems/portals/travelState';
@@ -22,7 +23,7 @@ export function DevProbe() {
     const probe = {
       gl, camera, scene, playerState, cameraState, interactionTargets,
       useCameraStore, useInteractionStore, useSessionStore, usePlaceStore, useTravelStore, useJournalStore, travelState,
-      soundEngine, soundSources, useSoundStore, usePhotoStore,
+      soundEngine, soundSources, useSoundStore, usePhotoStore, useBagStore,
     };
     Object.assign(window, { elsewhere: probe });
   }, [gl, camera, scene]);

@@ -8,6 +8,7 @@ const good = {
   pose: { position: [1, 2, 3], heading: 0.5 },
   visited: ['nexus', 'red-frontier'],
   journal: [{ id: 'red-frontier.well', place: 'red-frontier', title: 'The well', text: ['Deep.'] }],
+  bag: { found: ['bells', 'lamp'], inUse: ['lamp'] },
 };
 
 describe('parseSave', () => {
@@ -46,6 +47,20 @@ describe('parseSave', () => {
     const broken = [null, 'a', { ...entry, place: 'atlantis' }, { ...entry, text: 'x' }, { ...entry, text: [1] }];
     expect(parseSave({ ...good, journal: [...broken, entry] })?.journal).toEqual([entry]);
     expect(parseSave({ ...good, journal: 'lost' })?.journal).toEqual([]);
+  });
+
+  it('reads saves from before there was a bag', () => {
+    const { bag, ...older } = good;
+    expect(bag.found).toHaveLength(2);
+    expect(parseSave(older)?.bag).toEqual({ found: [], inUse: [] });
+  });
+
+  it('keeps what it knows from a damaged bag, and uses only what was found', () => {
+    const bag = { found: ['lamp', 'sword', 'lamp', 4], inUse: ['lamp', 'seed'] };
+    expect(parseSave({ ...good, bag })?.bag).toEqual({ found: ['lamp'], inUse: ['lamp'] });
+    for (const broken of [null, 'bag', { found: 'lamp' }, { inUse: ['lamp'] }]) {
+      expect(parseSave({ ...good, bag: broken })?.bag).toEqual({ found: [], inUse: [] });
+    }
   });
 
   it('drops visited places that no longer exist', () => {

@@ -9,6 +9,7 @@ import { useDisposable } from '@/art/useDisposable';
 import { ColliderGroup } from '@/config/collisionGroups';
 import { CATALOGUE, DIMENSION_IDS } from '@/systems/dimensions/catalogue';
 import { Inspectable } from '@/systems/interaction/Inspectable';
+import { Find } from '@/systems/inventory/Find';
 import { Blocks, blockSpanning, type Block } from '@/world/shared/Blocks';
 import { Brazier } from '@/world/shared/Brazier';
 import { Grove } from '@/world/shared/Grove';
@@ -218,6 +219,8 @@ export function Chamber() {
       />
       <LightShaft />
       <StoneRing />
+      {/* On the fallen ceiling, where daylight lands */}
+      <Find item="lamp" id="forgotten-ruins.lamp" position={[2.2, FLOOR + 1.21, 3.8]} rotation={0.4} middle={-0.18} />
       <Brazier id="forgotten-ruins.chamber-brazier-west" position={[-3.4, FLOOR, 1.6]} color={deepStone} />
       <Brazier id="forgotten-ruins.chamber-brazier-north" position={[-1, FLOOR, -2]} color={deepStone} />
     </>

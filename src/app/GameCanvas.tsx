@@ -12,6 +12,8 @@ import { InteractionSystem } from '@/systems/interaction/InteractionSystem';
 import { useGameInput } from '@/systems/session/useGameInput';
 import { PlaceHost } from '@/systems/dimensions/PlaceHost';
 import { startGame } from '@/systems/dimensions/startGame';
+import { CompassNeedle } from '@/systems/inventory/CompassNeedle';
+import { Portraits } from '@/systems/inventory/Portraits';
 import { startAutosave } from '@/systems/save/saveGame';
 import { Photographer } from '@/systems/photography/Photographer';
 import { TravelDirector } from '@/systems/portals/TravelDirector';
@@ -58,6 +60,8 @@ export default function GameCanvas() {
         </Physics>
       </Suspense>
       <TravelDirector />
+      <Portraits />
+      <CompassNeedle />
       <SoundDirector />
       {import.meta.env.DEV && <DevProbe />}
     </Canvas>

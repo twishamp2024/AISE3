@@ -3,6 +3,7 @@ import { useMemo, useRef } from 'react';
 import type { Group } from 'three';
 import { useDisposable } from '@/art/useDisposable';
 import { FrameOrder } from '@/config/frameOrder';
+import { ExplorerGear } from '@/systems/inventory/ExplorerGear';
 import { ExplorerAnimation } from './explorerAnimation';
 import { createExplorerGeometry, EXPLORER_JOINTS as JOINT } from './explorerGeometry';
 import { explorerMaterial } from './explorerMaterial';
@@ -47,6 +48,7 @@ export function ExplorerModel() {
     <group ref={body} position-y={JOINT.hipHeight}>
       <group ref={torso}>
         <mesh geometry={geometry.torso} {...shared} />
+        <ExplorerGear />
         <group ref={head} position-y={JOINT.neckHeight}>
           <mesh geometry={geometry.head} {...shared} />
         </group>

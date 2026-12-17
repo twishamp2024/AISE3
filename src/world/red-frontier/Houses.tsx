@@ -5,6 +5,7 @@ import { PALETTE } from '@/art/palette';
 import { useDisposable } from '@/art/useDisposable';
 import type { Rect } from '@/lib/geometry2d';
 import { Inspectable } from '@/systems/interaction/Inspectable';
+import { Find } from '@/systems/inventory/Find';
 import { Blocks, blockSpanning, type Block } from '@/world/shared/Blocks';
 import { Grove } from '@/world/shared/Grove';
 import { Lantern } from '@/world/shared/Lantern';
@@ -95,6 +96,7 @@ const flatRoof = ({ minX, maxX, minZ, maxZ }: Rect, bottom: number, top: number)
 
 const M = MEETING_HOUSE;
 const ROOF = 0.3;
+const BELL_PEG = 2.05;
 const MEETING_BLOCKS: Block[] = [
   ...shell({
     ...M, height: MEETING_HEIGHT,
@@ -123,6 +125,8 @@ const MEETING_BLOCKS: Block[] = [
   { at: [-2.95, 1.37, -8.2], size: [0.2, 0.24, 0.2], sides: 7, taper: 0.8, color: PALETTE.canvasShade, solid: false },
   { at: [-2.5, 1.37, -8.2], size: [0.26, 0.2, 0.26], sides: 7, taper: 1.15, color: PALETTE.canvas, solid: false },
   { at: [-2.7, 1.92, -8.2], size: [0.3, 0.26, 0.26], sides: 7, taper: 0.7, color: PALETTE.rustDeep, solid: false },
+  // A peg for the bells
+  { at: [0, BELL_PEG, M.minZ + THICKNESS + 0.08], size: [0.06, 0.06, 0.2], color: PALETTE.woodDark, solid: false },
   // Woven hanging, in bands
   ...[PALETTE.canvasShade, PALETTE.canvas, PALETTE.turquoise, PALETTE.canvas, PALETTE.canvasShade].map(
     (color, index): Block => ({
@@ -275,6 +279,7 @@ export function Houses() {
       >
         <mesh geometry={animals} material={facetMaterial} castShadow receiveShadow />
       </Inspectable>
+      <Find item="bells" id="red-frontier.bells" position={[0, BELL_PEG + 0.06, M.minZ + THICKNESS + 0.13]} middle={-0.25} />
       <Lantern id="red-frontier.meeting-lantern" position={[1.7, 2.25, -6.2]} intensity={7} />
       <Lantern id="red-frontier.home-lantern" position={[-6.2, 1.95, 3.2]} intensity={5} />
     </>

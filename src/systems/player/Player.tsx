@@ -16,6 +16,7 @@ import { cameraState, resetView } from '@/systems/camera/cameraState';
 import { useCameraStore } from '@/systems/camera/cameraStore';
 import { input } from '@/systems/input/inputManager';
 import type { Pose } from '@/systems/dimensions/place';
+import { isUsing } from '@/systems/inventory/bagStore';
 import { travelState } from '@/systems/portals/travelState';
 import { hasControl } from '@/systems/session/control';
 import { ExplorerModel } from './ExplorerModel';
@@ -92,6 +93,7 @@ export function Player({ spawn, waterLevel }: PlayerProps) {
         speed: baseSpeed * wadingFactor(feet.y, waterLevel),
         // Read first, so a press made behind a panel is dropped, not saved up.
         jumpPressed: input.consumePress('jump') && active,
+        drifting: isUsing('seed'),
       },
       playerState.grounded,
       dt,

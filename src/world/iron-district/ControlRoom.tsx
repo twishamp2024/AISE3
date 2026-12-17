@@ -8,6 +8,7 @@ import { useDisposable } from '@/art/useDisposable';
 import { damp } from '@/lib/math';
 import { Inspectable } from '@/systems/interaction/Inspectable';
 import { Interactable } from '@/systems/interaction/Interactable';
+import { Find } from '@/systems/inventory/Find';
 import { Blocks, blockSpanning, type Block } from '@/world/shared/Blocks';
 import { wallBlocks } from '@/world/shared/walls';
 import { CONTROL_ROOM, FLOOR, STAIRS } from './factoryLayout';
@@ -163,6 +164,8 @@ export function ControlRoom({ running, onSwitch }: ControlRoomProps) {
           <mesh geometry={needle} material={facetMaterial} />
         </group>
       ))}
+      {/* Somebody left it on the stool */}
+      <Find item="compass" id="iron-district.compass" position={[9.1, floor + 0.558, -3.1]} rotation={0.5} />
       <Interactable
         id="iron-district.main-switch"
         prompt={running ? 'Switch off the power' : 'Switch on the power'}

@@ -76,8 +76,8 @@ Outpost has five things to inspect, a door, a stove and a lantern. Iron District
 four things to inspect, a railway signal, and a main switch that starts the whole
 factory. Unknown Planet has six things to inspect, seven stones that wake at a touch,
 a chart of the worlds and flowers that shut when you hurry. Lights, doors, stones and
-machines reset when you leave: only your position, visited places, journal and photos
-are saved.
+machines reset when you leave: only your position, visited places, journal, photos and
+bag are saved.
 
 **The discovery journal works.** Anything you inspect is noted down the first time you
 look at it. Press J to read it back, one page for each world you have visited. It
@@ -92,7 +92,17 @@ or remove them.
 that match the ground, and sounds for the things you use. It starts when you select
 Start exploring. Press M to turn it off, or set the volume on the pause screen.
 
-Inventory is not started.
+**The bag works.** One useful thing has been left behind in each world. Pick it up and you
+start using it; press B to put it away or take it out again. Nothing in the bag is needed
+to go anywhere, and there are no limits, weights or wear.
+
+| In the bag | Left in | What it does |
+| --- | --- | --- |
+| Traveller's lamp | Forgotten Ruins | Lights the way around you |
+| Trail bells | Red Frontier | Ring softly as you walk |
+| Long scarf | Frozen Outpost | Keeps you warm, and does nothing else |
+| Gate compass | Iron District | Points to the nearest portal |
+| Drifting seed | Unknown Planet | Lets you float gently down |
 
 ## Development commands
 
@@ -120,6 +130,7 @@ fail, the website keeps its last working version.
 | E | Interact, or close a panel |
 | F | Raise or lower your camera. While it is up, E or a click takes a photo |
 | J | Open or close your journal |
+| B | Open or close your bag |
 | V | Switch first and third person |
 | Wheel | Zoom in third person, or through the camera |
 | C | Bring the third-person camera behind you |
@@ -149,9 +160,11 @@ src/
     portals/      The gate, hologram, vortex and the journey between places
     photography/  The explorer's camera, taking photos and storing them
     journal/      What the explorer has inspected, and how it is grouped into pages
+    inventory/    The things you can carry: their models, what each does, and the bag
     audio/        Sound made in code: the mixer, each kind of sound, footsteps, settings
     save/         Autosave to IndexedDB
-  ui/           Title, HUD, viewfinder, travel, inspection and journal panels, pause screen
+  ui/           Title, HUD, viewfinder, travel, inspection, journal and bag panels, pause
+                screen
   world/
     shared/       Reusable pieces: terrain, sky, plants, clouds, instancing, blocks
     nexus/        The hub, with five portals
@@ -159,9 +172,6 @@ src/
     glade/        The milestone 1 island, kept for testing
 tests/          Unit tests for the pure logic
 ```
-
-Inventory will get its own folder when it is built. There is no empty placeholder
-for it.
 
 ## How it works
 
@@ -209,9 +219,15 @@ prompts and panels never appear in a picture. Each photo is stored by itself in 
 same database as the save, so the autosave does not rewrite pictures every few seconds.
 If the browser refuses to store one, the game says so and keeps it until the page closes.
 
+**Each thing in the bag has one model with three uses.** `gearGeometry.ts` builds it,
+`Find` leaves it in the world, `ExplorerGear` hangs it on the explorer, and `Portraits`
+draws its picture for the bag from the same shapes. Whatever it does is a check of
+`isUsing()` in the system concerned: `Locomotion` for the seed, `SoundDirector` for the
+bells. To add something, describe it in `equipment.ts`, build it, and place a `Find`.
+
 **When you rebuild a place,** raise its number in `PLACE_REVISIONS`, in
 `systems/save/saveData.ts`. Anyone saved there restarts at its portal, so they
-never wake up inside a new wall. Their visited places and journal are kept.
+never wake up inside a new wall. Everything else they have is kept.
 
 **Every sound is made in code too.** There are no audio files. `waveforms.ts` and
 `loops.ts` work out raw sound as numbers, `voices.ts` shapes short sounds, and

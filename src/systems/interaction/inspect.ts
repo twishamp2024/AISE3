@@ -5,6 +5,6 @@ import { useInteractionStore, type Inspection } from './interactionStore';
 /** Opens a description, and writes it in the journal. */
 export function inspect(id: string, inspection: Inspection): void {
   const place = usePlaceStore.getState().current;
-  if (place) useJournalStore.getState().record({ id, place, ...inspection });
+  if (place) useJournalStore.getState().record({ id, place, title: inspection.title, text: inspection.text });
   useInteractionStore.getState().openInspection(inspection);
 }

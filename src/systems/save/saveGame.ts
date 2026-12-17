@@ -1,4 +1,5 @@
 import { usePlaceStore } from '@/systems/dimensions/placeStore';
+import { useBagStore } from '@/systems/inventory/bagStore';
 import { useJournalStore } from '@/systems/journal/journalStore';
 import { playerState } from '@/systems/player/playerState';
 import { useTravelStore } from '@/systems/portals/travelStore';
@@ -29,6 +30,7 @@ async function saveGame(): Promise<void> {
   if (!available || !current || !ready || !exploring || !settled) return;
 
   const { position, heading } = playerState;
+  const { found, inUse } = useBagStore.getState();
   const data: SaveData = {
     version: SAVE_VERSION,
     place: current,
@@ -36,6 +38,7 @@ async function saveGame(): Promise<void> {
     pose: { position: [position.x, position.y + 0.05, position.z], heading },
     visited: [...visited],
     journal: [...useJournalStore.getState().entries],
+    bag: { found, inUse },
   };
   try {
     await writeValue(KEY, data);

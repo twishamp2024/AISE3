@@ -6,6 +6,7 @@ import { clamp, lerp } from '@/lib/math';
 import { usePlaceStore } from '@/systems/dimensions/placeStore';
 import { input } from '@/systems/input/inputManager';
 import { useInteractionStore } from '@/systems/interaction/interactionStore';
+import { isUsing, useBagStore } from '@/systems/inventory/bagStore';
 import { useJournalStore } from '@/systems/journal/journalStore';
 import { usePhotoStore } from '@/systems/photography/photoStore';
 import { playerState } from '@/systems/player/playerState';
@@ -52,6 +53,9 @@ export function SoundDirector() {
       useJournalStore.subscribe(({ isOpen }, before) => {
         if (isOpen !== before.isOpen) soundEngine.play('page');
       }),
+      useBagStore.subscribe(({ isOpen }, before) => {
+        if (isOpen !== before.isOpen) soundEngine.play('page');
+      }),
       usePhotoStore.subscribe(({ latest }, before) => {
         if (latest && latest !== before.latest) soundEngine.play('shutter');
       }),
@@ -93,6 +97,8 @@ export function SoundDirector() {
     const { footfalls, grounded, speed, verticalSpeed, shelter } = playerState;
     const stepped = footfalls !== feet.falls;
     feet.falls = footfalls;
+    // Every other step, so running stays gentle on the ears.
+    if (stepped && footfalls % 2 === 0 && isUsing('bells')) soundEngine.play('bells');
 
     if (!grounded) {
       feet.airborne = true;
