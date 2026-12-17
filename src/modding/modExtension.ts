@@ -1,6 +1,7 @@
 import type { PlaceDefinition } from '@/systems/dimensions/place';
 import type { Extension } from '@/systems/extensions/extension';
 import type { Mod } from './modPackage';
+import type { ScriptServices } from './sandbox/runScript';
 import { limitContext, limitPlaces, modded, PERMISSIONS, type Permission } from './permissions';
 
 /** After everything that comes with the game. */
@@ -8,9 +9,10 @@ const ORDER = 1000;
 
 /**
  * Makes a mod into an extension, so it starts, fails and stops just as the
- * game's own content does. It runs none of the mod's code, as there is none.
+ * game's own content does. A script is never run here. It goes to the sandbox,
+ * and only if the mod may have one and `services` are given.
  */
-export function modExtension(mod: Mod, granted: readonly Permission[]): Extension {
+export function modExtension(mod: Mod, granted: readonly Permission[], services?: ScriptServices): Extension {
   const { id, name, version, permissions } = mod.manifest;
   return {
     manifest: { id, name, version },
@@ -35,8 +37,15 @@ export function modExtension(mod: Mod, granted: readonly Permission[]): Extensio
       }
     },
     content: async () => {
-      const { registerContent } = await import('./build/content');
-      return { default: (context) => registerContent(mod, limitContext(context, granted)) };
+      const [{ registerContent }, { runScript }] = await Promise.all([import('./build/content'), import('./sandbox/runScript')]);
+      return {
+        default: (context) => {
+          registerContent(mod, limitContext(context, granted));
+          if (services && mod.script !== undefined && granted.includes('script')) {
+            context.onShutdown(runScript(mod, context.events, services));
+          }
+        },
+      };
     },
   };
 }

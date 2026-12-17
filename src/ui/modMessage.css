@@ -1,0 +1,25 @@
+/* A line from a mod, above the prompt and well clear of the middle of the view. */
+
+.mod-message-slot {
+  position: fixed;
+  inset: auto 1.5rem 19vh;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.mod-message {
+  max-width: 34rem;
+  padding: 0.6rem 1.75rem 0.65rem;
+  font-size: 1.0625rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: var(--glass);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.8rem) 100%, 0.8rem 100%);
+}
+
+.mod-message span {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--mist-soft);
+}

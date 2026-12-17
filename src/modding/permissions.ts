@@ -8,6 +8,10 @@ export const PERMISSIONS = {
   worlds: { title: 'Add worlds', detail: 'New places that portals can take you to.' },
   items: { title: 'Add things for your bag', detail: 'Things to find, carry and use.' },
   sounds: { title: 'Add sounds', detail: 'Sounds for its own worlds and things.' },
+  script: {
+    title: 'React to what you do',
+    detail: 'It runs a small program that is told where you go and what you find. The program cannot reach your saves or the internet.',
+  },
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;

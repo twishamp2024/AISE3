@@ -15,10 +15,19 @@ export interface Mod {
   items: ItemData[];
   voices: VoiceData[];
   loops: LoopData[];
+  /** Source code. Never run it outside the sandbox. */
+  script?: string;
+  /** What it uses from other mods, which is only known to exist once they run. */
+  borrowed: Borrowed[];
+}
+
+export interface Borrowed {
+  kind: 'voice' | 'loop' | 'item';
+  id: string;
 }
 
 /** What one world may hold, so that it runs on an ordinary computer. */
-export const LIMITS = { facets: 250_000, solids: 600 } as const;
+export const LIMITS = { facets: 250_000, solids: 600, script: 100_000 } as const;
 
 /** Deeper than this and the explorer's head goes under. */
 const WADEABLE = 1.25;
@@ -51,6 +60,12 @@ export function readMod(files: ReadonlyMap<string, unknown>): Result<Mod> {
   const worlds = read(manifest.content.worlds, WORLD);
   const items = read(manifest.content.items, ITEM);
   const sounds = read(manifest.content.sounds, SOUNDS);
+  const { script: scriptFile } = manifest.content;
+  const script = scriptFile === undefined ? undefined : files.get(scriptFile);
+  if (scriptFile !== undefined) {
+    if (typeof script !== 'string') problems.report(scriptFile, `is listed in ${MANIFEST_FILE}, but is not in the mod.`);
+    else if (script.length > LIMITS.script) problems.report(scriptFile, `is ${script.length} characters long. The most is ${LIMITS.script}.`);
+  }
   // Checks that compare files would only repeat what is already wrong.
   if (problems.found.length) return { ok: false, problems: problems.found };
 
@@ -60,16 +75,18 @@ export function readMod(files: ReadonlyMap<string, unknown>): Result<Mod> {
     items: items.map(({ data }) => data),
     voices: sounds.flatMap(({ data }) => data.voices),
     loops: sounds.flatMap(({ data }) => data.loops),
+    script: script as string | undefined,
+    borrowed: [],
   };
   checkPermissions(mod, problems.report);
   for (const [kind, all] of [['world', mod.worlds], ['item', mod.items], ['voice', mod.voices], ['loop', mod.loops]] as const) {
     for (const id of repeated(all.map((each) => each.id))) problems.report(MANIFEST_FILE, `has two ${kind}s called "${id}".`);
   }
 
-  const voice = namesOf('voice', manifest, mod.voices, (id) => voices.has(id));
-  const loop = namesOf('loop', manifest, mod.loops, (id) => loops.has(id));
+  const voice = namesOf('voice', mod, mod.voices, (id) => voices.has(id));
+  const loop = namesOf('loop', mod, mod.loops, (id) => loops.has(id));
   // The game's own finds are part of exploring its worlds, so mods cannot hand them out.
-  const item = namesOf('item', manifest, mod.items, () => false);
+  const item = namesOf('item', mod, mod.items, () => false);
   const { report } = problems;
 
   const full: Mod = {
@@ -100,14 +117,15 @@ export function readMod(files: ReadonlyMap<string, unknown>): Result<Mod> {
 
 const repeated = (ids: readonly string[]) => new Set(ids.filter((id, index) => ids.indexOf(id) !== index));
 
-function checkPermissions({ manifest, worlds, items, voices, loops }: Mod, report: Report): void {
+function checkPermissions({ manifest, worlds, items, voices, loops, script }: Mod, report: Report): void {
   const used: Record<Permission, boolean> = {
     worlds: worlds.length > 0, items: items.length > 0, sounds: voices.length + loops.length > 0,
+    script: script !== undefined,
   };
   for (const name of Object.keys(PERMISSIONS) as Permission[]) {
     const asked = manifest.permissions.includes(name);
-    if (used[name] && !asked) report(`${MANIFEST_FILE}.permissions`, `must include "${name}", because the mod adds ${name}.`);
-    if (asked && !used[name]) report(`${MANIFEST_FILE}.permissions`, `asks for "${name}", but the mod adds no ${name}.`);
+    if (used[name] && !asked) report(`${MANIFEST_FILE}.permissions`, `must include "${name}", because the mod ${name === 'script' ? 'has a script' : `adds ${name}`}.`);
+    if (asked && !used[name]) report(`${MANIFEST_FILE}.permissions`, `asks for "${name}", but the mod ${name === 'script' ? 'has no script' : `adds no ${name}`}.`);
   }
 }
 
@@ -115,13 +133,18 @@ function checkPermissions({ manifest, worlds, items, voices, loops }: Mod, repor
  * Turns a name in a file into a full id. The mod's own things come first, so a
  * name the game starts to use later never changes what an older mod means.
  */
-function namesOf(kind: string, { id, dependencies }: ModManifest, own: readonly { id: string }[], inGame: (id: string) => boolean) {
+function namesOf(
+  kind: Borrowed['kind'], { manifest: { id, dependencies }, borrowed }: Mod, own: readonly { id: string }[], inGame: (id: string) => boolean,
+) {
   const names = new Set(own.map((each) => each.id));
   return (name: string, where: string, report: Report): string => {
     const [other] = name.split(':');
     if (name.includes(':')) {
       // Whether the other mod really has it is only known once both are there.
-      if (other !== id && dependencies.has(other)) return name;
+      if (other !== id && dependencies.has(other)) {
+        borrowed.push({ kind, id: name });
+        return name;
+      }
       report(where, other === id
         ? `is in this mod, so leave out "${id}:".`
         : `belongs to the mod "${other}", which is not listed in "dependencies".`);

@@ -3,7 +3,8 @@
 The game is becoming a platform: developers add content without editing the engine,
 and players will install mods. This page says what exists, what is planned, and why.
 
-Milestones 1 to 3 are built. **Players cannot install mods yet.**
+Milestones 1 to 4 are built. The game starts and saves mods, but **players cannot install
+them yet**, because there is no Mod Manager.
 
 ## What exists
 
@@ -105,7 +106,7 @@ stops the others.
 
 ## Mods as data
 
-Everything is in `src/modding/`. **Nothing in the game uses it yet:** the loader comes next.
+Everything is in `src/modding/`. It downloads only if a mod is installed.
 [modding-api.md](modding-api.md) is the reference for authors.
 
 | File | What it does |
@@ -130,17 +131,68 @@ Everything is in `src/modding/`. **Nothing in the game uses it yet:** the loader
 To add a field, put it in the format with a limit, use it in `build/`, describe it in the
 reference, and raise the middle number of `API_VERSION`.
 
-## Limits today
+## Loading mods
 
+`systems/extensions/mods.ts` looks for installed mods when the game starts. If there are
+any, it waits for the game's own content, then hands over to `src/modding/library/`.
+
+| File | What it does |
+| --- | --- |
+| `library.ts` | Installs, removes and switches mods on or off |
+| `package.ts` | Opens the text files of a mod |
+| `order.ts` | Decides which mods can start, and in what order |
+| `loader.ts` | Starts them one by one |
+| `modStore.ts` | What became of each mod, for the Mod Manager to show |
+
+1. Stored mods are read and checked again. What is stored is never trusted.
+2. `planOrder` puts each mod after its dependencies. The order never depends on when
+   something was installed.
+3. Each mod starts, then its content loads. If either fails, all of it is undone.
+4. A mod that fails is reported, and takes with it only the mods that need it.
+
+**Changes take effect the next time the game starts.** Nothing is pulled out from under an
+explorer, and worlds never change shape while somebody is in them.
+
+### Scripts
+
+`src/modding/sandbox/` runs a mod's script in a worker inside a sandboxed frame.
+
+| File | What it does |
+| --- | --- |
+| `sandbox.ts` | Makes the frame and the worker, and passes text in and out |
+| `runScript.ts` | Checks every message, and stops scripts that flood the game or hang |
+| `scriptServices.ts` | The few things the game does for a script |
+
+A script can change everything inside its own worker, so nothing there is a defence. The
+defences are the browser's walls around the frame, and the checks in `runScript.ts`.
+**Never add `allow-same-origin` to the frame,** and never act on a message unchecked.
+
+To let scripts do more, add a kind of message in `runScript.ts` with a check and a limit, a
+method in the prelude of `sandbox.ts`, and a line in the reference.
+
+### Saves
+
+| Key | Holds |
+| --- | --- |
+| `autosave` | The main save. It never mentions a mod |
+| `mod-save:<id>` | What was found in one mod |
+| `mod-data:<id>` | What its script has saved |
+| `mod-whereabouts` | Where the explorer stands, while that is in a mod's world |
+| `mod:<id>` | The installed mod itself |
+
+In a mod's world, the main save keeps the last spot in one of the game's own places. Without
+the mod, explorers go back there. Its part is kept in case the mod returns. A mod that does
+not start has its save neither read nor written.
+
+## Limits today
 
 - Descriptions, portal holograms and the photo viewfinder belong to the engine, and are not
   registered panels.
-- Content registered after the world is on screen does not appear until something redraws
-  it. Nothing does this yet, but the Mod Manager will.
+- A mod's world that loads but then crashes while it is drawn can still take the game with
+  it. Milestone 7 deals with that.
 - The host is **not** a security boundary. Extensions are trusted code that ships
-  with the game. Never load anything from players through it.
-- A mod's items and journal entries go in the main save for now. Giving each mod its own
-  comes with the loader.
+  with the game. Mods go through it only as data, and their scripts go to the sandbox.
+- The journal lists what was found in mods after everything else, once the game restarts.
 - The five gates in the Nexus do not lead to mods' worlds. Every other portal does.
 - Stopping the extension that owns the current place does not move the explorer out.
 
@@ -150,11 +202,11 @@ reference, and raise the middle number of `API_VERSION`.
 carvings show five worlds. `RING_WORLDS` names them, apart from the open list of
 dimensions. Community worlds will share a sixth gate.
 
-**Mods will describe content as data, and the engine will build it.** That keeps
+**Mods describe content as data, and the engine builds it.** That keeps
 every mod low-poly and limits what one can break. The cost is that mods cannot use
 their own shaders, React or Three.js.
 
-**Mod scripts will run in a worker inside a sandboxed frame.** An ordinary worker is
+**Mod scripts run in a worker inside a sandboxed frame.** An ordinary worker is
 not enough. Tested in Chrome 156:
 
 | A script tries to | Ordinary worker | Worker in a sandboxed frame |
@@ -166,8 +218,8 @@ not enough. Tested in Chrome 156:
 An endless loop in the sandbox did not slow the page. Firefox and Safari are untested.
 Browsers cannot limit a worker's memory, so a hostile mod could still exhaust the tab.
 
-**Each mod's progress will be saved apart from the main save.** The main save will
-never mention mods, so its format need not change and removing a mod cannot harm it.
+**Each mod's progress is saved apart from the main save.** The main save
+never mentions mods, so its format need not change and removing a mod cannot harm it.
 
 **A bag keeps items the game does not know.** Their world may only have failed to download
 this time, and the next autosave would otherwise lose them. They are hidden until they are
@@ -180,8 +232,8 @@ registered again.
 | 1 | Foundation: registries, ownership, lifecycle, events | Done |
 | 2 | Move items, panels, sounds, emblems and Nexus displays over | Done |
 | 3 | Extension API: data formats, permissions, versions | Done |
-| 4 | Mod loader and sandbox: manifests, dependencies, load order, failures | Next |
-| 5 | Example mods: a new dimension, and a content mod | Planned |
+| 4 | Mod loader and sandbox: manifests, dependencies, load order, failures | Done |
+| 5 | Example mods: a new dimension, and a content mod | Next |
 | 6 | Mod Manager | Planned |
 | 7 | Hardening: hostile and crashing mods, limits, other browsers | Planned |
 | 8 | Modding guides, templates and distribution | Planned |

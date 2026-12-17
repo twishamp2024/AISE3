@@ -23,7 +23,10 @@ const version = satisfying(isVersion, 'must be three numbers, such as "1.0.0".')
 const versionRange = satisfying(isRange, 'must be a range of versions, such as "^1.0.0".');
 
 /** Always inside the mod: there is no way to write one that climbs out of it. */
-const file = pattern(/^(?=.{1,100}$)(?:[a-z0-9_-]+\/){0,4}[a-z0-9_-]+\.json$/i, 'must be a path such as "worlds/orchard.json"');
+export const MOD_FILE = /^(?=.{1,100}$)(?:[a-z0-9_-]+\/){0,4}[a-z0-9_-]+\.json$/i;
+export const SCRIPT_FILE = /^(?=.{1,100}$)(?:[a-z0-9_-]+\/){0,4}[a-z0-9_-]+\.js$/i;
+
+const file = pattern(MOD_FILE, 'must be a path such as "worlds/orchard.json"');
 const files = (most: number) => withDefault(list(file, 0, most), []);
 
 const MANIFEST = object({
@@ -37,7 +40,11 @@ const MANIFEST = object({
   permissions: withDefault(list(oneOf(PERMISSION_NAMES), 0, PERMISSION_NAMES.length), []),
   /** Mods that must be present too, and which versions of them will do. */
   dependencies: withDefault(dictionary(localName, versionRange, 20), new Map()),
-  content: object({ worlds: files(8), items: files(24), sounds: files(8) }),
+  content: object({
+    worlds: files(8), items: files(24), sounds: files(8),
+    /** One file of JavaScript. It runs in a sandbox, with only the script API. */
+    script: optional(pattern(SCRIPT_FILE, 'must be a path such as "script.js"')),
+  }),
 });
 
 export type ModManifest = Infer<typeof MANIFEST>;

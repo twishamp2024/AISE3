@@ -27,14 +27,14 @@ import { landscape } from '@/modding/build/terrain';
 
 /* The example in the reference is the mod these tests use, so it always works. */
 const REFERENCE = readFileSync('docs/modding-api.md', 'utf8');
-const EXAMPLE = new Map([...REFERENCE.matchAll(/^```json (\S+)\n([\s\S]*?)^```/gm)].map(([, file, json]) => [file, json]));
+const EXAMPLE = new Map([...REFERENCE.matchAll(/^```(?:json|js) (\S+)\n([\s\S]*?)^```/gm)].map(([, file, json]) => [file, json]));
 
 // Loosely typed on purpose: these tests put every kind of wrong thing in.
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Change = (file: Json, files: Map<string, Json>) => void;
 
 function example(changes: Record<string, Change> = {}) {
-  const files = new Map<string, Json>([...EXAMPLE].map(([file, json]) => [file, JSON.parse(json)]));
+  const files = new Map<string, Json>([...EXAMPLE].map(([file, text]) => [file, file.endsWith('.js') ? text : JSON.parse(text)]));
   for (const [file, change] of Object.entries(changes)) change(files.get(file), files);
   return files;
 }
@@ -72,7 +72,7 @@ describe('versions', () => {
 
 describe('the example in the reference', () => {
   it('is a whole mod with nothing wrong in it', () => {
-    expect([...EXAMPLE.keys()]).toEqual([MOD, WORLD, ITEM, SOUNDS]);
+    expect([...EXAMPLE.keys()]).toEqual([MOD, WORLD, ITEM, SOUNDS, 'script.js']);
     const mod = readExample();
     expect(satisfies(API_VERSION, mod.manifest.api)).toBe(true);
     expect(REFERENCE).toContain(`Version **${API_VERSION}**`);
@@ -244,7 +244,7 @@ describe('building a mod', () => {
   });
 
   it('does not start without everything it asks for', () => {
-    expect(host.activate(modExtension(readExample(), ['worlds', 'sounds'])))
+    expect(host.activate(modExtension(readExample(), ['worlds', 'sounds', 'script'])))
       .toEqual({ state: 'failed', reason: 'It needs your permission to: add things for your bag.' });
     expect(places.has('quiet-orchard:orchard')).toBe(false);
   });

@@ -1,11 +1,13 @@
 # Modding API reference
 
-Version **0.1.0**. A preview: **players cannot install mods yet**, and formats may still
+Version **0.2.0**. A preview: **players cannot install mods yet**, and formats may still
 change. It becomes 1.0.0 when they can.
 
 A mod is a folder of JSON files. It describes worlds, things and sounds, and the game
-builds them. There is no code in a mod, so it cannot read saves, use the network or
-change the game's own worlds. Every shape is faceted, so everything looks like it belongs.
+builds them. Every shape is faceted, so everything looks like it belongs.
+
+It can also have one [script](#scripts), which reacts to what the explorer does. A script
+runs in a sandbox. It cannot read saves, use the network or change the game's own worlds.
 
 The example on this page is a complete mod. The game's tests read it from here.
 
@@ -16,14 +18,15 @@ The example on this page is a complete mod. The game's tests read it from here.
   "id": "quiet-orchard",
   "name": "The Quiet Orchard",
   "version": "1.0.0",
-  "api": "^0.1.0",
+  "api": "^0.2.0",
   "description": "A small island of fruit trees, and something left behind in them.",
   "author": "A gardener",
-  "permissions": ["worlds", "items", "sounds"],
+  "permissions": ["worlds", "items", "sounds", "script"],
   "content": {
     "worlds": ["worlds/orchard.json"],
     "items": ["items/pear.json"],
-    "sounds": ["sounds/orchard.json"]
+    "sounds": ["sounds/orchard.json"],
+    "script": "script.js"
   }
 }
 ```
@@ -44,6 +47,7 @@ The example on this page is a complete mod. The game's tests read it from here.
 | `worlds` | Add worlds: new places that portals can take you to |
 | `items` | Add things for your bag: things to find, carry and use |
 | `sounds` | Add sounds: sounds for its own worlds and things |
+| `script` | React to what you do: it runs a small program that is told where you go and what you find. The program cannot reach your saves or the internet |
 
 Ask for exactly what you use. Asking for too little or too much is an error.
 
@@ -54,7 +58,7 @@ Ask for exactly what you use. Asking for too little or too much is an error.
 | `1.2.0` | Only that one |
 | `~1.2.0` | 1.2.0 or later, below 1.3.0 |
 | `^1.2.0` | 1.2.0 or later, below 2.0.0 |
-| `^0.1.0` | 0.1.0 or later, below 0.2.0: anything may change before 1.0.0 |
+| `^0.2.0` | 0.2.0 or later, below 0.3.0: anything may change before 1.0.0 |
 | `>=1.2.0` | 1.2.0 or later |
 | `*` | Any |
 
@@ -69,6 +73,11 @@ To use something, write its short name. Your own things are found first, then th
 For something in another mod, list it in `dependencies` and write `other-mod:name`.
 
 A mod cannot leave the game's own finds, such as the lamp, in its worlds.
+
+### Depending on other mods
+
+A mod starts after everything in its `dependencies`. It does not start at all if one of them
+is missing, switched off, the wrong version or broken, or if two mods need each other.
 
 ## Worlds
 
@@ -257,11 +266,62 @@ A **loop** is a steady hum for an object. Notes are MIDI numbers: 60 is middle C
 
 Nothing can start suddenly or be very loud. This is a calm game.
 
+## Scripts
+
+```js script.js
+// Saved from last time, or null.
+let visits = mod.saved?.visits ?? 0;
+
+mod.on('place:entered', ({ place }) => {
+  if (place !== 'quiet-orchard:orchard') return;
+  visits += 1;
+  mod.save({ visits });
+  if (visits === 2) mod.say('The gate has been oiled since you were last here.');
+});
+
+mod.on('item:found', ({ item }) => {
+  if (item !== 'quiet-orchard:pear') return;
+  mod.play('pear-bell');
+  mod.say('Somewhere in the trees, another bell answers.');
+});
+```
+
+A script is one ordinary JavaScript file. All it can use from the game is `mod`:
+
+| | |
+| --- | --- |
+| `mod.on(event, handler)` | Calls `handler` each time something happens |
+| `mod.say(text)` | Shows a line of up to 140 characters, with the mod's name |
+| `mod.play(voice)` | Plays one of your voices, or the game's |
+| `mod.save(value)` | Keeps any JSON value for next time, in place of the last one |
+| `mod.saved` | What was saved before this game started, or `null` |
+| `mod.id` | Your mod's id |
+
+| Event | `handler` is given |
+| --- | --- |
+| `place:entered`, `place:left` | `place` |
+| `object:used` | `id`, `place` |
+| `object:inspected` | `id`, `place`, `title` |
+| `item:found` | `item`, `place` |
+| `photo:taken` | `place` |
+
+Events come from everywhere, so check the id. The ids here are always full ones.
+
+Timers work. There is no page, network, storage, `import` from an address or `eval`.
+
+**When a script goes wrong,** only the script is affected. A mistake in a handler is reported
+in the browser's console, and the script carries on. A script is stopped for good if it
+cannot start, sends more than 100 messages in a second, or does not answer for about
+16 seconds, as in an endless loop. The worlds, items and sounds of the mod still work.
+
 ## Limits
 
 | | Most |
 | --- | --- |
-| Files in one mod | 8 worlds, 24 items, 8 sound files |
+| Files in one mod | 8 worlds, 24 items, 8 sound files, 1 script |
+| Size of one mod | 2,000,000 characters |
+| Size of a script | 100,000 characters |
+| What a script can save | 32,000 characters |
 | Facets in one world | 250,000, not counting the ground |
 | Solid parts and plants in one world | 600 |
 | Objects in one world | 200 |
