@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { PALETTE } from '@/art/palette';
+import type { FacetColor } from '@/art/geometry';
 import { hashPoint } from '@/art/random';
 import { distanceToRect } from '@/lib/geometry2d';
 import { YARD_HEIGHT } from '@/world/iron-district/terrain';
@@ -7,6 +8,7 @@ import { Blocks, blockSpanning, type Block } from '@/world/shared/Blocks';
 import { Grove } from '@/world/shared/Grove';
 import { broadleafGeometry, grassGeometry, pineGeometry } from '@/world/shared/plantGeometry';
 import { scatterIn, type ScatterArea } from '@/world/shared/scatter';
+import { stairs } from '../build';
 import { Discovery } from '../Discovery';
 import { COLOSSEUM } from '../lore/modern';
 import { LANDING, siteHeight, sitePlace, siteSounds, SiteWorld, type SiteSpec } from '../site';
@@ -116,21 +118,65 @@ function cavea(): Block[] {
 /** Where a point is in the arena: below 1 inside it. */
 const inArena = (x: number, z: number) => Math.hypot((x - AT.x) / ARENA.x, (z - AT.z) / ARENA.z);
 
-/** The arena: a wall round it, the hypogeum's corridors under the open east half, and a railing. */
+/** How far north and south the arena reaches at `x`, less a margin. */
+const arenaReach = (x: number, margin: number) => ARENA.z * Math.sqrt(Math.max(0, 1 - ((x - AT.x) / ARENA.x) ** 2)) - margin;
+
+/** The hypogeum's central corridor, along the arena's long axis, and the steps down into it. */
+const CORRIDOR = 1.1;
+const STEPS = { count: 10, tread: 0.5 };
+/** The ground falls from the floor to the pit over one terrain cell east of the edge; the edge wall covers it. */
+const EDGE = 1.6;
+
+/** Brick walls with paler, worn tops, so their broken edges stand out against the dark floor. */
+const brick: FacetColor = ({ normal, center }) =>
+  normal.y > 0.6 ? SHADE : Math.round(center.y * 2) % 2 ? PALETTE.romanBrick : PALETTE.romanBrickShade;
+
+/** The arena: a wall round it, and the hypogeum open under its east half, with steps down. */
 function arena(): Block[] {
   const blocks: Block[] = [];
-  for (let x = RESTORED_TO + 1.6; x < AT.x + ARENA.x - 1; x += 2.6) {
-    const reach = ARENA.z * Math.sqrt(Math.max(0, 1 - ((x - AT.x) / ARENA.x) ** 2)) - 0.4;
-    if (reach < 1) continue;
-    blocks.push(blockSpanning([x, x + 0.7], [PIT - 0.5, FLOOR - 0.3], [AT.z - reach, AT.z + reach], { color: SHADE }));
+  // Walls between the cells and corridors, broken off at uneven heights well below the floor,
+  // with doorways through them and a gap for the central corridor.
+  for (let x = RESTORED_TO + STEPS.count * STEPS.tread + 0.6, row = 0; x < AT.x + ARENA.x - 1; x += 2.4, row++) {
+    const reach = arenaReach(x, 0.4);
+    if (reach < 1.5) continue;
+    for (const side of [-1, 1]) {
+      // Pieces between doorways, from the central corridor outwards
+      for (let from = CORRIDOR, piece = 0; from < reach; from += 3.2, piece++) {
+        const to = Math.min(reach, from + 2.2);
+        const top = PIT + 1.4 + hashPoint(row, side, piece, 41) * 0.6 + 0.6;
+        const [z0, z1] = side > 0 ? [AT.z + from, AT.z + to] : [AT.z - to, AT.z - from];
+        blocks.push(blockSpanning([x, x + 0.7], [PIT - 0.5, top], [z0, z1], { color: brick, wear: 0.08 }));
+      }
+    }
   }
-  const middle = ARENA.z * Math.sqrt(1 - ((RESTORED_TO - AT.x) / ARENA.x) ** 2);
-  blocks.push(
-    blockSpanning([RESTORED_TO + 0.5, AT.x + ARENA.x - 1], [PIT - 0.5, FLOOR - 1.4], [AT.z - 0.4, AT.z + 0.4], { color: PALETTE.mudbrickShade }),
-    // The edge of the restored floor, and a railing along it
-    blockSpanning([RESTORED_TO - 0.2, RESTORED_TO + 0.3], [PIT - 0.5, FLOOR], [AT.z - middle, AT.z + middle], { color: PALETTE.woodDark }),
-    blockSpanning([RESTORED_TO - 0.15, RESTORED_TO + 0.05], [FLOOR, FLOOR + 1.1], [AT.z - middle, AT.z + middle], { color: PALETTE.iron }),
-  );
+  // Long walls either side of the central corridor, broken where the cross walls meet them
+  for (const side of [-1, 1]) {
+    const z = AT.z + side * (CORRIDOR + 0.35);
+    for (let x = RESTORED_TO + STEPS.count * STEPS.tread + 1.6; x < AT.x + ARENA.x - 2; x += 2.4) {
+      blocks.push(blockSpanning([x, x + 1.1], [PIT - 0.5, PIT + 1.2 + hashPoint(x, side, 0, 43) * 0.5], [z - 0.3, z + 0.3], { color: brick }));
+    }
+  }
+
+  // Steps down into the central corridor from the restored floor
+  const foot = RESTORED_TO + STEPS.count * STEPS.tread;
+  const rise = (FLOOR - PIT) / STEPS.count;
+  blocks.push(...stairs({ x: foot, z: AT.z, toward: '-x', y: PIT, steps: STEPS.count, rise, tread: STEPS.tread, width: CORRIDOR * 2 - 0.2, color: SHADE }));
+
+  // The edge of the restored floor, and a railing along it with an opening at the steps
+  const middle = arenaReach(RESTORED_TO, 0);
+  for (const side of [-1, 1]) {
+    const [z0, z1] = side > 0 ? [AT.z + CORRIDOR, AT.z + middle] : [AT.z - middle, AT.z - CORRIDOR];
+    blocks.push(
+      // A brick retaining wall, deep enough to hide the ground's slope from the floor down to the pit
+      blockSpanning([RESTORED_TO - 0.2, RESTORED_TO + EDGE], [PIT - 0.5, FLOOR], [z0, z1], { color: brick }),
+      blockSpanning([RESTORED_TO - 0.12, RESTORED_TO + 0.02], [FLOOR + 1, FLOOR + 1.1], [z0, z1], { color: PALETTE.iron }),
+      blockSpanning([RESTORED_TO - 0.1, RESTORED_TO], [FLOOR + 0.5, FLOOR + 0.56], [z0, z1], { color: PALETTE.iron, solid: false }),
+    );
+    for (let z = z0; z <= z1 + 0.01; z += 1.4) {
+      blocks.push(blockSpanning([RESTORED_TO - 0.12, RESTORED_TO + 0.02], [FLOOR, FLOOR + 1], [z - 0.07, z + 0.07], { color: PALETTE.iron }));
+    }
+  }
+
   // The arena's own wall all round, in front of the seats, open at the north entrance
   for (let index = 0; index < SEGMENTS; index++) {
     if (isEntrance(index)) continue;
@@ -159,7 +205,7 @@ const SITE: SiteSpec = {
   landscape,
   ground: ({ x, y, z, upness }) => {
     const patch = hashPoint(x, y, z, 67);
-    if (inArena(x, z) < 1.02) return x > RESTORED_TO ? PALETTE.path : PALETTE.wood;
+    if (inArena(x, z) < 1.02) return x > RESTORED_TO ? PALETTE.pitEarth : PALETTE.wood;
     if (upness < 0.78) return PALETTE.cliff;
     if (distanceToRect(x, z, LANDING) < 1 || Math.hypot((x - AT.x) / OUTER.x, (z - AT.z) / OUTER.z) < 1.15) return PALETTE.path;
     return patch > 0.3 ? PALETTE.grassLight : PALETTE.grass;

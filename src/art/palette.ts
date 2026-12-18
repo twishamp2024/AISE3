@@ -225,6 +225,9 @@ export const PALETTE = {
   sea: '#3f9fb5',
   seaDeep: '#2e7f9a',
   terracotta: '#c8673f',
+  romanBrick: '#9b5b3e',
+  romanBrickShade: '#774431',
+  pitEarth: '#7a6550',
 } as const;
 
 export type PaletteColor = (typeof PALETTE)[keyof typeof PALETTE];
