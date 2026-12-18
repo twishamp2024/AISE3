@@ -58,8 +58,9 @@ function underground(): Block[] {
       return blockSpanning([x - 0.04, x + 0.04], [UNDER - 0.06, UNDER], [PIT.z[0] - 0.1, PIT.z[1] + 0.1], { color: PALETTE.basalt });
     }),
     ...[PIT.z[0] - 0.1, PIT.z[1] + 0.05].map((z) => blockSpanning([PIT.x[0] - 0.1, PIT.x[1] + 0.1], [UNDER - 0.08, UNDER + 0.02], [z, z + 0.05], { color: PALETTE.basalt })),
-    // Loose spoil at the dead end, and the block worked out of its face: imagined
-    { at: [1.3, UNDER, 19.0], size: [0.6, 0.35, 0.8], color: PALETTE.bedrockShade, wear: 0.1 },
+    // Loose spoil against the dead end's west wall, leaving room to walk past to the face, and the
+    // block worked out of that face: imagined
+    { at: [1.125, UNDER, 16.5], size: [0.25, 0.3, 0.8], color: PALETTE.bedrockShade, wear: 0.1 },
     { at: [1.6, UNDER, 22.4], size: [0.4, 0.3, 0.5], color: PALETTE.bedrock, wear: 0.1, solid: false },
   ];
 }

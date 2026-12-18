@@ -201,7 +201,7 @@ export const VOIDS: readonly Void[] = [
   { id: 'pit', ...PIT, floor: UNDER - 4, height: 4, rough: true },
   { id: 'dead-end', x: [1.0, 2.2], z: [9, 19.5], floor: UNDER, height: 2.2, rough: true },
   // Imagined: a block worked loose at the dead end, and the way on to Herodotus's island
-  { id: 'squeeze', x: [1.1, 2.1], z: [19.5, 23], floor: UNDER, height: 2.0, rough: true },
+  { id: 'squeeze', x: [1.1, 2.1], z: [19.5, 23], floor: UNDER, height: 2.3, rough: true },
   { id: 'island-hall', ...HALL, floor: ISLAND, height: 5.75, rough: true, floorOpenings: CHANNEL_STRIPS },
 
   // The robbers' tunnel, the cave round the plugs, and the ways from it

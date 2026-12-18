@@ -39,10 +39,12 @@ for (const box of SOLID) {
   }
 }
 const boxesAt = (x: number, z: number) => buckets.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? [];
-const inside = (x: number, y: number, z: number) =>
-  boxesAt(x, z).some(([x0, x1, y0, y1, z0, z1]) => x > x0 && x < x1 && y > y0 && y < y1 && z > z0 && z < z1);
+const boxAround = (x: number, y: number, z: number) =>
+  boxesAt(x, z).find(([x0, x1, y0, y1, z0, z1]) => x > x0 && x < x1 && y > y0 && y < y1 && z > z0 && z < z1);
+const inside = (x: number, y: number, z: number) => boxAround(x, y, z) !== undefined;
 
-const RADIUS = PLAYER.radius - 0.04;
+// The whole body, with the gap the physics keeps round it.
+const RADIUS = PLAYER.radius + PLAYER.skin;
 const AROUND = [[0, 0], [RADIUS, 0], [-RADIUS, 0], [0, RADIUS], [0, -RADIUS]] as const;
 
 /** Ground underfoot, and room for the explorer's body above it. */
@@ -50,6 +52,12 @@ function standable(x: number, y: number, z: number): boolean {
   if (!inside(x, y - 0.03, z)) return false;
   for (let up = 0.2 + PLAYER.stepHeight; up <= PLAYER.height + 0.02; up += 0.3) {
     for (const [dx, dz] of AROUND) if (inside(x + dx, y + up, z + dz)) return false;
+  }
+  // Something low beside the explorer, such as a heap of spoil, only lets them by if they could
+  // step up onto it and still stand there, with room to spare for the physics and worn edges.
+  for (const dx of [RADIUS, -RADIUS]) {
+    const low = boxAround(x + dx, y + 0.2, z);
+    if (low && (low[3] - y > PLAYER.stepHeight || inside(x + dx, low[3] + PLAYER.height + 0.15, z))) return false;
   }
   return !inside(x, y + PLAYER.height + 0.02, z);
 }
@@ -94,6 +102,9 @@ for (const column of columns) {
 function arrive(from: Node, x: number, z: number): Node | null {
   for (const y of floorsAt(x, z)) {
     if (y > from.y + PLAYER.stepHeight) continue;
+    // To step up, the physics first lifts the whole body by a full step, then moves it on:
+    // there must be room for that over the step, or the explorer is stopped at its foot.
+    if (y > from.y + 0.01 && inside(x, from.y + PLAYER.stepHeight + PLAYER.height + 2 * PLAYER.skin + 0.03, z)) return null;
     return nodes.get(nodeKey(x, y, z)) ?? null;
   }
   return null;
