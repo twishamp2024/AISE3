@@ -5,6 +5,7 @@ import { distanceToRect } from '@/lib/geometry2d';
 import { smoothstep } from '@/lib/math';
 import { YARD_HEIGHT } from '@/world/iron-district/terrain';
 import { Blocks, blockSpanning, type Block } from '@/world/shared/Blocks';
+import { Flames } from '@/world/shared/Flames';
 import { Grove } from '@/world/shared/Grove';
 import { broadleafGeometry, bushGeometry, grassGeometry, palmGeometry } from '@/world/shared/plantGeometry';
 import { scatterIn, type ScatterArea } from '@/world/shared/scatter';
@@ -35,15 +36,24 @@ const STONE = PALETTE.mayaStone;
 const SHADE = PALETTE.mayaShade;
 
 /** Inside, from the middle of the pyramid: a passage beside the north stairs to the inner temple. */
-const PASSAGE = { x: [-6.2, -4.2] as const, z: [-HALF, -6] as const };
-const INNER = { x: [-7, 1] as const, z: [-6, 2] as const };
+const PASSAGE = { x: [-6.2, -4.2] as const, z: [-HALF, -7] as const };
+// A metre of level floor between the passage and the stairs: stepping up under the passage's low
+// ceiling would lift the explorer's head into it.
+const INNER = { x: [-7, 1] as const, z: [-7, 2] as const };
+/** How many courses the inner room rises through, and the raised floor the inner temple stands on. */
+const INNER_LAYERS = 3;
+const INNER_TOP = BASE + INNER_LAYERS * LAYER;
+const PLATFORM = { top: BASE + 2.6, z: -2.4 };
+/** The inner temple's front wall, with its door, across the platform. */
+const FRONT = { z: [-0.8, -0.3] as const, door: [-3.8, -2.2] as const, doorTop: 2.4 };
+const MOUTH = AT.z - HALF;
 
 function castillo(): Block[] {
   const blocks: Block[] = [];
   for (let layer = 0; layer < LAYERS; layer++) {
     const reach = HALF - layer * INSET;
     const y0 = BASE + layer * LAYER;
-    const holes = layer < 1 ? [PASSAGE, INNER] : layer < 2 ? [INNER] : [];
+    const holes = layer < 1 ? [PASSAGE, INNER] : layer < INNER_LAYERS ? [INNER] : [];
     blocks.push(
       ...holed([AT.x - reach, AT.x + reach], [y0, y0 + LAYER], [AT.z - reach, AT.z + reach], holes.map(({ x, z }) => ({ x: [AT.x + x[0], AT.x + x[1]] as const, z: [AT.z + z[0], AT.z + z[1]] as const })), {
         color: ({ center }) => (center.y - y0 > LAYER * 0.7 ? SHADE : STONE), wear: 0.06,
@@ -97,18 +107,78 @@ function stairways(): Block[] {
   return blocks;
 }
 
-/** Inside the older temple: a Chac Mool and the red jaguar throne, by a lamp. */
-const INSIDE: Block[] = [
-  // Chac Mool: a reclining figure holding a dish
-  { at: [AT.x - 3, BASE, AT.z - 3.6], size: [1, 0.5, 2.2], color: SHADE, solid: false },
-  { at: [AT.x - 3, BASE + 0.5, AT.z - 4.4], size: [0.8, 0.9, 0.6], tilt: [-0.4, 0], color: SHADE, solid: false },
-  { at: [AT.x - 3, BASE + 0.5, AT.z - 2.9], size: [0.9, 0.6, 0.6], color: SHADE, solid: false },
-  { at: [AT.x - 3, BASE + 0.6, AT.z - 3.6], size: [0.7, 0.12, 0.7], sides: 8, color: PALETTE.ink, solid: false },
-  // The jaguar throne, painted red with jade spots
-  { at: [AT.x - 3, BASE, AT.z + 0.4], size: [2.4, 0.9, 1.2], color: PALETTE.redSandstone },
-  { at: [AT.x - 4.1, BASE + 0.9, AT.z + 0.4], size: [0.8, 0.8, 0.9], color: PALETTE.redSandstone, solid: false },
-  ...[-2.4, -3, -3.6].map((x): Block => ({ at: [AT.x + x, BASE + 0.9, AT.z + 0.4], size: [0.22, 0.05, 0.22], sides: 6, color: PALETTE.turquoise, solid: false })),
+/** A doorway frame round the passage's mouth, so it stands out from the face of the pyramid. */
+const ENTRANCE: Block[] = [
+  ...PASSAGE.x.map((edge, index) => {
+    const outward = index === 0 ? -1 : 1;
+    const x0 = AT.x + edge + (outward < 0 ? -0.5 : 0);
+    return blockSpanning([x0, x0 + 0.5], [BASE, BASE + LAYER + 0.4], [MOUTH - 0.5, MOUTH + 0.2], { color: SHADE });
+  }),
+  blockSpanning([AT.x + PASSAGE.x[0] - 0.7, AT.x + PASSAGE.x[1] + 0.7], [BASE + LAYER, BASE + LAYER + 0.7], [MOUTH - 0.6, MOUTH + 0.2], {
+    color: ({ normal }) => (normal.y > 0.6 ? SHADE : PALETTE.redSandstone),
+  }),
+  // A brazier just inside, against the west wall, whose glow shows at the mouth
+  { at: [AT.x + PASSAGE.x[0] + 0.35, BASE, MOUTH + 1.6], size: [0.36, 0.5, 0.36], sides: 6, taper: 0.7, color: SHADE, solid: false },
+  { at: [AT.x + PASSAGE.x[0] + 0.35, BASE + 0.5, MOUTH + 1.6], size: [0.5, 0.18, 0.5], sides: 8, taper: 1.3, color: PALETTE.ink, solid: false },
 ];
+const BRAZIER: [number, number, number] = [AT.x + PASSAGE.x[0] + 0.35, BASE + 0.55, MOUTH + 1.6];
+
+/** The inner temple: stairs up to a raised floor, a front wall with a door, and the two figures. */
+function innerTemple(): Block[] {
+  const at = (x: number, z: number): [number, number] => [AT.x + x, AT.z + z];
+  const y = PLATFORM.top;
+  const blocks: Block[] = [
+    // The raised floor, and stairs up to it straight on from the passage
+    blockSpanning([AT.x + INNER.x[0], AT.x + INNER.x[1]], [BASE - 0.2, y], [AT.z + PLATFORM.z, AT.z + INNER.z[1]], { color: STONE }),
+    ...stairs({ x: AT.x - 3.85, z: AT.z + PLATFORM.z - 7 * 0.5, toward: '+z', y: BASE, steps: 7, rise: (y - BASE) / 7, tread: 0.5, width: 4.7, color: SHADE }),
+    // The front wall, from the platform to the ceiling, with a door into the sanctuary
+    blockSpanning([AT.x + INNER.x[0], AT.x + FRONT.door[0]], [y, INNER_TOP], [AT.z + FRONT.z[0], AT.z + FRONT.z[1]], { color: STONE }),
+    blockSpanning([AT.x + FRONT.door[1], AT.x + INNER.x[1]], [y, INNER_TOP], [AT.z + FRONT.z[0], AT.z + FRONT.z[1]], { color: STONE }),
+    blockSpanning([AT.x + FRONT.door[0], AT.x + FRONT.door[1]], [y + FRONT.doorTop, INNER_TOP], [AT.z + FRONT.z[0], AT.z + FRONT.z[1]], { color: STONE, solid: false }),
+    // A cornice and a painted band across the front
+    blockSpanning([AT.x + INNER.x[0], AT.x + INNER.x[1]], [y + 2.9, y + 3.2], [AT.z + FRONT.z[0] - 0.2, AT.z + FRONT.z[0]], { color: SHADE, solid: false }),
+    blockSpanning([AT.x + INNER.x[0], AT.x + INNER.x[1]], [y + 3.2, y + 3.5], [AT.z + FRONT.z[0] - 0.1, AT.z + FRONT.z[0]], { color: PALETTE.redSandstone, solid: false }),
+  ];
+
+  // Chac Mool in the portico, west of the door: on its back, propped on its elbows, knees up,
+  // a dish on its stomach and its head turned to face whoever comes up the stairs.
+  const [cx, cz] = at(-5.4, -1.6);
+  const figure = SHADE;
+  blocks.push(
+    // A base too high to step onto, so nobody walks into the figure
+    { at: [cx, y, cz], size: [2.3, 0.5, 0.9], color: STONE },
+    { at: [cx + 0.1, y + 0.5, cz], size: [0.7, 0.4, 0.62], color: figure, solid: false },
+    { at: [cx - 0.35, y + 0.65, cz], size: [0.95, 0.34, 0.6], tilt: [0, -0.5], color: figure, solid: false },
+    ...[-1, 1].map((side): Block => ({ at: [cx - 0.75, y + 0.5, cz + side * 0.36], size: [0.5, 0.42, 0.16], color: figure, solid: false })),
+    { at: [cx - 0.95, y + 0.97, cz - 0.04], size: [0.42, 0.44, 0.44], yaw: 0.25, color: figure, solid: false },
+    { at: [cx - 0.95, y + 1.41, cz - 0.04], size: [0.5, 0.1, 0.5], yaw: 0.25, color: PALETTE.mayaStone, solid: false },
+    { at: [cx - 0.97, y + 1.11, cz - 0.27], size: [0.26, 0.12, 0.04], yaw: 0.25, color: PALETTE.ink, solid: false },
+    ...[-1, 1].flatMap((side): Block[] => [
+      { at: [cx + 0.5, y + 0.7, cz + side * 0.17], size: [0.6, 0.2, 0.22], tilt: [0, 0.75], color: figure, solid: false },
+      { at: [cx + 0.78, y + 0.5, cz + side * 0.17], size: [0.2, 0.62, 0.2], color: figure, solid: false },
+      { at: [cx + 0.92, y + 0.5, cz + side * 0.17], size: [0.3, 0.12, 0.22], color: figure, solid: false },
+    ]),
+    { at: [cx - 0.15, y + 0.97, cz], size: [0.5, 0.1, 0.5], sides: 8, color: figure, solid: false },
+    { at: [cx - 0.15, y + 1.07, cz], size: [0.38, 0.02, 0.38], sides: 8, color: PALETTE.ink, solid: false },
+  );
+
+  // The red jaguar throne in the sanctuary, facing the door, with jade eyes and spots
+  const [jx, jz] = at(-3, 1.2);
+  const red = PALETTE.redSandstone;
+  blocks.push(
+    ...[-1, 1].flatMap((side) => [-0.45, 0.45].map((dz): Block => ({ at: [jx + side * 0.28, y, jz + dz], size: [0.2, 0.55, 0.2], color: red, solid: false }))),
+    { at: [jx, y + 0.5, jz + 0.05], size: [0.76, 0.48, 1.3], color: red },
+    { at: [jx, y + 0.72, jz - 0.78], size: [0.6, 0.5, 0.5], color: red, solid: false },
+    { at: [jx, y + 0.76, jz - 1.08], size: [0.36, 0.26, 0.2], color: PALETTE.redSandstoneShade, solid: false },
+    ...[-1, 1].map((side): Block => ({ at: [jx + side * 0.2, y + 1.22, jz - 0.74], size: [0.14, 0.16, 0.1], color: red, solid: false })),
+    ...[-1, 1].map((side): Block => ({ at: [jx + side * 0.15, y + 1.04, jz - 1.04], size: [0.11, 0.11, 0.04], color: PALETTE.turquoise, solid: false })),
+    { at: [jx, y + 0.62, jz + 0.72], size: [0.12, 0.12, 0.6], tilt: [0.9, 0], color: red, solid: false },
+    ...[[-0.18, -0.3], [0.2, -0.05], [-0.12, 0.25], [0.18, 0.45], [0, 0.05]].map(([dx, dz]): Block => ({
+      at: [jx + dx, y + 0.98, jz + dz], size: [0.16, 0.03, 0.16], sides: 6, color: PALETTE.turquoise, solid: false,
+    })),
+  );
+  return blocks;
+}
 
 /** The Sacred Cenote, a sinkhole of green water, ringed by a low wall. */
 const CENOTE_BLOCKS: Block[] = [
@@ -139,7 +209,7 @@ const SITE: SiteSpec = {
     sun: { color: '#fff1d4', intensity: 3 },
     ambient: { sky: '#e1ead9', ground: '#9aa66e', intensity: 2.3 },
   },
-  shelter: (x, y, z) => (x < AT.x + 1 && x > AT.x - 7 && z > AT.z - HALF && z < AT.z + 2 && y < BASE + LAYER * 2 ? 0.92 : 0),
+  shelter: (x, y, z) => (x < AT.x + 1 && x > AT.x - 7 && z > AT.z - HALF && z < AT.z + 2 && y < INNER_TOP ? 0.92 : 0),
   landscape,
   ground: ({ x, y, z, upness }) => {
     const patch = hashPoint(x, y, z, 59);
@@ -172,12 +242,15 @@ function Castillo() {
     [],
   );
   const pyramid = useMemo(castillo, []);
-  const surroundings = useMemo(() => [...stairways(), ...INSIDE, ...CENOTE_BLOCKS, ...BALL_COURT], []);
+  const surroundings = useMemo(() => [...stairways(), ...ENTRANCE, ...innerTemple(), ...CENOTE_BLOCKS, ...BALL_COURT], []);
   return (
     <SiteWorld site={SITE} height={height}>
       <Blocks blocks={pyramid} />
       <Blocks blocks={surroundings} />
-      <pointLight color={PALETTE.lamp} intensity={9} distance={11} position={[AT.x - 3, BASE + 1.8, AT.z - 1.5]} />
+      <pointLight color={PALETTE.lamp} intensity={10} distance={10} position={[AT.x - 3, PLATFORM.top + 2, AT.z - 0.6]} />
+      <group position={BRAZIER} scale={0.45}>
+        <Flames lit intensity={7} reach={8} />
+      </group>
       <Grove geometry={() => broadleafGeometry(PALETTE.jungleLeafLight, PALETTE.jungleLeaf)} items={growth.trees} solid="broadleaf" />
       <Grove geometry={() => palmGeometry(PALETTE.leaf, PALETTE.jungleLeaf)} items={growth.palms} solid="palm" />
       <Grove geometry={() => bushGeometry(PALETTE.jungleLight, PALETTE.jungle)} items={growth.bushes} />
