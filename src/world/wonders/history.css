@@ -89,6 +89,40 @@
   background: #e98b72;
 }
 
+.history-tag--documented {
+  background: #9fd6b4;
+}
+
+.history-tag--inferred {
+  background: #9cc3e6;
+}
+
+.history-tag--legendary {
+  background: var(--marigold);
+}
+
+.history-tag--imagined {
+  background: #d3a6e6;
+}
+
+.history-here {
+  padding: 0.9rem 1rem;
+  background: rgb(10 26 32 / 0.55);
+  border-left: 3px solid var(--marigold);
+}
+
+.history-here-name {
+  margin-bottom: 0.35rem;
+  font-weight: 500;
+}
+
+.history-spaces ul {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
 .history-reconstruction p {
   color: var(--mist-soft);
 }

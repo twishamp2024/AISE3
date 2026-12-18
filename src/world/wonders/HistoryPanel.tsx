@@ -3,20 +3,26 @@ import { playCue } from '@/systems/audio/soundEngine';
 import { useInteractionStore } from '@/systems/interaction/interactionStore';
 import { useJournalStore } from '@/systems/journal/journalStore';
 import { closePanel } from '@/systems/session/panels';
-import { journalText, loreId, type Lore } from './lore/lore';
+import { journalText, loreId, spaceOf, type Lore, type Space } from './lore/lore';
 import './history.css';
 
-/** The Wonder whose history is open. Only one panel is ever on screen. */
+/** The Wonder whose history is open, and the space the explorer is reading about, if any. Only one panel is ever on screen. */
 let shown: Lore | null = null;
+let here: Space | null = null;
 
-export function openHistory(lore: Lore): void {
+export function openHistory(lore: Lore, spaceId?: string): void {
   shown = lore;
+  here = (spaceId && spaceOf(lore, spaceId)) || null;
   useInteractionStore.getState().openControls(HistoryPanel);
 }
 
 /** Adds the Wonder to the journal. Doing it again only rewrites the same page. */
 export function recordLore(lore: Lore): void {
   useJournalStore.getState().record({ id: loreId(lore), place: lore.place, title: lore.name, text: journalText(lore) });
+}
+
+function Certainty({ space }: { space: Space }) {
+  return <span className={`history-tag history-tag--${space.certainty.toLowerCase()}`}>{space.certainty}</span>;
 }
 
 function Section({ title, lines }: { title: string; lines: readonly string[] }) {
@@ -51,6 +57,15 @@ export function HistoryPanel() {
         <p className="history-status">{lore.status}</p>
       </header>
       <div className="history-body" tabIndex={0}>
+        {here && (
+          <section className="history-here">
+            <h3>Where you stand</h3>
+            <p className="history-here-name">
+              <Certainty space={here} /> {here.name}
+            </p>
+            <p>{here.text}</p>
+          </section>
+        )}
         <Section title="History" lines={lore.history} />
         <Section title="Architecture" lines={lore.architecture} />
         <Section title="Why it matters" lines={lore.significance} />
@@ -69,6 +84,22 @@ export function HistoryPanel() {
           <section className="history-reconstruction">
             <h3>About what you see here</h3>
             <p>{lore.reconstruction}</p>
+          </section>
+        )}
+        {lore.spaces && (
+          <section className="history-spaces">
+            <h3>The spaces you can explore</h3>
+            <p className="history-caution">
+              Documented: known from the building or from excavation. Inferred: rebuilt from evidence.
+              Legendary: from an old story. Imagined: invented for this reconstruction.
+            </p>
+            <ul>
+              {lore.spaces.map((space) => (
+                <li key={space.id}>
+                  <Certainty space={space} /> <strong>{space.name}.</strong> {space.text}
+                </li>
+              ))}
+            </ul>
           </section>
         )}
       </div>

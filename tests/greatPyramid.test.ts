@@ -1,0 +1,235 @@
+import { describe, expect, it } from 'vitest';
+import { PLAYER } from '@/config/player';
+import type { Block } from '@/world/shared/Blocks';
+import { GREAT_PYRAMID } from '@/world/wonders/lore/ancient';
+import { journalText, type Certainty } from '@/world/wonders/lore/lore';
+import { details } from '@/world/wonders/sites/greatPyramid/details';
+import {
+  AX, CLIMBS, HALF, ORIGIN, PLAQUES, reachAt, SPOTS, topOf, VOIDS, cellsIn, type Point,
+} from '@/world/wonders/sites/greatPyramid/layout';
+import { courses, kingsChamber, madeGood, stairs } from '@/world/wonders/sites/greatPyramid/masonry';
+
+/*
+ * The pyramid is checked as the explorer would meet it: which blocks are solid,
+ * where someone can stand, and whether every space can be walked or climbed to
+ * from outside and back again.
+ */
+
+type Box = readonly [x0: number, x1: number, y0: number, y1: number, z0: number, z1: number];
+
+const boxOf = ({ at: [x, y, z], size: [w, h, d], sides }: Block): Box =>
+  sides ? [x - w / 2, x + w / 2, y, y + h, z - w / 2, z + w / 2] : [x - w / 2, x + w / 2, y, y + h, z - d / 2, z + d / 2];
+
+const SOLID: Box[] = [...courses(), ...madeGood(), ...stairs(), ...kingsChamber(), ...details()]
+  .filter((block) => block.solid !== false)
+  .map(boxOf);
+// The ground outside the pyramid, where the walk begins.
+SOLID.push([-12, 12, -1, 0, -80, -HALF]);
+
+/** Boxes bucketed by two-metre squares, so asking what is solid somewhere stays quick. */
+const CELL = 2;
+const buckets = new Map<string, Box[]>();
+for (const box of SOLID) {
+  for (let i = Math.floor(box[0] / CELL); i <= Math.floor(box[1] / CELL); i++) {
+    for (let k = Math.floor(box[4] / CELL); k <= Math.floor(box[5] / CELL); k++) {
+      const key = `${i},${k}`;
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key)!.push(box);
+    }
+  }
+}
+const boxesAt = (x: number, z: number) => buckets.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? [];
+const inside = (x: number, y: number, z: number) =>
+  boxesAt(x, z).some(([x0, x1, y0, y1, z0, z1]) => x > x0 && x < x1 && y > y0 && y < y1 && z > z0 && z < z1);
+
+const RADIUS = PLAYER.radius - 0.04;
+const AROUND = [[0, 0], [RADIUS, 0], [-RADIUS, 0], [0, RADIUS], [0, -RADIUS]] as const;
+
+/** Ground underfoot, and room for the explorer's body above it. */
+function standable(x: number, y: number, z: number): boolean {
+  if (!inside(x, y - 0.03, z)) return false;
+  for (let up = 0.2 + PLAYER.stepHeight; up <= PLAYER.height + 0.02; up += 0.3) {
+    for (const [dx, dz] of AROUND) if (inside(x + dx, y + up, z + dz)) return false;
+  }
+  return !inside(x, y + PLAYER.height + 0.02, z);
+}
+
+/** The tops of solid blocks at a point, highest first: the floors one might stand on there. */
+const floorsAt = (x: number, z: number) =>
+  [...new Set(boxesAt(x, z).filter(([x0, x1, , , z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1).map((box) => box[3]))].sort((a, b) => b - a);
+
+const local = ([x, y, z]: readonly number[]): Point => [x - ORIGIN.x, y - ORIGIN.y, z - ORIGIN.z];
+const add = (a: readonly number[], b: readonly number[]): Point => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+
+/* The walkable graph: nodes on a grid, inside every void and on the approach. */
+const STEP = 0.25;
+// Off the quarter-metre grid most edges lie on, so no sample sits exactly on one.
+const SHIFT = STEP / 2;
+const snap = (value: number) => Math.round((value - SHIFT) / STEP) * STEP + SHIFT;
+const nodeKey = (x: number, y: number, z: number) => `${snap(x)},${y.toFixed(3)},${snap(z)}`;
+
+interface Node {
+  x: number;
+  y: number;
+  z: number;
+}
+
+const columns = new Set<string>();
+const addArea = (x0: number, x1: number, z0: number, z1: number) => {
+  for (let x = snap(x0 - 0.5); x <= x1 + 0.5; x += STEP) for (let z = snap(z0 - 0.5); z <= z1 + 0.5; z += STEP) columns.add(`${snap(x)},${snap(z)}`);
+};
+for (const v of VOIDS) {
+  const cells = cellsIn(v);
+  addArea(v.x[0], v.x[1], Math.min(...cells.map((cell) => cell.z[0])), Math.max(...cells.map((cell) => cell.z[1])));
+}
+addArea(-2, 6, -72, -51);
+
+const nodes = new Map<string, Node>();
+for (const column of columns) {
+  const [x, z] = column.split(',').map(Number);
+  for (const y of floorsAt(x, z)) if (standable(x, y, z)) nodes.set(nodeKey(x, y, z), { x, y, z });
+}
+
+/** Where someone walking from `from` into the next column ends up: stepping up a little, or dropping to the floor below. */
+function arrive(from: Node, x: number, z: number): Node | null {
+  for (const y of floorsAt(x, z)) {
+    if (y > from.y + PLAYER.stepHeight) continue;
+    return nodes.get(nodeKey(x, y, z)) ?? null;
+  }
+  return null;
+}
+
+function nearestNode([x, y, z]: Point): Node | null {
+  let best: Node | null = null;
+  let distance = 0.6;
+  for (const node of nodes.values()) {
+    const d = Math.hypot(node.x - x, (node.y - y) * 2, node.z - z);
+    if (d < distance) [best, distance] = [node, d];
+  }
+  return best;
+}
+
+const climbEnds = CLIMBS.map((climb) => {
+  const origin = local(climb.top.origin);
+  return { top: add(origin, climb.path[0].at), bottom: add(origin, climb.path[climb.path.length - 1].at), id: climb.id };
+});
+
+function reachable(start: Node): Set<Node> {
+  const climbLinks = new Map<Node, Node[]>();
+  for (const { top, bottom } of climbEnds) {
+    const [a, b] = [nearestNode(top), nearestNode(bottom)];
+    if (!a || !b) continue;
+    climbLinks.set(a, [...(climbLinks.get(a) ?? []), b]);
+    climbLinks.set(b, [...(climbLinks.get(b) ?? []), a]);
+  }
+  const seen = new Set<Node>([start]);
+  const queue = [start];
+  while (queue.length) {
+    const node = queue.pop()!;
+    const next = [
+      ...[[STEP, 0], [-STEP, 0], [0, STEP], [0, -STEP]].map(([dx, dz]) => arrive(node, snap(node.x + dx), snap(node.z + dz))),
+      ...(climbLinks.get(node) ?? []),
+    ];
+    for (const other of next) {
+      if (other && !seen.has(other)) {
+        seen.add(other);
+        queue.push(other);
+      }
+    }
+  }
+  return seen;
+}
+
+const OUTSIDE: Point = [0, 0, -64];
+
+describe('the Great Pyramid, as an explorer meets it', () => {
+  it('has ground and headroom at a spot in every space, and at both ends of every climb', () => {
+    for (const [name, [x, y, z]] of Object.entries(SPOTS)) expect(standable(x, y, z), name).toBe(true);
+    for (const { id, top, bottom } of climbEnds) {
+      expect(standable(...top), `${id} top`).toBe(true);
+      expect(standable(...bottom), `${id} bottom`).toBe(true);
+    }
+  });
+
+  it('lets every space be reached from outside, and left again', () => {
+    const start = nearestNode(OUTSIDE)!;
+    expect(start).toBeTruthy();
+    const out = reachable(start);
+    for (const [name, spot] of Object.entries(SPOTS)) {
+      const node = nearestNode(spot);
+      expect(node, name).toBeTruthy();
+      expect(out.has(node!), `reach ${name}`).toBe(true);
+      expect(reachable(node!).has(start), `leave ${name}`).toBe(true);
+    }
+  }, 60_000);
+
+  it('lets the explorer climb the Grand Gallery from the roof of the passage under its missing floor', () => {
+    const shelf = nearestNode([AX + 0.4, 16, -17.5]);
+    const top = nearestNode(SPOTS['great-step']);
+    expect(shelf && top).toBeTruthy();
+    expect(reachable(shelf!).has(top!)).toBe(true);
+  });
+
+  /** Walking only forward, as people do on a stair, from one point to a distance along the z axis. */
+  const straight = (from: Point, toZ: number) => {
+    let node = nearestNode(from);
+    expect(node, `start ${from}`).toBeTruthy();
+    for (let z = node!.z; z < toZ; z += STEP) {
+      const next = arrive(node!, node!.x, snap(z + STEP));
+      expect(next, `blocked at z ${z.toFixed(2)}, height ${node!.y}`).toBeTruthy();
+      node = next;
+    }
+  };
+
+  it('lets someone walk straight up the gallery, by the wooden stair or the middle, into the King\u2019s Chamber', () => {
+    straight([AX - 1.25, 13.25, -21.2], 0);
+    straight([AX, 16.25, -15.2], 12.5);
+  });
+
+  it('lets someone walk straight up the Ascending Passage and on into the Queen\u2019s Chamber', () => {
+    straight([AX, 7.5, -32.75], 2);
+  });
+
+  it('keeps every room inside the masonry, apart from the ways in through the north face', () => {
+    const throughFace = new Set(['entrance', 'robbers', 'north-face-corridor']);
+    for (const v of VOIDS) {
+      if (throughFace.has(v.id)) continue;
+      for (const cell of cellsIn(v)) {
+        // The top of the Descending Passage opens through the face at the entrance.
+        if (v.id === 'descending' && cell.z[0] < -46) continue;
+        const { height } = topOf(v);
+        const reach = reachAt(Math.max(cell.top + height, 0)) - 1;
+        const far = Math.max(...v.x.map(Math.abs), ...cell.z.map(Math.abs));
+        expect(far, v.id).toBeLessThan(reach);
+      }
+    }
+  });
+});
+
+describe('what the explorer reads about it', () => {
+  const certainties: readonly Certainty[] = ['Documented', 'Inferred', 'Legendary', 'Imagined'];
+  const spaces = GREAT_PYRAMID.spaces ?? [];
+
+  it('labels every space with how certain it is, and uses every label', () => {
+    expect(spaces.length).toBeGreaterThan(15);
+    expect(new Set(spaces.map(({ id }) => id)).size).toBe(spaces.length);
+    for (const certainty of certainties) expect(spaces.some((space) => space.certainty === certainty), certainty).toBe(true);
+  });
+
+  it('never presents the island, the void or the ways into them as fact', () => {
+    const byId = Object.fromEntries(spaces.map((space) => [space.id, space]));
+    expect(byId.island.certainty).toBe('Legendary');
+    for (const id of ['void', 'void-crawl', 'squeeze', 'corridor-gap']) expect(byId[id].certainty, id).toBe('Imagined');
+  });
+
+  it('puts a plaque beside every space, each for a space that exists', () => {
+    const ids = new Set(spaces.map(({ id }) => id));
+    for (const { space } of PLAQUES) expect(ids.has(space), space).toBe(true);
+    expect(new Set(PLAQUES.map(({ space }) => space))).toEqual(ids);
+  });
+
+  it('writes each space in the journal with its certainty', () => {
+    const lines = journalText(GREAT_PYRAMID);
+    for (const space of spaces) expect(lines).toContain(`${space.name} (${space.certainty}): ${space.text}`);
+  });
+});
