@@ -1,5 +1,5 @@
 import { YARD_HEIGHT } from '@/world/iron-district/terrain';
-import type { Span } from './carve';
+import type { Span } from '../../carve';
 
 /*
  * The Taj Mahal complex in its own coordinates: x across (the real east is

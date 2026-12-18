@@ -1,7 +1,7 @@
 import type { FacetColor } from '@/art/geometry';
 import { PALETTE } from '@/art/palette';
 import { blockSpanning, type Block } from '@/world/shared/Blocks';
-import { allTurns, carve, rect, span, turn, type Rect, type Span } from './carve';
+import { allTurns, carve, rect, span, turn, type Rect, type Span } from '../../carve';
 import {
   CORNER_FROM, CRYPT, CRYPT_STAIR, cryptStep, DECK, DRUM, MINARET, PLINTH, ROOMS, STAIRS, STOREY, TOMB,
 } from './layout';

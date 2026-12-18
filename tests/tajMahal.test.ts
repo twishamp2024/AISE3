@@ -3,7 +3,7 @@ import { PLAYER } from '@/config/player';
 import type { Block } from '@/world/shared/Blocks';
 import { TAJ_MAHAL } from '@/world/wonders/lore/modern';
 import { journalText, type Certainty } from '@/world/wonders/lore/lore';
-import { carve, rect } from '@/world/wonders/sites/tajMahal/carve';
+import { carve, rect } from '@/world/wonders/carve';
 import { complex } from '@/world/wonders/sites/tajMahal/complex';
 import {
   FLOOR, GARDEN, GATE, groundAt, MEHTAB, PLAQUES, RIVER, SPOTS, TANK, TERRACE, type Point,

@@ -83,3 +83,26 @@ export const mirrored = (rect: Rect): Rect[] => [rect, { x: [-rect.x[1], -rect.x
 
 export const rect = (x: Span, z: Span): Rect => ({ x, z });
 export const span = (rect: Rect, y: Span, look: Look): Block => blockSpanning(rect.x, y, rect.z, look);
+
+/** A room cut out of solid rock: where it is and between which heights. */
+export interface Room {
+  rect: Rect;
+  y: Span;
+}
+
+/**
+ * Solid rock between two heights with rooms of different heights cut out of it,
+ * sliced wherever a room starts or stops so each slice is carved once.
+ */
+export function hollow(outline: Rect, rooms: readonly Room[], y: Span, look: Look): Block[] {
+  const levels = [...new Set([y[0], y[1], ...rooms.flatMap((room) => room.y)])]
+    .filter((level) => level >= y[0] && level <= y[1])
+    .sort((a, b) => a - b);
+  const blocks: Block[] = [];
+  for (let i = 0; i < levels.length - 1; i++) {
+    const [from, to] = [levels[i], levels[i + 1]];
+    const holes = rooms.filter((room) => room.y[0] <= from && room.y[1] >= to).map((room) => room.rect);
+    blocks.push(...carve(outline, holes, [from, to], look));
+  }
+  return blocks;
+}

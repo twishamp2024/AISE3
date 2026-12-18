@@ -2,7 +2,7 @@ import type { FacetColor } from '@/art/geometry';
 import { PALETTE } from '@/art/palette';
 import { hashPoint } from '@/art/random';
 import { blockSpanning, type Block } from '@/world/shared/Blocks';
-import { carve, mirrored, rect, span, type Rect, type Span } from './carve';
+import { carve, mirrored, rect, span, type Rect, type Span } from '../../carve';
 import {
   BREACH, CELLS, GARDEN, GATE, GATE_STAIR, GHAT, MEHTAB, MOSQUE, RIVER, RIVER_WALL, TANK, TERRACE,
 } from './layout';
