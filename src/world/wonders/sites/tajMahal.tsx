@@ -1,249 +1,188 @@
 import { useMemo } from 'react';
+import { BoxGeometry } from 'three';
+import { merge, paint, place } from '@/art/geometry';
+import { radiantMaterial } from '@/art/materials';
 import { PALETTE } from '@/art/palette';
 import { hashPoint } from '@/art/random';
+import { useDisposable } from '@/art/useDisposable';
 import { distanceToRect, type Rect } from '@/lib/geometry2d';
 import { smoothstep } from '@/lib/math';
-import { YARD_HEIGHT } from '@/world/iron-district/terrain';
-import { Blocks, blockSpanning, type Block } from '@/world/shared/Blocks';
+import { Blocks } from '@/world/shared/Blocks';
 import { Grove } from '@/world/shared/Grove';
 import type { Instance } from '@/world/shared/Instances';
 import { flowerGeometry, grassGeometry, pineGeometry } from '@/world/shared/plantGeometry';
 import { scatterIn, type ScatterArea } from '@/world/shared/scatter';
-import { around, stairs } from '../build';
 import { Discovery } from '../Discovery';
 import { TAJ_MAHAL } from '../lore/modern';
+import { Plaque } from '../Plaque';
 import { LANDING, siteHeight, sitePlace, siteSounds, SiteWorld, type SiteSpec } from '../site';
+import { placed } from '../temple';
+import { complex } from './tajMahal/complex';
+import {
+  CELLS, CRYPT, DECK, DRUM, FLOOR, GARDEN, GATE, groundAt, MEHTAB, MINARET, ORIGIN, PLAQUES, RIVER, STOREY, TANK, TOMB, toWorld, type Point,
+} from './tajMahal/layout';
+import { minarets, tomb } from './tajMahal/tomb';
 
 /*
- * The tomb on its plinth with four minarets, at the far end of a garden cut
- * into four by water channels. At about a third of the size; the gateway and
- * the mosque are left out, and the inlay and calligraphy only suggested.
+ * The Taj Mahal complex beside the Yamuna, south of where the factory lands:
+ * the great gateway, the walled garden, the tomb on its plinth with its rooms,
+ * stairs, crypt and the hollow in its dome, the minarets with their stairs,
+ * the mosque and its twin, the rooms under the riverside terrace, and the
+ * moonlight garden across the river. Every space has a plaque saying how much
+ * of it is known.
  */
 
-const BASE = YARD_HEIGHT;
-const GARDEN: Rect = { minX: -30, maxX: 30, minZ: -4, maxZ: 46 };
-const POOL = { x: 0, z: 20, half: 4 };
-const PLINTH = { x: 0, z: 62, half: 16, top: BASE + 2.4 };
-const TOMB = { half: 9, height: 11, chamfer: 2.6 };
-const RIVER_Z = 82;
-
-const MARBLE = PALETTE.marble;
-const SHADE = PALETTE.marbleShade;
-const SANDSTONE = PALETTE.redSandstone;
-
-function tomb(): Block[] {
-  const { x, z, half, top } = PLINTH;
-  const blocks: Block[] = [
-    // The plinth, with steps up the middle of its north face
-    blockSpanning([x - half, x + half], [BASE - 0.5, top], [z - half, z + half], { color: MARBLE }),
-    ...stairs({ x, z: z - half - 6 * 0.55, toward: '+z', y: BASE, steps: 6, rise: (top - BASE) / 6, tread: 0.55, width: 4, color: SHADE }),
-  ];
-  // The tomb's walls: chamfered corners, a great arch on each face, the north one a door
-  const h = TOMB.half;
-  const wall = 1;
-  const y = top;
-  const roof = y + TOMB.height;
-  for (const side of [-1, 1]) {
-    for (const axis of ['x', 'z'] as const) {
-      const isNorth = axis === 'z' && side < 0;
-      const face = side * h;
-      const thick: [number, number] = side < 0 ? [face, face + wall] : [face - wall, face];
-      const along = (a: number, b: number): [[number, number], [number, number]] => (axis === 'z' ? [[x + a, x + b], [z + thick[0], z + thick[1]]] : [[x + thick[0], x + thick[1]], [z + a, z + b]]);
-      const [leftX, leftZ] = along(-h + TOMB.chamfer, -2.2);
-      const [rightX, rightZ] = along(2.2, h - TOMB.chamfer);
-      const [archX, archZ] = along(-2.2, 2.2);
-      blocks.push(
-        blockSpanning(leftX, [y, roof], leftZ, { color: MARBLE }),
-        blockSpanning(rightX, [y, roof], rightZ, { color: MARBLE }),
-        blockSpanning(archX, [y + 6.4, roof], archZ, { color: MARBLE }),
-        // The arch: a dark recess, or the open door on the north
-        ...(isNorth ? [] : [blockSpanning(archX, [y, y + 6.4], archZ, { color: MARBLE })]),
-      );
-      // The recess and its frame of calligraphy, on the outer face
-      const out = side * (h + 0.02);
-      const [frameX, frameZ] = axis === 'z' ? [[x - 2.8, x + 2.8], [z + out - 0.03, z + out + 0.03]] : [[x + out - 0.03, x + out + 0.03], [z - 2.8, z + 2.8]];
-      blocks.push(blockSpanning(frameX as [number, number], [y + 6.4, y + 7.6], frameZ as [number, number], { color: PALETTE.ink, solid: false }));
-      if (!isNorth) {
-        const [recessX, recessZ] = axis === 'z' ? [[x - 2, x + 2], [z + out - 0.03, z + out + 0.03]] : [[x + out - 0.03, x + out + 0.03], [z - 2, z + 2]];
-        blocks.push(blockSpanning(recessX as [number, number], [y, y + 6], recessZ as [number, number], { color: SHADE, solid: false }));
-      }
-    }
-  }
-  // Chamfered corners. Twice the wall's thickness, grown inwards from the chamfer, so they
-  // overlap the ends of both walls inside too and leave no gap for daylight.
-  const corner = 2 * wall;
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      const inward = (corner / 2) * Math.SQRT1_2;
-      const cx = x + sx * (h - TOMB.chamfer / 2 - inward);
-      const cz = z + sz * (h - TOMB.chamfer / 2 - inward);
-      blocks.push({ at: [cx, y, cz], size: [TOMB.chamfer * 1.45, TOMB.height, corner], yaw: sx * sz > 0 ? -Math.PI / 4 : Math.PI / 4, color: MARBLE });
-    }
-  }
-  // Roof, the drum, the onion dome and its finial
-  blocks.push(
-    blockSpanning([x - h, x + h], [roof, roof + 0.8], [z - h, z + h], { color: SHADE }),
-    { at: [x, roof + 0.8, z], size: [9, 3, 9], sides: 16, color: MARBLE, solid: false },
-    { at: [x, roof + 3.8, z], size: [10.4, 3, 10.4], sides: 16, taper: 1.08, color: MARBLE, solid: false },
-    { at: [x, roof + 6.8, z], size: [11.2, 2.4, 11.2], sides: 16, taper: 0.8, color: MARBLE, solid: false },
-    { at: [x, roof + 9.2, z], size: [9, 2.4, 9], sides: 16, taper: 0.45, color: MARBLE, solid: false },
-    { at: [x, roof + 11.6, z], size: [4, 1.6, 4], sides: 12, taper: 0.2, color: MARBLE, solid: false },
-    { at: [x, roof + 13.2, z], size: [0.35, 2.6, 0.35], sides: 6, color: PALETTE.gold, solid: false },
-    { at: [x, roof + 14.2, z], size: [0.7, 0.4, 0.7], sides: 8, color: PALETTE.gold, solid: false },
-  );
-  // Four chhatris round the dome
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      const cx = x + sx * 5.8;
-      const cz = z + sz * 5.8;
-      blocks.push(
-        ...around(6, 1.1, (_, dx, dz): Block => ({ at: [cx + dx, roof + 0.8, cz + dz], size: [0.25, 2.4, 0.25], sides: 6, color: MARBLE, solid: false })),
-        { at: [cx, roof + 3.2, cz], size: [3, 0.3, 3], sides: 8, color: SHADE, solid: false },
-        { at: [cx, roof + 3.5, cz], size: [2.4, 1.6, 2.4], sides: 8, taper: 0.3, color: MARBLE, solid: false },
-      );
-    }
-  }
-  // The four minarets at the plinth's corners, leaning very slightly outwards
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      const mx = x + sx * (half - 1.4);
-      const mz = z + sz * (half - 1.4);
-      const lean: [number, number] = [sz * 0.012, -sx * 0.012];
-      blocks.push(
-        { at: [mx, top, mz], size: [2, 18, 2], sides: 8, taper: 0.82, tilt: lean, color: MARBLE },
-        ...[5.5, 11, 16.4].map((up): Block => ({ at: [mx + sx * up * 0.012, top + up, mz + sz * up * 0.012], size: [2.6, 0.4, 2.6], sides: 8, color: SHADE, solid: false })),
-        ...around(6, 0.75, (_, dx, dz): Block => ({ at: [mx + sx * 0.22 + dx, top + 18, mz + sz * 0.22 + dz], size: [0.18, 1.6, 0.18], sides: 6, color: MARBLE, solid: false })),
-        { at: [mx + sx * 0.22, top + 19.6, mz + sz * 0.22], size: [1.9, 1.2, 1.9], sides: 8, taper: 0.25, color: MARBLE, solid: false },
-      );
-    }
-  }
-  return blocks;
-}
-
-/** Inside: the octagonal hall, a marble screen of lattice round the two cenotaphs. */
-function chamber(): Block[] {
-  const { x, z, top } = PLINTH;
-  const blocks: Block[] = [blockSpanning([x - 8, x + 8], [top + 7.4, top + 7.6], [z - 8, z + 8], { color: SHADE, solid: false })];
-  // The jali screen: an octagon of thin panels with a gap to enter by
-  blocks.push(
-    ...around(8, 3.6, (angle, dx, dz, index): Block[] =>
-      index === 6
-        ? []
-        : [
-            { at: [x + dx, top, z + dz], size: [2.9, 1.9, 0.12], yaw: -angle + Math.PI / 2, color: ({ center }) => (Math.round(center.y * 6) % 2 ? MARBLE : SHADE) },
-            { at: [x + dx, top + 1.9, z + dz], size: [2.9, 0.12, 0.2], yaw: -angle + Math.PI / 2, color: PALETTE.gold, solid: false },
-          ],
-    Math.PI / 8).flat(),
-  );
-  // Mumtaz Mahal's cenotaph at the centre; Shah Jahan's beside it, to the west, the one thing off the axis
-  blocks.push(
-    blockSpanning([x - 0.6, x + 0.6], [top, top + 0.9], [z - 1.3, z + 1.3], { color: MARBLE }),
-    blockSpanning([x - 0.5, x + 0.5], [top + 0.9, top + 1.1], [z - 1.1, z + 1.1], { color: SHADE, solid: false }),
-    blockSpanning([x - 2.4, x - 1.1], [top, top + 1], [z - 1.4, z + 1.4], { color: MARBLE }),
-    blockSpanning([x - 2.3, x - 1.2], [top + 1, top + 1.2], [z - 1.2, z + 1.2], { color: SHADE, solid: false }),
-    // Inlaid flowers on the cenotaphs
-    ...[-0.6, 0, 0.6].map((dz) => blockSpanning([x - 0.2, x + 0.2], [top + 1.1, top + 1.12], [z + dz - 0.2, z + dz + 0.2], { color: PALETTE.coral, solid: false })),
-  );
-  return blocks;
-}
-
-/** The charbagh: raised walks, water channels crossing at a marble pool, and a wall round it. */
-function garden(): Block[] {
-  const blocks: Block[] = [
-    // The long channel from the factory's end towards the tomb, and the cross channel
-    blockSpanning([-1.2, 1.2], [BASE - 0.3, BASE - 0.1], [GARDEN.minZ + 2, PLINTH.z - PLINTH.half - 4], { color: PALETTE.sea, solid: false }),
-    blockSpanning([GARDEN.minX + 4, GARDEN.maxX - 4], [BASE - 0.3, BASE - 0.1], [POOL.z - 1.2, POOL.z + 1.2], { color: PALETTE.sea, solid: false }),
-    // Their kerbs
-    ...[-1, 1].flatMap((side) => [
-      blockSpanning([side * 1.2 - 0.25 * (side < 0 ? 1 : 0), side * 1.2 + 0.25 * (side > 0 ? 1 : 0)], [BASE - 0.3, BASE + 0.15], [GARDEN.minZ + 2, PLINTH.z - PLINTH.half - 4], { color: SANDSTONE }),
-      blockSpanning([GARDEN.minX + 4, GARDEN.maxX - 4], [BASE - 0.3, BASE + 0.15], [POOL.z + side * 1.2 - (side < 0 ? 0.25 : 0), POOL.z + side * 1.2 + (side > 0 ? 0.25 : 0)], { color: SANDSTONE }),
-    ]),
-    // The raised marble tank in the middle, with its fountain
-    blockSpanning([POOL.x - POOL.half, POOL.x + POOL.half], [BASE - 0.3, BASE + 0.6], [POOL.z - POOL.half, POOL.z + POOL.half], { color: MARBLE }),
-    blockSpanning([POOL.x - POOL.half + 0.6, POOL.x + POOL.half - 0.6], [BASE + 0.6, BASE + 0.62], [POOL.z - POOL.half + 0.6, POOL.z + POOL.half - 0.6], { color: PALETTE.sea, solid: false }),
-    { at: [POOL.x, BASE + 0.6, POOL.z], size: [0.4, 0.8, 0.4], sides: 8, color: SHADE, solid: false },
-  ];
-  // The garden wall of red sandstone, with octagonal pavilions at the corners
-  for (const side of [-1, 1]) {
-    const x = side * (GARDEN.maxX + 0.4);
-    blocks.push(blockSpanning([x - 0.5, x + 0.5], [BASE - 0.3, BASE + 3], [GARDEN.minZ, PLINTH.z + PLINTH.half], { color: SANDSTONE }));
-    blocks.push({ at: [x, BASE - 0.3, PLINTH.z + PLINTH.half], size: [4, 5, 4], sides: 8, color: SANDSTONE });
-    blocks.push({ at: [x, BASE + 4.7, PLINTH.z + PLINTH.half], size: [3.6, 1.8, 3.6], sides: 8, taper: 0.3, color: MARBLE, solid: false });
-  }
-  return blocks;
-}
-
-/** Cypresses along the channel, as in the garden today. */
-function cypresses(): Instance[] {
-  const rows: Instance[] = [];
-  for (let z = GARDEN.minZ + 5; z < PLINTH.z - PLINTH.half - 5; z += 4) {
-    if (Math.abs(z - POOL.z) < POOL.half + 2) continue;
-    for (const x of [-4, 4]) rows.push({ position: [x, BASE, z], yaw: z, scale: 1.1, tint: 1 + hashPoint(x, 0, z, 2) * 0.08 });
-  }
-  return rows;
-}
+const BASE = ORIGIN.y;
+const local = (rect: Rect): Rect => ({ minX: rect.minX + ORIGIN.x, maxX: rect.maxX + ORIGIN.x, minZ: rect.minZ + ORIGIN.z, maxZ: rect.maxZ + ORIGIN.z });
+/** Built-over ground: the complex inside its walls, the gateway's forecourt, the moonlight garden. */
+const FLAT: Rect[] = [
+  local({ minX: -GARDEN.x - 4, maxX: GARDEN.x + 4, minZ: GATE.z[0] - 8, maxZ: RIVER.from }),
+  local({ minX: -50, maxX: 50, minZ: MEHTAB.z, maxZ: MEHTAB.stones.z + MEHTAB.stones.half + 6 }),
+];
 
 const landscape = (x: number, z: number) => {
-  // Flat garden ground, down to the Yamuna behind the tomb.
-  const river = -smoothstep(RIVER_Z - 8, RIVER_Z, z) * 4;
-  return BASE + river + Math.sin(x * 0.05) * 0.3 * smoothstep(4, 10, distanceToRect(x, z, GARDEN));
+  const lx = x - ORIGIN.x;
+  const lz = z - ORIGIN.z;
+  const near = Math.min(...FLAT.map((rect) => distanceToRect(x, z, rect)));
+  const river = lz > RIVER.from - 4 && lz < RIVER.up + 4;
+  const rolling = Math.sin(x * 0.04) * Math.cos(z * 0.05) * 1.2 + Math.sin(x * 0.013 + 1) * 1.5;
+  return BASE + groundAt(lx, lz) + (river ? 0 : Math.max(0, rolling) * smoothstep(3, 24, near));
+};
+
+/** How far indoors a point is: in the tomb, its crypt and its dome; in the gateway, the minarets and the cells. */
+const shelter = (x: number, y: number, z: number) => {
+  const [lx, ly, lz] = [x - ORIGIN.x, y - BASE, z - ORIGIN.z];
+  const r = Math.hypot(lx, lz);
+  if (r < DRUM.outer && ly > FLOOR + STOREY.roof && ly < FLOOR + DRUM.top + 10) return 0.95;
+  if (Math.abs(lx) < TOMB.half && Math.abs(lz) < TOMB.half && ly > FLOOR + CRYPT.floor - 0.5 && ly < FLOOR + STOREY.roof) {
+    return Math.max(Math.abs(lx), Math.abs(lz)) < TOMB.half - 6 || ly < FLOOR ? 0.9 : 0.6;
+  }
+  if (lz > CELLS.corridor[0] && lz < CELLS.cells[1] && Math.abs(lx) < CELLS.x[1] && ly < 0.6) return 0.9;
+  if (Math.abs(lx) < GATE.x && lz > GATE.z[0] && lz < GATE.z[1] && ly < GATE.roof - 0.5) return 0.6;
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) if (Math.hypot(lx - sx * MINARET.at, lz - sz * MINARET.at) < MINARET.shaft && ly > FLOOR) return 0.6;
+  }
+  return 0;
 };
 
 const SITE: SiteSpec = {
   atmosphere: {
     sky: { top: '#5a96c8', middle: '#c5dbe2', horizon: '#f8dfc2' },
-    haze: { color: '#eedccb', near: 40, far: 200 },
+    haze: { color: '#eedccb', near: 60, far: 300 },
     sun: { color: '#fff0d8', intensity: 2.9 },
     ambient: { sky: '#ece6dc', ground: '#a9ae84', intensity: 2.3 },
   },
-  shelter: (x, y, z) => (Math.abs(x - PLINTH.x) < TOMB.half && Math.abs(z - PLINTH.z) < TOMB.half && y < PLINTH.top + TOMB.height ? 0.85 : 0),
+  shelter,
   landscape,
   ground: ({ x, y, z, upness }) => {
     const patch = hashPoint(x, y, z, 71);
-    if (y < BASE - 3) return PALETTE.sand;
+    const [lx, lz] = [x - ORIGIN.x, z - ORIGIN.z];
+    if (y < BASE + RIVER.bank + 0.3) return PALETTE.sand;
     if (upness < 0.8) return PALETTE.cliff;
     if (distanceToRect(x, z, LANDING) < 1) return PALETTE.path;
-    const walk = Math.abs(x) < 3 || Math.abs(z - POOL.z) < 3;
-    if (distanceToRect(x, z, GARDEN) <= 0 && walk) return PALETTE.redSandstoneShade;
+    const inGarden = Math.abs(lx) < GARDEN.x && lz > GARDEN.z[0] && lz < GARDEN.z[1];
+    const walk = Math.abs(lx) < 3.2 || Math.abs(lz - TANK.z) < 3.2 || Math.abs(Math.abs(lx) - GARDEN.x + 2) < 2 || Math.abs(lz - GARDEN.z[0] - 2) < 2;
+    if ((inGarden && walk) || (lz > GATE.z[0] - 8 && lz < GATE.z[0] && Math.abs(lx) < GATE.x + 4)) return PALETTE.redSandstoneShade;
     return patch > 0.3 ? PALETTE.grassLight : PALETTE.grass;
   },
-  radius: 84,
-  size: 210,
+  radius: 226,
+  size: 460,
   ridge: 6,
-  water: { level: BASE - 3.2, color: '#7aa6a4' },
+  peaks: { shape: 'mesa', count: 18, distance: [240, 290], height: [5, 10], light: PALETTE.grassLight, shade: PALETTE.pine, cap: PALETTE.grassLight },
+  water: { level: BASE + RIVER.water, color: '#7aa6a4' },
 };
 
 const height = siteHeight(SITE);
+const ORIGIN_AT = [ORIGIN.x, ORIGIN.y, ORIGIN.z] as const;
+const TOMB_AT = [ORIGIN.x, ORIGIN.y + FLOOR, ORIGIN.z] as const;
+const atTomb = ([x, y, z]: Point): Point => [x, y + FLOOR, z];
 
-const AREA: ScatterArea = {
-  height,
-  within: { x: 0, z: 20, radius: 32 },
-  floors: [LANDING, { minX: -3, maxX: 3, minZ: GARDEN.minZ, maxZ: GARDEN.maxZ + 30 }, { minX: GARDEN.minX, maxX: GARDEN.maxX, minZ: POOL.z - 3, maxZ: POOL.z + 3 }, { minX: -PLINTH.half - 1, maxX: PLINTH.half + 1, minZ: PLINTH.z - PLINTH.half - 5, maxZ: PLINTH.z + PLINTH.half }],
-  clear: [],
-};
+/** Lamps along the cells and the stairs, glowing without lighting anything. */
+const LAMPS: Point[] = [
+  ...Array.from({ length: 10 }, (_, index): Point => [CELLS.x[0] + 4 + index * 8, 0.1, CELLS.corridor[0] + 0.1]),
+  atTomb([0, CRYPT.ceiling - 0.15, -3.9]),
+  atTomb([0, CRYPT.ceiling - 0.15, 3.9]),
+  atTomb([0, DECK + 2.6, DRUM.inner - 0.1]),
+  atTomb([0, DECK + 2.6, -DRUM.inner + 0.1]),
+];
+
+/** The few real lights: the lamp in the hall, the crypt, the dome and the cells. */
+const GLOWS = [
+  { at: atTomb([0, 4.2, 0]), color: PALETTE.lamp, intensity: 18, distance: 13 },
+  { at: atTomb([0, CRYPT.floor + 2, 0]), color: PALETTE.lamp, intensity: 6, distance: 8 },
+  { at: atTomb([0, DECK + 3, 0]), color: PALETTE.lamp, intensity: 6, distance: 10 },
+  { at: [0, -1, (CELLS.corridor[0] + CELLS.cells[1]) / 2] as Point, color: PALETTE.lamp, intensity: 10, distance: 30 },
+];
+
+function Lamps() {
+  const geometry = useDisposable(() =>
+    merge(LAMPS.map((point) => place(paint(new BoxGeometry(0.22, 0.16, 0.22), PALETTE.lamp, 0), { at: toWorld(point) }))),
+  );
+  return <mesh geometry={geometry} material={radiantMaterial} />;
+}
+
+/** Cypresses along the channels, as in the garden today. */
+function cypresses(): Instance[] {
+  const rows: Instance[] = [];
+  for (let z = GARDEN.z[0] + 5; z < GARDEN.z[1] - 3; z += 4) {
+    if (Math.abs(z - TANK.z) < TANK.half + 3) continue;
+    for (const x of [-4.4, 4.4]) rows.push({ position: toWorld([x, 0, z]), yaw: z, scale: 1.1, tint: 1 + hashPoint(x, 0, z, 2) * 0.08 });
+  }
+  for (let x = 10; x < GARDEN.x - 6; x += 4) {
+    for (const sx of [-1, 1]) for (const dz of [-4.4, 4.4]) rows.push({ position: toWorld([sx * x, 0, TANK.z + dz]), yaw: x, scale: 1, tint: 1 + hashPoint(x, 0, dz, 3) * 0.08 });
+  }
+  return rows;
+}
+
+/** Where plants may grow: the garden's four beds, and the far bank. */
+const BEDS: Rect[] = [-1, 1].flatMap((sx) =>
+  [[GARDEN.z[0] + 4, TANK.z - 4], [TANK.z + 4, GARDEN.z[1] - 4]].map(([z0, z1]) => local(sx < 0 ? { minX: -GARDEN.x + 4, maxX: -4, minZ: z0, maxZ: z1 } : { minX: 4, maxX: GARDEN.x - 4, minZ: z0, maxZ: z1 })),
+);
 
 function Agra() {
-  const growth = useMemo(
-    () => ({
+  const growth = useMemo(() => {
+    const inBeds = (seed: number, count: number, spacing: number) =>
+      BEDS.flatMap((bed, index) => {
+        const area: ScatterArea = { height, within: { x: (bed.minX + bed.maxX) / 2, z: (bed.minZ + bed.maxZ) / 2, radius: Math.min(bed.maxX - bed.minX, bed.maxZ - bed.minZ) / 2 }, floors: [], clear: [] };
+        return scatterIn(area, { seed: seed + index, count, spacing, scale: [0.8, 1.3], pathClearance: 0 });
+      });
+    return {
       cypress: cypresses(),
-      grass: scatterIn(AREA, { seed: 141, count: 300, spacing: 0.8, scale: [0.8, 1.3], pathClearance: 0 }),
-      flowers: scatterIn(AREA, { seed: 142, count: 90, spacing: 0.9, scale: [0.9, 1.2], pathClearance: 0 }),
-      trees: scatterIn({ ...AREA, within: { x: 0, z: 10, radius: 80 }, floors: [...(AREA.floors ?? []), GARDEN] }, { seed: 143, count: 40, spacing: 6, scale: [0.9, 1.4] }),
-    }),
-    [],
-  );
-  const built = useMemo(() => [...tomb(), ...chamber()], []);
-  const grounds = useMemo(garden, []);
+      grass: inBeds(141, 70, 0.8),
+      flowers: inBeds(151, 24, 0.9),
+      trees: scatterIn({ height, within: { x: 0, z: ORIGIN.z, radius: 210 }, floors: [LANDING, ...FLAT], clear: [] }, { seed: 143, count: 60, spacing: 7, scale: [0.9, 1.4] }),
+    };
+  }, []);
+  const parts = useMemo(() => {
+    const { stone, inside } = tomb();
+    const { buildings, grounds } = complex();
+    return {
+      stone: placed(stone, TOMB_AT),
+      inside: placed(inside, TOMB_AT),
+      minarets: placed(minarets(), TOMB_AT),
+      buildings: placed(buildings, ORIGIN_AT),
+      grounds: placed(grounds, ORIGIN_AT),
+    };
+  }, []);
   return (
     <SiteWorld site={SITE} height={height}>
-      <Blocks blocks={built} />
-      <Blocks blocks={grounds} />
-      <pointLight color={PALETTE.lamp} intensity={14} distance={12} position={[PLINTH.x, PLINTH.top + 4.5, PLINTH.z]} />
+      <Blocks blocks={parts.stone} />
+      <Blocks blocks={parts.inside} />
+      <Blocks blocks={parts.minarets} />
+      <Blocks blocks={parts.buildings} />
+      <Blocks blocks={parts.grounds} />
+      <Lamps />
+      {GLOWS.map(({ at, color, intensity, distance }) => (
+        <pointLight key={at.join()} color={color} intensity={intensity} distance={distance} decay={2} position={toWorld(at)} />
+      ))}
+      {PLAQUES.map(({ space, at, yaw }) => (
+        <Plaque key={space} lore={TAJ_MAHAL} space={space} position={toWorld(at)} yaw={yaw} mount="post" />
+      ))}
       <Grove geometry={() => pineGeometry('#4f7d5a', '#3b6248')} items={growth.cypress} solid="pine" />
       <Grove geometry={() => grassGeometry(PALETTE.grassLight)} items={growth.grass} castShadow={false} />
       <Grove geometry={() => flowerGeometry(PALETTE.coral)} items={growth.flowers} castShadow={false} />
       <Grove geometry={() => pineGeometry(PALETTE.pineLight, PALETTE.pine)} items={growth.trees} solid="pine" />
-      <Discovery lore={TAJ_MAHAL} position={[4.6, BASE, GARDEN.minZ + 1]} yaw={Math.PI} stone={SANDSTONE} />
+      <Discovery lore={TAJ_MAHAL} position={toWorld([5.5, 0, GATE.z[0] - 5])} yaw={Math.PI} stone={PALETTE.redSandstone} />
     </SiteWorld>
   );
 }
@@ -258,6 +197,7 @@ const SOUNDS = siteSounds(height, {
     { voice: 'chime', every: [30, 60], level: 0.02, echo: 1, where: 'indoors' },
   ],
   outdoors: 'grass',
+  surf: 0.03,
 });
 
-export default sitePlace(Agra, height, SOUNDS, BASE - 3.2);
+export default sitePlace(Agra, height, SOUNDS, BASE + RIVER.water);
