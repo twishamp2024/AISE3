@@ -140,4 +140,8 @@ const SOUNDSCAPE: SoundscapeSpec = {
   footing: { outdoors: 'sand', indoors: 'stone', raised: { surface: 'stone', terrain: height } },
 };
 
-export default sitePlace(Giza, height, SOUNDSCAPE);
+/** Below the lowest ground there is, the masonry cut into the bedrock under the pyramid. */
+export const RESPAWN_BELOW = BASE + BEDROCK - 5;
+
+// The rooms in the bedrock lie deeper than most places go, so falling out starts lower here.
+export default { ...sitePlace(Giza, height, SOUNDSCAPE), respawnBelow: RESPAWN_BELOW };

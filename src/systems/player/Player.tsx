@@ -32,6 +32,8 @@ interface PlayerProps {
   spawn: Pose;
   /** Height of the water surface, if this place has any to wade through. */
   waterLevel?: number;
+  /** For a place that goes deeper than `PLAYER.respawnBelow`: below this, the explorer has fallen out of it. */
+  respawnBelow?: number;
 }
 
 const STANDING_STILL = { x: 0, z: 0 };
@@ -53,7 +55,7 @@ function wadingFactor(feetHeight: number, waterLevel: number | undefined): numbe
 }
 
 /** The one player entity. Both perspectives share its body and movement. */
-export function Player({ spawn, waterLevel }: PlayerProps) {
+export function Player({ spawn, waterLevel, respawnBelow = PLAYER.respawnBelow }: PlayerProps) {
   const body = useRef<RapierRigidBody>(null);
   const collider = useRef<RapierCollider>(null);
   const visual = useRef<Group>(null);
@@ -135,7 +137,7 @@ export function Player({ spawn, waterLevel }: PlayerProps) {
     }
     const feet = body.current.translation();
 
-    if (feet.y < PLAYER.respawnBelow) {
+    if (feet.y < respawnBelow) {
       const [x, y, z] = spawn.position;
       body.current.setTranslation({ x, y, z }, true);
       locomotion.stop();

@@ -24,6 +24,8 @@ export interface PlaceDefinition {
   /** Where a new game begins, and the way out of a place with no portal. Without it, arrivals use the portal. */
   start?: Pose;
   waterLevel?: number;
+  /** Falling below this height returns the explorer to where they came in. Without it, `PLAYER.respawnBelow`. */
+  respawnBelow?: number;
   /** Height of the ground. Without it, nothing can be added here by other extensions. */
   height?: (x: number, z: number) => number;
   /** The wind, music and life of this place, and what its ground is made of. */

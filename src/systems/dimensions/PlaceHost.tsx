@@ -13,7 +13,7 @@ import { rescueFrom } from './rescue';
 
 function CurrentPlace({ id, definition }: { id: PlaceId; definition: PlaceDefinition }) {
   const [spawn] = useState(() => resolveArrival(definition, usePlaceStore.getState().arrival));
-  const { World, portals, waterLevel } = definition;
+  const { World, portals, waterLevel, respawnBelow } = definition;
 
   // Runs after every child has mounted, so the place is complete by now.
   useEffect(() => {
@@ -33,7 +33,7 @@ function CurrentPlace({ id, definition }: { id: PlaceId; definition: PlaceDefini
       {portals.map((placement, index) => (
         <Portal key={index} id={`${id}.portal-${index}`} place={id} placement={placement} />
       ))}
-      <Player spawn={spawn} waterLevel={waterLevel} />
+      <Player spawn={spawn} waterLevel={waterLevel} respawnBelow={respawnBelow} />
     </>
   );
 }

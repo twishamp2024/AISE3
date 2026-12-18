@@ -206,6 +206,17 @@ describe('the Great Pyramid, as an explorer meets it', () => {
   });
 });
 
+describe('falling out of the pyramid', () => {
+  it('only happens below every floor, so the rooms in the bedrock do not send the explorer back to the factory', async () => {
+    const { default: place } = await import('@/world/wonders/sites/greatPyramid');
+    const deepest = Math.min(...Object.values(SPOTS).map(([, y]) => y + ORIGIN.y), ...SOLID.map(([, , y0]) => y0 + ORIGIN.y));
+    // The usual safety net is above the deepest rooms: that is why the pyramid sets its own.
+    expect(deepest).toBeLessThan(PLAYER.respawnBelow);
+    expect(place.respawnBelow).toBeLessThan(deepest);
+    expect(place.respawnBelow).toBeLessThan(place.height!(ORIGIN.x, ORIGIN.z));
+  });
+});
+
 describe('what the explorer reads about it', () => {
   const certainties: readonly Certainty[] = ['Documented', 'Inferred', 'Legendary', 'Imagined'];
   const spaces = GREAT_PYRAMID.spaces ?? [];
