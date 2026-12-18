@@ -232,7 +232,8 @@ export const VOIDS: readonly Void[] = [
   { id: 'hunters', x: P(3.6, 9), z: [0.1, 1.1], floor: QUEENS, height: 2.2, rough: true },
 
   // The well shaft, from the foot of the gallery down through the grotto to the Descending Passage
-  { id: 'well-mouth', x: P(-3.6, -1.7), z: [-21.5, -19], floor: GALLERY_FOOT, height: 2.4 },
+  // Tall enough that its lintel clears the head of anyone climbing the wooden stair beside it
+  { id: 'well-mouth', x: P(-3.6, -1.7), z: [-21.5, -19], floor: GALLERY_FOOT, height: 3 },
   { id: 'well-upper', x: P(-3.4, -2.4), z: [-21.3, -20.3], floor: 3, height: 10, rough: true },
   { id: 'grotto', x: P(-5, -1), z: [-21.6, -6.8], floor: 0, height: 3, rough: true },
   { id: 'well-lower', x: P(-2.2, -1.2), z: [-8.3, -7.3], floor: -11, height: 11, rough: true },
@@ -313,8 +314,11 @@ export function holesBetween(y0: number, y1: number, voids: readonly Void[] = VO
   const rects: Rect[] = [];
   for (const v of voids) {
     for (const band of bandsOf(v)) {
+      // Each step of a flight is a block deep enough to stand in for the masonry under it, so the
+      // layer a step's top meets is cut too: left, its top would share the step's and flicker.
+      const flush = typeof v.floor !== 'number' && band.from === 0 ? 2 * EPSILON : 0;
       for (const cell of cellsIn(v)) {
-        if (cell.top + band.from < y1 - EPSILON && cell.top + band.to > y0 + EPSILON) {
+        if (cell.top + band.from - flush < y1 - EPSILON && cell.top + band.to > y0 + EPSILON) {
           rects.push(narrowed({ x: v.x, z: cell.z }, band.inset, v.across ?? 'x'));
         }
       }

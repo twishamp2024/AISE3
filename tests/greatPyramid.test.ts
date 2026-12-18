@@ -210,8 +210,10 @@ describe('the Great Pyramid, as an explorer meets it', () => {
       straddled = straddling ? straddled + 1 : 0;
       expect(straddled, `straddling two heights along z ${here.z}, x ${here.x}`).toBeLessThan(4);
       const next = arrive(here, here.x, snap(z + STEP));
-      expect(next, `blocked at x ${here.x}, z ${z.toFixed(2)}, height ${here.y}`).toBeTruthy();
-      node = next;
+      // Still on the line walked, not the nearest point of the grid, with room there for the body
+      const fits = next !== null && standable(here.x, next.y, next.z);
+      expect(fits, `blocked at x ${here.x}, z ${z.toFixed(2)}, height ${here.y}`).toBe(true);
+      node = { ...next!, x: here.x };
       z += STEP;
     }
   };
@@ -256,6 +258,43 @@ describe('the Great Pyramid, as an explorer meets it', () => {
         expect(far, v.id).toBeLessThan(reach);
       }
     }
+  });
+});
+
+describe('the Grand Gallery, as it is drawn', () => {
+  it('has no two faces in one plane where they can be seen, which would flicker', () => {
+    const drawn = [...courses(), ...madeGood(), ...stairs(), ...kingsChamber(), ...details()]
+      .filter((block) => !block.yaw && !block.tilt && !block.sides)
+      .map(boxOf)
+      .filter((b) => b[1] > AX - 1.8 && b[0] < AX + 1.8 && b[5] > -22 && b[4] < 0.5 && b[3] > GALLERY_FOOT - 0.1 && b[2] < 33);
+    const shared: string[] = [];
+    for (let i = 0; i < drawn.length; i++) {
+      for (let j = i + 1; j < drawn.length; j++) {
+        const [a, b] = [drawn[i], drawn[j]];
+        for (let axis = 0; axis < 3; axis++) {
+          for (const side of [0, 1]) {
+            const plane = a[axis * 2 + side];
+            if (Math.abs(plane - b[axis * 2 + side]) > 1e-6) continue;
+            const [u, v] = [0, 1, 2].filter((k) => k !== axis);
+            const lo = [Math.max(a[u * 2], b[u * 2]), Math.max(a[v * 2], b[v * 2])];
+            const hi = [Math.min(a[u * 2 + 1], b[u * 2 + 1]), Math.min(a[v * 2 + 1], b[v * 2 + 1])];
+            if (hi[0] - lo[0] < 0.005 || hi[1] - lo[1] < 0.005) continue;
+            // Seen if any of the shared patch has open space just in front of it
+            for (let p = 0; p < 25; p++) {
+              const point = [0, 0, 0];
+              point[axis] = plane + (side ? 0.01 : -0.01);
+              point[u] = lo[0] + ((hi[0] - lo[0]) * ((p % 5) + 0.5)) / 5;
+              point[v] = lo[1] + ((hi[1] - lo[1]) * (Math.floor(p / 5) + 0.5)) / 5;
+              if (!inside(point[0], point[1], point[2])) {
+                shared.push(`${'xyz'[axis]} = ${plane.toFixed(2)} near ${point.map((n) => n.toFixed(2)).join(', ')}`);
+                break;
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(shared).toEqual([]);
   });
 });
 

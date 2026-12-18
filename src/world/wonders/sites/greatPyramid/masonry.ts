@@ -75,6 +75,8 @@ const RAMP_EDGE = 1.2;
 const RAIL_HEIGHT = 1;
 /** Where the floor of the passage beneath meets the wooden stair beside it. */
 const STAIR_EDGE = PASSAGE[0] - AX;
+/** The top of the made-good roof over the Queen's passage, which the gallery's steps stand on. */
+const PASSAGE_ROOF = 16;
 /** How many steps' length of landing the wooden stair starts with, one step up from the passage. */
 const LANDING = 4;
 
@@ -97,31 +99,34 @@ function grandGallery(): Block[] {
     return index < fromTop ? upper[index].top : lift + rise * (index - fromTop + 1);
   };
   const across = at(-1.7, RAMP_EDGE);
-  const wellMouth = VOIDS.find((v) => v.id === 'well-mouth')!;
+  /** The wooden stair's steps: the landing, then even steps up to the stone. */
+  const stairTop = (index: number) => {
+    const [low, high] = [GALLERY_FOOT + RISE, upper[0].top];
+    return low + ((high - low) * Math.max(0, index - LANDING + 1)) / (GALLERY_GAP - LANDING + 1);
+  };
 
   return [
     // The wooden stair: a landing a step up from the end of the Ascending Passage, with room to turn
     // onto it, then even steps up to where the stone steps begin
-    ...gallery.slice(0, GALLERY_GAP).map(({ z }, index) => {
-      const [low, high] = [GALLERY_FOOT + RISE, upper[0].top];
-      const top = low + ((high - low) * Math.max(0, index - LANDING + 1)) / (GALLERY_GAP - LANDING + 1);
-      return blockSpanning(at(-1.7, STAIR_EDGE), [GALLERY_FOOT, top], z, { color: PALETTE.wood });
-    }),
-    // A rail along the stair's edge where it climbs past the well's mouth, which is reached from the landing
-    blockSpanning(at(-1.7, -1.64), [GALLERY_FOOT, gallery[LANDING].top + RAIL_HEIGHT], [gallery[LANDING].z[0], wellMouth.z[1]], { color: PALETTE.woodDark }),
-    ...upper.map(({ z, top }) => blockSpanning(across, [Math.max(top - 1.05, 15.5), top], z, { color: PALETTE.limestoneShade })),
+    ...gallery.slice(0, GALLERY_GAP).map(({ z }, index) => blockSpanning(at(-1.7, STAIR_EDGE), [GALLERY_FOOT, stairTop(index)], z, { color: PALETTE.wood })),
+    // What is left of the missing floor, a narrow ledge between the passage and the east ramp,
+    // down only to the course under each step so that it never doubles the passage's wall
+    ...gallery.slice(0, GALLERY_GAP).map(({ z, top }) =>
+      blockSpanning([PASSAGE[1], AX + RAMP_EDGE], [Math.ceil(top) - 1, top], z, { color: PALETTE.limestoneShade }),
+    ),
+    ...upper.map(({ z, top }) => blockSpanning(across, [Math.max(top - 1.05, PASSAGE_ROOF), top], z, { color: PALETTE.limestoneShade })),
     // Modern wooden treads over the last steps, easing the climb onto the Great Step
     ...upper.slice(-UP_TO_STEP).map(({ z, top }, index) =>
-      blockSpanning(across, [top - 0.05, walkway(upper.length - UP_TO_STEP + index)], z, { color: PALETTE.wood }),
+      blockSpanning(across, [top, walkway(upper.length - UP_TO_STEP + index)], z, { color: PALETTE.wood }),
     ),
     // The east ramp, with the paired slots cut into it
-    ...steps({ x: at(RAMP_EDGE, 1.7), cells: gallery, color: PALETTE.limestone, raise: 0.5 }),
+    ...steps({ x: at(RAMP_EDGE, 1.7), cells: gallery, color: PALETTE.limestone, raise: 0.5, depth: 1.55 }),
     ...gallery.filter((_, index) => index % 3 === 1).map(({ z, top }) =>
       blockSpanning(at(1.35, 1.55), [top + 0.48, top + 0.52], [z[0] + 0.1, z[1] - 0.1], { color: PALETTE.ink, solid: false }),
     ),
     // The handrail along the east ramp's edge
     ...upper.map(({ z }, index) =>
-      blockSpanning([AX + RAMP_EDGE - 0.06, AX + RAMP_EDGE], [walkway(index) - 0.05, walkway(index) + RAIL_HEIGHT], z, { color: PALETTE.woodDark }),
+      blockSpanning([AX + RAMP_EDGE - 0.06, AX + RAMP_EDGE], [walkway(index), walkway(index) + RAIL_HEIGHT], z, { color: PALETTE.woodDark }),
     ),
   ];
 }
