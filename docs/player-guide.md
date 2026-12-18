@@ -109,6 +109,37 @@ You can go to any world from the start, in any order.
 
 Use the portal in the world you are in, and select **Return to the Nexus**.
 
+### How do I drive the factory?
+
+1. In Iron District, climb the stairs to the control room in the factory.
+2. Walk up to the stool and press E to sit down. The console opens.
+3. Press ← and → to choose a bit, and ↑ and ↓ to turn it over. The name of the place
+   appears under the code.
+4. Press Enter to travel. Press Esc to close the console without going anywhere.
+
+You stay in your seat until the doors open again. Then press Space to stand up, or E to
+use the console again. The codes are also scratched into the side of the console.
+
+### Which codes go where?
+
+The first bit chooses the list. 0 is the Seven Wonders of the Ancient World, from 0000
+(the Great Pyramid of Giza) to 0110 (the Lighthouse of Alexandria). 1 is the New Seven
+Wonders, from 1000 (the Great Wall of China) to 1110 (the Taj Mahal). 1111 brings the
+factory back to Iron District. 0111 goes nowhere, and the console says so.
+
+### Are the Wonders real?
+
+The New Seven Wonders, and the Great Pyramid, still stand, though all are smaller here.
+The other ancient Wonders are lost, so what you see is a reconstruction from old
+descriptions. Nobody even knows for certain that the Hanging Gardens existed.
+
+### How do I learn about a Wonder?
+
+Look for a stone with a glowing crystal near the factory doors, and press E. You can read
+the history, choose **Record in your journal**, or step away. It is only written down if
+you choose to, and only once. Legends, rumours and open questions are kept apart from
+what is known.
+
 ### How do I climb a rope?
 
 Walk up to it and press E when **Climb down** or **Climb up** appears. You climb by

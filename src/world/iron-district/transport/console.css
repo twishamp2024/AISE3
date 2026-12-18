@@ -1,0 +1,188 @@
+/* The console screen: steel around a phosphor glass, cut from straight edges. */
+.factory-console {
+  --glow: #8ff5e2;
+  --glow-soft: #5fbfb0;
+  --screen: #0f2a2e;
+  --steel: #4b5366;
+
+  position: fixed;
+  right: clamp(1rem, 4vw, 4rem);
+  top: 50%;
+  z-index: 5;
+  translate: 0 -50%;
+  display: grid;
+  gap: 1rem;
+  width: min(25rem, calc(100% - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 1.4rem 1.6rem 1.5rem;
+  overflow-y: auto;
+  color: var(--glow);
+  background:
+    repeating-linear-gradient(rgb(143 245 226 / 0.05) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, #183c42, var(--screen) 65%);
+  border: 4px solid var(--steel);
+  clip-path: polygon(0 1rem, 1.4rem 0, 100% 0, 100% calc(100% - 1.4rem), calc(100% - 1rem) 100%, 0 100%);
+  animation: console-on 260ms ease-out;
+}
+
+.factory-console h2 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.factory-console header p,
+.console-readout p {
+  color: var(--glow-soft);
+  line-height: 1.45;
+}
+
+.console-code {
+  display: grid;
+  grid-template-columns: 1fr 0.4rem 1fr 1fr 1fr;
+  gap: 0.4rem;
+}
+
+/* A gap after the MCB, as on the screen: MCB | destination code. */
+.console-mcb {
+  grid-column: 1;
+}
+
+.console-bit:nth-child(2) {
+  grid-column: 3;
+}
+
+.console-bit {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0.5rem 0 0.4rem;
+  font: inherit;
+  color: var(--glow-soft);
+  background: #0a1d20;
+  border: 2px solid #2c5257;
+  cursor: pointer;
+}
+
+.console-bit[aria-pressed='true'] .console-bit-value {
+  color: #f4fff9;
+  text-shadow: 0 0 0.6rem var(--glow);
+}
+
+.console-bit[aria-current='true'] {
+  border-color: var(--glow);
+  box-shadow: inset 0 -0.3rem 0 var(--glow);
+}
+
+.console-mcb {
+  background: #1a2a1c;
+}
+
+.console-bit:focus-visible {
+  outline: 2px solid #f7c46c;
+  outline-offset: 2px;
+}
+
+.console-bit-value {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.console-bit-name {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.console-readout {
+  display: grid;
+  gap: 0.2rem;
+  min-height: 7.5rem;
+  padding: 0.75rem 0.9rem;
+  background: #0a1d20;
+  border: 2px solid #2c5257;
+}
+
+.console-readout .console-era {
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.console-readout .console-name {
+  font-size: 1.25rem;
+  color: #f4fff9;
+}
+
+.console-readout .console-empty {
+  color: var(--glow-soft);
+}
+
+.console-readout .console-note {
+  font-size: 0.875rem;
+}
+
+.console-readout .console-refusal {
+  color: #f7c46c;
+}
+
+.console-keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem 1rem;
+  font-size: 0.875rem;
+}
+
+.console-keys div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.console-keys dt {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.console-directory {
+  font-size: 0.875rem;
+  color: var(--glow-soft);
+}
+
+.console-directory summary {
+  cursor: pointer;
+}
+
+.console-directory ul {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.console-directory code {
+  display: inline-block;
+  width: 3.2rem;
+  color: var(--glow);
+}
+
+.console-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+@keyframes console-on {
+  from {
+    opacity: 0;
+    filter: brightness(2.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .factory-console {
+    animation: none;
+  }
+}

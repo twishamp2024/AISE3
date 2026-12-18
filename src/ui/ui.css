@@ -612,6 +612,10 @@ kbd {
   clip-path: polygon(0 0, 100% 0, calc(100% - 0.8rem) 100%, 0.35rem 100%);
 }
 
+.prompt .prompt-also {
+  margin-left: 0.75rem;
+}
+
 .reminder {
   position: absolute;
   left: 1.5rem;
@@ -876,4 +880,49 @@ kbd {
     opacity: 0;
     visibility: hidden;
   }
+}
+
+/* A ride in the factory */
+
+.ride-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 55%, #f4fff9 0%, #8ff5e2 45%, #2f9c95 100%);
+}
+
+.ride-status {
+  position: fixed;
+  left: 50%;
+  top: 9vh;
+  z-index: 5;
+  translate: -50% 0;
+  display: grid;
+  gap: 0.45rem;
+  justify-items: center;
+  padding: 0.55rem 2rem 0.7rem;
+  pointer-events: none;
+  background: var(--glass);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1rem) 100%, 1rem 100%);
+}
+
+.ride-status p {
+  font-size: 1.125rem;
+}
+
+.ride-progress {
+  display: block;
+  width: 14rem;
+  height: 0.3rem;
+  background: rgb(233 245 238 / 0.2);
+}
+
+.ride-progress span {
+  display: block;
+  height: 100%;
+  background: var(--marigold);
+  transform: scaleX(0);
+  transform-origin: left;
 }

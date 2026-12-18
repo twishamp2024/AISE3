@@ -83,6 +83,7 @@ export function SixthGate() {
     <>
       <Blocks blocks={BLOCKS} />
       <Inspectable
+        home="iron-district"
         id="iron-district.sixth-gate"
         prompt="Look at the unfinished gate"
         position={[GATE.x, FLOOR, GATE.z]}

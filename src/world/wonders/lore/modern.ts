@@ -1,0 +1,211 @@
+import type { Lore } from './lore';
+
+/*
+ * The New Seven Wonders of the World, chosen in 2007 in a public vote run by
+ * the New7Wonders Foundation. Dates are those most historians give.
+ */
+
+const VOTE = 'Named one of the New Seven Wonders in a worldwide public vote in 2007.';
+
+export const GREAT_WALL: Lore = {
+  place: 'great-wall',
+  name: 'Great Wall of China',
+  built: 'Built and rebuilt over some two thousand years. Most of what stands today is from the Ming dynasty, 1368 to 1644.',
+  status: 'Standing in many places, ruined in others.',
+  history: [
+    'Rival states in northern China built defensive walls from at least the 7th century BC.',
+    'After unifying China in 221 BC, the first emperor, Qin Shi Huang, joined and extended several of them against peoples from the northern steppe.',
+    'Later dynasties built their own walls. The Ming rebuilt long stretches in brick and stone after being driven from the north in the 14th and 15th centuries.',
+    'A survey published by China’s heritage administration in 2012 measured all known sections, built in many periods, at 21,196 kilometres.',
+  ],
+  architecture: [
+    'It is not one wall but many: rammed earth in the deserts of the west, stone and fired brick on the mountains near Beijing.',
+    'Ming sections like this one are about 7 metres high, with a walkway wide enough for soldiers to march along, and watchtowers within signalling distance of each other.',
+    'Studies of Ming mortar found sticky rice soup mixed with lime, which made it unusually strong.',
+    'Garrisons sent warnings along the wall with smoke by day and fire by night.',
+  ],
+  significance: [
+    'It is the largest construction project in history, and a symbol of China.',
+    VOTE,
+  ],
+  hearsay: [
+    { kind: 'Myth', text: 'That it can be seen from the Moon, or from orbit with the naked eye. Astronauts, including China’s first, Yang Liwei, have said they could not see it.' },
+    { kind: 'Legend', text: 'Meng Jiangnü wept so bitterly for her husband, who died building the wall, that a stretch of it collapsed and revealed his bones.' },
+    { kind: 'Rumour', text: 'That wolf dung was burned for the signal smoke. Old texts mention it, but how often it was used is not known.' },
+  ],
+  reconstruction: 'A short Ming-style section with two watchtowers, at a smaller scale, on mountains like those north of Beijing.',
+};
+
+export const PETRA: Lore = {
+  place: 'petra',
+  name: 'Petra',
+  built: 'Capital of the Nabataeans. The Treasury was carved around the 1st century AD.',
+  status: 'Standing. Most of it is carved straight into the cliffs.',
+  history: [
+    'The Nabataeans were Arab traders who grew rich on the caravan routes carrying incense, spices and other goods between Arabia and the Mediterranean.',
+    'Petra was reached through the Siq, a narrow gorge about 1.2 kilometres long. The Treasury is the first great monument at its end.',
+    'Rome annexed the Nabataean kingdom in 106 AD. An earthquake in 363 AD damaged the city badly, and it slowly emptied.',
+    'The Swiss traveller Johann Ludwig Burckhardt, disguised as a pilgrim, brought it to European attention in 1812. Local Bedouin had always known it.',
+  ],
+  architecture: [
+    'The Treasury, Al-Khazneh, is about 40 metres high and carved from the sandstone cliff from the top down, with columns, pediments and statues of gods.',
+    'Inside, behind the elaborate front, are plain rooms cut into the rock.',
+    'It was probably a royal tomb, perhaps of King Aretas IV. Excavations in 2003 found further tombs beneath the square in front of it.',
+    'The Nabataeans were expert water engineers. Channels, dams and cisterns caught rare flash floods and carried water through the city.',
+  ],
+  significance: [
+    'It is one of the most famous archaeological sites in the world, and a UNESCO World Heritage Site since 1985.',
+    VOTE,
+  ],
+  hearsay: [
+    { kind: 'Legend', text: 'Bedouin told that a pharaoh, or pirates, hid treasure in the stone urn at the top of the front, which is how it got its name. The urn is scarred by bullets from people trying to break it open.' },
+    { kind: 'Uncertain', text: 'Whose tomb it was. Aretas IV is the favourite suggestion, but nothing found there names him.' },
+  ],
+  reconstruction: 'The Treasury front, simplified, cut into a cliff of rose-red sandstone at the end of a short gorge. The canyon is widened so the factory fits.',
+};
+
+export const CHRIST_THE_REDEEMER: Lore = {
+  place: 'christ-the-redeemer',
+  name: 'Christ the Redeemer',
+  built: 'Built from 1922 to 1931 on the summit of Corcovado, above Rio de Janeiro.',
+  status: 'Standing.',
+  history: [
+    'The idea of a religious monument on Corcovado was first raised in the 1850s. A Catholic campaign in the 1920s raised money for it through donations across Brazil.',
+    'It was designed by the Brazilian engineer Heitor da Silva Costa, with the French sculptor Paul Landowski. The face was sculpted by the Romanian Gheorghe Leonida.',
+    'It was opened on 12 October 1931.',
+    'A small chapel in the base was consecrated in 2006, on the statue’s 75th anniversary.',
+  ],
+  architecture: [
+    'The statue is 30 metres tall on an 8-metre pedestal, and its arms span 28 metres.',
+    'It is made of reinforced concrete, covered in a mosaic of small triangular tiles of soapstone.',
+    'Corcovado is about 700 metres high. Lightning strikes the statue several times a year, and in 2014 a strike damaged the tips of its fingers.',
+  ],
+  significance: [
+    'It is the best-known image of Rio de Janeiro and of Brazil, and one of the largest Art Deco sculptures in the world.',
+    VOTE,
+  ],
+  hearsay: [
+    { kind: 'Rumour', text: 'That the women who fixed the soapstone tiles wrote names and messages on the backs of them, which are now hidden in the statue.' },
+    { kind: 'Uncertain', text: 'Popular histories credit different people with the final design, partly because of a disagreement over the sculptor’s role.' },
+  ],
+  reconstruction: 'The summit and the statue at a smaller scale, with the chapel in the base. The forest and the bay below are simplified.',
+};
+
+export const MACHU_PICCHU: Lore = {
+  place: 'machu-picchu',
+  name: 'Machu Picchu',
+  built: 'Built in the 15th century, probably as a royal estate for the Inca emperor Pachacuti.',
+  status: 'Standing, with its roofs gone and its stonework intact.',
+  history: [
+    'It stands about 2,430 metres up, on a ridge above the Urubamba river in the Andes of Peru.',
+    'It was lived in for less than a century, and abandoned around the time of the Spanish conquest. The Spanish never found it.',
+    'The American explorer Hiram Bingham brought it to world attention in 1911, guided by local farmers who lived there. A Peruvian, Agustín Lizárraga, had left his name on a wall in 1902.',
+    'It has been a UNESCO World Heritage Site since 1983.',
+  ],
+  architecture: [
+    'Its finest walls are ashlar: blocks cut so precisely that they fit without mortar.',
+    'Doorways and windows are trapezoidal, narrower at the top, which helps them stand through earthquakes.',
+    'Hundreds of terraces held soil for crops and drained the heavy rains, which kept the mountain from sliding.',
+    'Among its buildings are the curved Temple of the Sun, the Temple of the Three Windows and the carved Intihuatana stone.',
+  ],
+  significance: [
+    'It is the best-preserved Inca site, and shows how the Incas shaped whole mountains.',
+    VOTE,
+  ],
+  hearsay: [
+    { kind: 'Myth', text: 'That it was the “Lost City of the Incas”. Bingham believed it was Vilcabamba, the last Inca refuge. Vilcabamba was a different place, now identified at Espíritu Pampa.' },
+    { kind: 'Uncertain', text: 'What the Intihuatana stone was for. Its name, “hitching post of the sun”, was given in modern times, and astronomical uses for it are proposed rather than proven.' },
+    { kind: 'Uncertain', text: 'Its original name. A study in 2021 of old maps and documents suggested the Incas may have called it Huayna Picchu, or simply Picchu.' },
+  ],
+  reconstruction: 'A few terraces, houses and temples on a levelled ridge, with roofs of thatch put back. The real site is much larger and steeper.',
+};
+
+export const CHICHEN_ITZA: Lore = {
+  place: 'chichen-itza',
+  name: 'Chichén Itzá',
+  built: 'A Maya city in the north of the Yucatán peninsula, at its greatest from about 600 to 1200 AD.',
+  status: 'Standing and partly restored.',
+  history: [
+    'It was one of the largest Maya cities, with a mixed population and strong ties across Mesoamerica.',
+    'Its name means “at the mouth of the well of the Itza”, after the Sacred Cenote, a deep natural sinkhole north of El Castillo.',
+    'Offerings of jade, gold, pottery and human remains were dredged from the Sacred Cenote in the early 1900s.',
+  ],
+  architecture: [
+    'El Castillo, the Temple of Kukulcán, is a stepped pyramid about 30 metres high, with a stairway on each of its four sides.',
+    'Each stairway has 91 steps. Together with the platform at the top, that makes 365, the number of days in the solar year.',
+    'Inside it is an older pyramid, with a stone Chac Mool figure and a red jaguar throne. In 2016 researchers detected a third, smaller pyramid inside that one.',
+    'The Great Ball Court nearby is the largest known in Mesoamerica.',
+  ],
+  significance: [
+    'It shows how closely Maya builders tied their architecture to the sky and the calendar.',
+    VOTE,
+  ],
+  hearsay: [
+    { kind: 'Uncertain', text: 'Near the equinoxes, afternoon sun casts a zigzag of light and shadow down the northern stairway, like a serpent joining the carved head at its foot. The effect is real. Whether the builders intended it is debated.' },
+    { kind: 'Uncertain', text: 'A handclap in front of the stairway echoes back as a chirp, said to resemble the call of the quetzal bird. Whether this was designed is not known.' },
+    { kind: 'Legend', text: 'Kukulcán, the feathered serpent god, descends the pyramid to visit his people.' },
+  ],
+  reconstruction: 'El Castillo at a smaller scale, with fewer steps, and the passage to the inner temple opened up. The plaza and the cenote are simplified.',
+};
+
+export const COLOSSEUM: Lore = {
+  place: 'colosseum',
+  name: 'Colosseum',
+  built: 'Begun under the emperor Vespasian around 70 AD and opened by his son Titus in 80 AD.',
+  status: 'Standing, though about two-thirds of it has been lost to earthquakes and stone robbers.',
+  history: [
+    'Its Roman name was the Flavian Amphitheatre, after the family of Vespasian, Titus and Domitian.',
+    'It was built where Nero’s private lake had been, and paid for in part with spoils from the Jewish War.',
+    'Its opening games lasted 100 days. It held gladiator fights, wild animal hunts and public executions for over four centuries.',
+    'An earthquake in 1349 brought down the south side. Its fallen stone was used for buildings across Rome for centuries.',
+  ],
+  architecture: [
+    'It is an ellipse about 189 by 156 metres, and about 48 metres high. It may have held 50,000 people or more.',
+    'Its outside has three storeys of arches framed by half-columns: Doric below, then Ionic, then Corinthian, with a solid top storey.',
+    'Under the arena floor is the hypogeum, a maze of tunnels and cages where animals and fighters waited to be raised by lifts.',
+    'An awning, the velarium, could be stretched over the seats by sailors of the Roman navy.',
+  ],
+  significance: [
+    'It is the largest amphitheatre ever built, and a model for stadiums to this day.',
+    VOTE,
+  ],
+  hearsay: [
+    { kind: 'Uncertain', text: 'Ancient writers mention the arena flooded for mock sea battles. Whether that happened here, before the hypogeum was built, is debated.' },
+    { kind: 'Uncertain', text: 'That Christians were martyred here. It is an old tradition, but the evidence for executions of Christians in this building is thin.' },
+    { kind: 'Legend', text: 'A saying attributed to the English monk Bede: while the Colosseum stands, Rome stands; when it falls, Rome falls, and with it the world.' },
+    { kind: 'Uncertain', text: 'Its name probably comes from the Colossus of Nero, a giant bronze statue that stood beside it. That statue was named after the Colossus of Rhodes.' },
+  ],
+  reconstruction: 'At a smaller scale, with the outer wall complete on the north side and broken on the south, as it is today. Part of the arena floor is restored over the hypogeum.',
+};
+
+export const TAJ_MAHAL: Lore = {
+  place: 'taj-mahal',
+  name: 'Taj Mahal',
+  built: 'Built by the Mughal emperor Shah Jahan, from about 1632. The tomb was finished around 1643, and the whole complex around 1653.',
+  status: 'Standing.',
+  history: [
+    'Shah Jahan built it in memory of his wife Mumtaz Mahal, who died in 1631 giving birth to their fourteenth child.',
+    'Its chief architect was probably Ustad Ahmad Lahauri. Thousands of craftsmen worked on it, from across the Mughal empire and beyond.',
+    'In 1658 Shah Jahan was deposed by his son Aurangzeb and confined in Agra Fort, across the river, until his death in 1666. He was buried beside his wife.',
+  ],
+  architecture: [
+    'The tomb is white marble from Makrana in Rajasthan, inlaid with semi-precious stones in floral designs, a technique called pietra dura.',
+    'Verses from the Quran in black marble frame its arches. The calligrapher Amanat Khan signed his work.',
+    'Its four minarets lean very slightly outwards. A common explanation is that they would fall away from the tomb in an earthquake.',
+    'Inside, a marble screen surrounds the cenotaphs. The real graves are in a crypt below. Shah Jahan’s cenotaph, added later, is the only thing not placed symmetrically.',
+    'It stands at the far end of a walled garden divided into four by water channels, in the Persian style called charbagh.',
+  ],
+  significance: [
+    'It is often called the finest building of Mughal architecture, and is a UNESCO World Heritage Site.',
+    VOTE,
+  ],
+  hearsay: [
+    { kind: 'Myth', text: 'That Shah Jahan cut off the hands of the craftsmen so they could never build anything as beautiful. There is no evidence for it.' },
+    { kind: 'Legend', text: 'That he planned a matching black marble tomb for himself across the river. The story comes from a 17th-century European traveller, and excavations found no sign of it.' },
+  ],
+  reconstruction: 'The tomb, minarets and garden at a smaller scale. The inlay and calligraphy are only suggested, and the gateway and mosque are left out.',
+};
+
+export const MODERN_LORE: readonly Lore[] = [
+  GREAT_WALL, PETRA, CHRIST_THE_REDEEMER, MACHU_PICCHU, CHICHEN_ITZA, COLOSSEUM, TAJ_MAHAL,
+];

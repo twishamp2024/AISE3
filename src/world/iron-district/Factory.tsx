@@ -1,5 +1,5 @@
 import { CuboidCollider } from '@react-three/rapier';
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import { BoxGeometry, CylinderGeometry, ExtrudeGeometry, Shape } from 'three';
 import { merge, paint, place, type FacetInfo } from '@/art/geometry';
 import { facetMaterial, radiantMaterial } from '@/art/materials';
@@ -12,9 +12,15 @@ import { bushGeometry } from '@/world/shared/plantGeometry';
 import { Smoke } from '@/world/shared/Smoke';
 import { wallBlocks, type Opening } from '@/world/shared/walls';
 import { ControlRoom } from './ControlRoom';
-import { BAY, BAYS, CONTROL_ROOM, FLOOR, HALL, LOADING_DOOR, SIDE_DOOR, TOOTH } from './factoryLayout';
+import {
+  BAY, BAYS, CONTROL_ROOM_WINDOW, FLOOR, HALL, LOADING_DOOR, SIDE_DOOR, SOUTH_WINDOWS, TOOTH, WEST_WINDOWS,
+} from './factoryLayout';
 import { Machinery } from './Machinery';
 import { SixthGate } from './SixthGate';
+import { useFactoryStore } from './transport/factoryStore';
+import { FactoryDrive } from './transport/FactoryDrive';
+import { LooseCargo } from './transport/LooseCargo';
+import { Shutters } from './transport/Shutters';
 import { YARD_HEIGHT } from './terrain';
 
 const { width, depth, height, wall } = HALL;
@@ -25,16 +31,6 @@ const wallLook = (axis: 'x' | 'z', inward: 1 | -1) => ({
   color: ({ normal }: FacetInfo) => (normal[axis] * inward > 0.5 ? PALETTE.limewash : PALETTE.brick),
 });
 
-const windowAt = (center: number, sill = 2.95, top = 4.85): Opening => ({
-  from: center - 0.58, to: center + 0.58, sill, top,
-});
-const pair = (center: number) => [windowAt(center - 0.75), windowAt(center + 0.75)];
-
-const SOUTH_WINDOWS = [-10, -6, 6, 10].flatMap(pair);
-const WEST_WINDOWS = [-2.8, 2.8].flatMap(pair);
-const CONTROL_ROOM_WINDOW: Opening = {
-  from: -4.5, to: -2.9, sill: CONTROL_ROOM.floor + 1, top: CONTROL_ROOM.floor + 2,
-};
 /** The glass has gone from this one. */
 const isBroken = ({ from }: Opening) => from > 6 && from < 7;
 
@@ -105,13 +101,8 @@ const CHIMNEYS = [[-14.4, 14], [14.6, 11]] as const;
 
 const OUTSIDE: Block[] = [
   ...CHIMNEYS.flatMap(([x, tall]) => chimney(x, tall)),
-  // Loading doors, slid open on their rail
-  { at: [0, 4.05, SOUTH + 0.2], size: [7.4, 0.14, 0.12], color: PALETTE.steelDark, solid: false },
-  { at: [-2.8, 0.06, SOUTH + 0.12], size: [1.75, 3.95, 0.14], color: PALETTE.steel },
-  { at: [2.8, 0.06, SOUTH + 0.12], size: [1.75, 3.95, 0.14], color: PALETTE.steel },
-  ...[-2.8, 2.8].map((x): Block => ({
-    at: [x * 1.26, 0.2, SOUTH + 0.21], size: [0.16, 3.95, 0.05], tilt: [0, 0.38 * Math.sign(x)], color: PALETTE.steelDark, solid: false,
-  })),
+  // The rail the loading doors slide along. The doors themselves are in `Shutters`.
+  { at: [0, 4.05, SOUTH + 0.2], size: [8, 0.14, 0.12], color: PALETTE.steelDark, solid: false },
   { at: [0, 4.35, SOUTH + 0.75], size: [4.6, 0.2, 1.5], tilt: [0.08, 0], color: PALETTE.rustedSteel },
   // Step and lintel at the side door
   { at: [EAST, 2.5, 3.75], size: [0.5, 0.22, 1.9], color: PALETTE.steelDark, solid: false },
@@ -206,45 +197,56 @@ function Lamps({ lit }: { lit: boolean }) {
   );
 }
 
-/** A silent hall at the north end of the yard, until somebody finds the switch. */
+/**
+ * A silent hall at the north end of the yard, until somebody finds the switch.
+ * It is also a vehicle: every place it can travel to builds it in the same spot.
+ */
 export function Factory() {
-  const [running, setRunning] = useState(false);
+  const powered = useFactoryStore((state) => state.powered);
+  const phase = useFactoryStore((state) => state.phase);
+  // The machines rest while the factory travels.
+  const running = powered && (phase === 'idle' || phase === 'opening');
   const gableWalls = useDisposable(gables);
   const glazing = useDisposable(panes);
   return (
-    <group position={[HALL.x, YARD_HEIGHT, HALL.z]}>
-      <Blocks blocks={shell} />
-      <Blocks blocks={[...roof, ...trusses]} />
-      <Blocks blocks={OUTSIDE} />
-      <Blocks blocks={INSIDE} />
-      <mesh geometry={gableWalls} material={facetMaterial} castShadow receiveShadow />
-      <mesh geometry={glazing} material={radiantMaterial} />
-      {/* Nothing but light passes through the windows. */}
-      {[-1, 1].map((side) => (
-        <Fragment key={side}>
-          <CuboidCollider args={[5, 1, 0.05]} position={[side * 7, 3.9, SOUTH - 0.14]} collisionGroups={ColliderGroup.solid} />
-          <CuboidCollider args={[0.05, 1.1, SOUTH]} position={[side * (EAST - 0.14), 3.9, 0]} collisionGroups={ColliderGroup.solid} />
-        </Fragment>
-      ))}
-      <Lamps lit={running} />
-      {CHIMNEYS.map(([x, tall]) => (
-        <group key={x} position={[x, tall + 0.3, -3]} scale={2.3}>
-          <Smoke position={[0, 0, 0]} rising={running} />
-        </group>
-      ))}
-      <Machinery running={running} />
-      <SixthGate />
-      <ControlRoom running={running} onSwitch={() => setRunning(!running)} />
-      {/* The yard is slowly moving in. */}
-      <Grove
-        geometry={() => bushGeometry(PALETTE.moss, PALETTE.packShade)}
-        items={[
-          { position: [2.9, 0, 5.2], yaw: 0.5, scale: 0.7, tint: 1 },
-          { position: [-2.7, 0, 5.3], yaw: 2, scale: 0.55, tint: 0.95 },
-          { position: [11.1, 0, 2.4], yaw: 1.1, scale: 0.6, tint: 1.03 },
-          { position: [2.2, 0, -5.3], yaw: 3, scale: 0.75, tint: 0.98 },
-        ]}
-      />
-    </group>
+    <>
+      <group position={[HALL.x, YARD_HEIGHT, HALL.z]}>
+        <Blocks blocks={shell} />
+        <Blocks blocks={[...roof, ...trusses]} />
+        <Blocks blocks={OUTSIDE} />
+        <Blocks blocks={INSIDE} />
+        <mesh geometry={gableWalls} material={facetMaterial} castShadow receiveShadow />
+        <mesh geometry={glazing} material={radiantMaterial} />
+        {/* Nothing but light passes through the windows. */}
+        {[-1, 1].map((side) => (
+          <Fragment key={side}>
+            <CuboidCollider args={[5, 1, 0.05]} position={[side * 7, 3.9, SOUTH - 0.14]} collisionGroups={ColliderGroup.solid} />
+            <CuboidCollider args={[0.05, 1.1, SOUTH]} position={[side * (EAST - 0.14), 3.9, 0]} collisionGroups={ColliderGroup.solid} />
+          </Fragment>
+        ))}
+        <Lamps lit={powered} />
+        {CHIMNEYS.map(([x, tall]) => (
+          <group key={x} position={[x, tall + 0.3, -3]} scale={2.3}>
+            <Smoke position={[0, 0, 0]} rising={running} />
+          </group>
+        ))}
+        <Machinery running={running} />
+        <SixthGate />
+        <ControlRoom running={powered} onSwitch={() => useFactoryStore.getState().setPowered(!powered)} />
+        {/* The yard is slowly moving in. */}
+        <Grove
+          geometry={() => bushGeometry(PALETTE.moss, PALETTE.packShade)}
+          items={[
+            { position: [2.9, 0, 5.2], yaw: 0.5, scale: 0.7, tint: 1 },
+            { position: [-2.7, 0, 5.3], yaw: 2, scale: 0.55, tint: 0.95 },
+            { position: [11.1, 0, 2.4], yaw: 1.1, scale: 0.6, tint: 1.03 },
+            { position: [2.2, 0, -5.3], yaw: 3, scale: 0.75, tint: 0.98 },
+          ]}
+        />
+      </group>
+      <Shutters />
+      <LooseCargo />
+      <FactoryDrive />
+    </>
   );
 }

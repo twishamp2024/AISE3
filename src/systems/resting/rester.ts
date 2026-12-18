@@ -21,10 +21,21 @@ export function beginRest(rest: Rest): void {
   restState.run = { rest, phase: 'approaching', along: 0, elapsed: 0, looked: false };
 }
 
-/** Gets up again, from wherever things have got to. */
+/** Already seated, as after the place changed around a seat that came too. */
+export function resumeRest(rest: Rest): void {
+  restState.run = { rest, phase: 'settling', along: rest.spots.length, elapsed: 0, looked: true };
+}
+
+/** True once fully settled, with nothing left to move. */
+export const isSeated = () => {
+  const { run } = restState;
+  return run !== null && run.phase === 'settling' && run.along >= run.rest.spots.length;
+};
+
+/** Gets up again, from wherever things have got to, unless the seat holds the explorer. */
 export function standUp(): void {
   const { run } = restState;
-  if (!run) return;
+  if (!run || run.rest.held?.()) return;
   if (run.phase === 'approaching') restState.run = null;
   else run.phase = 'rising';
 }
@@ -32,6 +43,7 @@ export function standUp(): void {
 /** Forgets about it at once. For when the place is left some other way. */
 export function abandonRest(): void {
   restState.run = null;
+  restState.lift = 0;
 }
 
 /** Where it is safe to stand, for a save made while resting. Null if nobody is. */
@@ -58,7 +70,9 @@ export function stepRest(position: { x: number; y: number; z: number }, heading:
 
   const { spots } = run.rest;
   run.along = moveTowards(run.along, run.phase === 'rising' ? 0 : spots.length, dt / SETTLE_TIME);
-  const motion = { ...restAt(run.rest, run.along), speed: 0 };
+  const at = restAt(run.rest, run.along);
+  const [x, y, z] = at.position;
+  const motion = { ...at, position: [x, y + restState.lift, z] as const, speed: 0 };
   if (run.phase === 'rising' && run.along === 0) restState.run = null;
   return motion;
 }

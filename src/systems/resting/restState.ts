@@ -23,6 +23,13 @@ export interface View {
   pitch: number;
 }
 
+/** Something within reach of a seat, such as a console. E uses it, and Space gets up instead. */
+export interface RestUse {
+  id: string;
+  prompt: string;
+  onUse: () => void;
+}
+
 /** Somewhere to rest. Positions are in the world, and everything is at one floor level. */
 export interface Rest {
   /** Clear floor beside it, to start from and to get up to. */
@@ -33,6 +40,10 @@ export interface Rest {
   views: { first: View; third: View };
   /** What E does, such as "Stand up". */
   leave: string;
+  /** Asked once seated. While it gives something, E uses that and Space gets up. */
+  use?: () => RestUse | null;
+  /** While this is true, nobody can get up, such as while the seat is moving. */
+  held?: () => boolean;
 }
 
 export interface RestRun {
@@ -52,7 +63,11 @@ export interface RestRun {
 }
 
 /** Live resting state. It changes every step, so this is not a React store. */
-export const restState = { run: null as RestRun | null };
+export const restState = {
+  run: null as RestRun | null,
+  /** Raises a seated explorer off the seat, in metres, such as when there is no weight. */
+  lift: 0,
+};
 
 /** True from choosing to rest until the explorer stands on the floor again. */
 export const isResting = () => restState.run !== null;

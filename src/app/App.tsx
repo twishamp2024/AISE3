@@ -5,6 +5,7 @@ import { Hud } from '@/ui/Hud';
 import { InspectionPanel } from '@/ui/InspectionPanel';
 import { ModMessage } from '@/ui/ModMessage';
 import { PauseScreen } from '@/ui/PauseScreen';
+import { RideStatus } from '@/ui/RideStatus';
 import { TitleScreen } from '@/ui/TitleScreen';
 import { TravelPanel } from '@/ui/TravelPanel';
 import { useInteractionStore } from '@/systems/interaction/interactionStore';
@@ -38,6 +39,7 @@ export function App() {
       {phase === 'paused' && <PauseScreen />}
       {phase === 'exploring' && <Hud />}
       <ArrivalCaption />
+      {phase === 'exploring' && <RideStatus />}
       <ModMessage />
       <InspectionPanel />
       {Controls && <Controls />}

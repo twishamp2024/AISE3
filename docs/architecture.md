@@ -237,6 +237,41 @@ has two:
 While resting, `hasControl()` is false and `canLook()` stays true, as on a rope. The autosave
 goes on, and records standing at `beside`. Leaving the place ends the rest at once.
 
+### Seats with a use
+
+A `Rest` may also have:
+
+- `use`, asked once seated. While it gives something, E uses it (such as the factory
+  console) and Space stands up.
+- `held`, which keeps the explorer seated while it is true, such as while the seat travels.
+- `resumeRest(rest)` puts the explorer back in a seat at once, with no walking, as after a
+  change of place.
+
+`restState.lift` raises a seated explorer a little, for weightlessness.
+
+## The travelling factory
+
+The control-room console moves the whole factory, with the explorer in it, to another
+place. It is in `src/world/iron-district/transport/`:
+
+| File | What it does |
+| --- | --- |
+| `destinations.ts` | Every four-bit code and where it goes, in one table. `checkCode` refuses unassigned codes |
+| `drive.ts` | The journey as a timeline with no React or physics: phases, weight, shutters, light |
+| `factoryStore.ts` | The journey in progress and the code on the console |
+| `driver.ts` | Starts a journey, steps it every frame, and changes place behind the brightest light |
+| `ConsolePanel.tsx` | The code panel. `ConsoleScreen.tsx` is the screen above the console |
+| `Shutters.tsx`, `LooseCargo.tsx`, `FactoryDrive.tsx` | Doors and windows, floating things, and the drive's light and sound |
+
+`src/systems/vehicles/vehicleStore.ts` says whether the explorer is riding something. While
+they are, nothing is saved and arrival captions wait.
+
+Each Wonder is a place of kind `site`, registered by `src/world/wonders/extension.ts` and
+loaded only when the factory sets off for it. `site.tsx` builds the ground round the same
+factory, levels the yard it stands in, and gives every site the same arrival. The history
+of each is in `lore/`. `journalText` labels every line as history, architecture,
+significance, or legend that is not documented fact.
+
 ## Objects with controls
 
 `openControls(Component)` in `interactionStore` shows a panel that belongs to one object, such

@@ -14,7 +14,7 @@ import { gameEvents } from '@/systems/extensions/events';
 import { input } from '@/systems/input/inputManager';
 import { usePhotoStore } from '@/systems/photography/photoStore';
 import { playerState } from '@/systems/player/playerState';
-import { standUp } from '@/systems/resting/rester';
+import { isSeated, standUp } from '@/systems/resting/rester';
 import { restState } from '@/systems/resting/restState';
 import { canLook, hasControl, isPanelOpen } from '@/systems/session/control';
 import { closePanel, openPanel } from '@/systems/session/panels';
@@ -23,7 +23,7 @@ import { releaseMouse } from '@/systems/session/pointerLock';
 import { useSessionStore } from '@/systems/session/sessionStore';
 import { chooseFocus } from './focus';
 import { interactionTargets, type InteractionTarget } from './interactionRegistry';
-import { useInteractionStore } from './interactionStore';
+import { useInteractionStore, type Focus } from './interactionStore';
 
 const RESTING = 'resting';
 
@@ -80,11 +80,21 @@ export function InteractionSystem() {
       openPanel(asked.id);
       return null;
     }
-    // Somebody sitting down can read, but the only thing in reach is getting up.
+    // Somebody sitting down can read, and reach only what the seat offers, or getting up.
     if (run) {
-      const offered = run.phase === 'settling' ? { id: RESTING, prompt: run.rest.leave } : null;
-      if (offered?.prompt !== focus?.prompt) setFocus(offered);
-      if (interact) standUp();
+      const held = run.rest.held?.() ?? false;
+      const use = isSeated() && !held ? (run.rest.use?.() ?? null) : null;
+      const offered: Focus | null =
+        held || run.phase !== 'settling'
+          ? null
+          : use
+            ? { id: use.id, prompt: use.prompt, also: { key: 'Space', prompt: run.rest.leave } }
+            : { id: RESTING, prompt: run.rest.leave };
+      if (offered?.id !== focus?.id || offered?.prompt !== focus?.prompt) setFocus(offered);
+      if (interact && use) {
+        use.onUse();
+        if (isPanelOpen()) releaseMouse();
+      } else if (interact) standUp();
       return null;
     }
     // Through the camera, E takes a photo instead.

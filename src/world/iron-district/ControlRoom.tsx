@@ -9,9 +9,15 @@ import { damp } from '@/lib/math';
 import { Inspectable } from '@/systems/interaction/Inspectable';
 import { Interactable } from '@/systems/interaction/Interactable';
 import { Find } from '@/systems/inventory/Find';
+import { useBagStore } from '@/systems/inventory/bagStore';
+import { beginRest } from '@/systems/resting/rester';
 import { Blocks, blockSpanning, type Block } from '@/world/shared/Blocks';
 import { wallBlocks } from '@/world/shared/walls';
 import { CONTROL_ROOM, FLOOR, STAIRS } from './factoryLayout';
+import { ConsoleScreen } from './transport/ConsoleScreen';
+import { sitToUseConsole, STOOL as TRAVEL_STOOL } from './transport/driver';
+import { useFactoryStore } from './transport/factoryStore';
+import { STOOL } from './transport/stoolRest';
 
 const { minX, maxX, minZ, maxZ, floor, height } = CONTROL_ROOM;
 const PANEL = { color: PALETTE.gateEdge };
@@ -73,8 +79,8 @@ const ROOM: Block[] = [
     color: [PALETTE.scarf, PALETTE.canvas, PALETTE.canvasShade][index % 3], solid: false,
   })),
   // Stool
-  { at: [9.1, floor, -3.1], size: [0.14, 0.45, 0.14], sides: 6, color: PALETTE.steelDark, solid: false },
-  { at: [9.1, floor + 0.45, -3.1], size: [0.46, 0.09, 0.46], sides: 9, color: PALETTE.canvasShade },
+  { at: [STOOL.x, floor, STOOL.z], size: [0.14, 0.45, 0.14], sides: 6, color: PALETTE.steelDark, solid: false },
+  { at: [STOOL.x, floor + 0.45, STOOL.z], size: [0.46, 0.09, 0.46], sides: 9, color: PALETTE.canvasShade },
   // Drawing table beside the east window
   { at: [11.05, floor, -4], size: [0.7, 0.78, 1.5], color: PALETTE.wood },
   // Switchboard on the back wall
@@ -112,6 +118,43 @@ function details() {
     ]),
     place(paint(new BoxGeometry(0.02, 0.02, 0.2), PALETTE.petalGold), { at: [11.2, floor + 0.81, -3.4], rotate: [0, 0.5, 0] }),
   ]);
+}
+
+/**
+ * The stool, once the compass is off it, and the console in front. The console
+ * only works for someone sitting at it, so choosing it sits the explorer down first.
+ */
+function Seat() {
+  const free = useBagStore((state) => state.found.includes('compass'));
+  const seated = useFactoryStore((state) => state.phase !== 'idle');
+  if (!free || seated) return null;
+  return (
+    <>
+      <Interactable
+        id="iron-district.stool"
+        prompt="Sit on the stool"
+        position={[STOOL.x, floor, STOOL.z]}
+        focusOffset={[0, STOOL.seat, 0]}
+        reach={1.9}
+        bodyRadius={0.3}
+        markerOffset={0.35}
+        onInteract={() => beginRest(TRAVEL_STOOL)}
+      >
+        {null}
+      </Interactable>
+      <Interactable
+        id="iron-district.console-seat"
+        prompt="Sit down at the console"
+        position={[9.4, floor + 0.86, -2.15]}
+        focusOffset={[0, 0.1, 0]}
+        bodyRadius={0.5}
+        markerOffset={0.4}
+        onInteract={() => sitToUseConsole(beginRest)}
+      >
+        {null}
+      </Interactable>
+    </>
+  );
 }
 
 interface ControlRoomProps {
@@ -165,7 +208,9 @@ export function ControlRoom({ running, onSwitch }: ControlRoomProps) {
         </group>
       ))}
       {/* Somebody left it on the stool */}
-      <Find item="compass" id="iron-district.compass" position={[9.1, floor + 0.558, -3.1]} rotation={0.5} />
+      <Find item="compass" id="iron-district.compass" position={[STOOL.x, floor + 0.558, STOOL.z]} rotation={0.5} />
+      <Seat />
+      <ConsoleScreen />
       <Interactable
         id="iron-district.main-switch"
         prompt={running ? 'Switch off the power' : 'Switch on the power'}
@@ -185,6 +230,7 @@ export function ControlRoom({ running, onSwitch }: ControlRoomProps) {
         focusOffset={[10.9, floor + 0.85, -4]}
         bodyRadius={0.5}
         markerOffset={0.4}
+        home="iron-district"
         inspection={{
           title: 'The plan on the drawing table',
           text: [
@@ -201,6 +247,7 @@ export function ControlRoom({ running, onSwitch }: ControlRoomProps) {
         focusOffset={[10.02, FLOOR + 1.2, minZ + 0.6]}
         bodyRadius={0.5}
         markerOffset={0.5}
+        home="iron-district"
         inspection={{
           title: 'The open locker',
           text: [

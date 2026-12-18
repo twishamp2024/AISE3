@@ -13,6 +13,8 @@ export interface Focus {
   id: string;
   /** Says what pressing E will do, for example "Open the supply crate". */
   prompt: string;
+  /** A second key on offer at the same time, such as Space to get up from a seat. */
+  also?: { key: string; prompt: string };
 }
 
 interface InteractionState {

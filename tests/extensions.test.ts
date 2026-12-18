@@ -17,6 +17,7 @@ import { emblemGeometry } from '@/systems/portals/emblems';
 import { isPanelOpen } from '@/systems/session/control';
 import { panels, usePanelStore, type PanelRegistration } from '@/systems/session/panelStore';
 import { parseSave, SAVE_VERSION } from '@/systems/save/saveData';
+import { WONDERS } from '@/world/iron-district/transport/destinations';
 
 const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
 beforeEach(() => errors.mockClear());
@@ -285,14 +286,18 @@ describe('a panel', () => {
 
 describe('what comes with the game', () => {
   const OFFICIAL = ['nexus', ...RING_WORLDS, 'undermere', 'glade'];
+  /** The places the factory reaches, all from the one Seven Wonders extension, in code order. */
+  const SITES = WONDERS.map(({ place }) => place);
 
   it('is registered by extensions, in its usual order', () => {
-    expect(places.all().map(({ id }) => id)).toEqual(OFFICIAL);
+    expect(places.all().map(({ id }) => id)).toEqual([...OFFICIAL, ...SITES]);
     expect(dimensions().map(({ id }) => id)).toEqual([...RING_WORLDS]);
     for (const id of OFFICIAL) {
       expect(extensionHost.isActive(id)).toBe(true);
       expect(places.ownerOf(id)).toBe(id);
     }
+    expect(extensionHost.isActive('wonders')).toBe(true);
+    for (const id of SITES) expect(places.ownerOf(id)).toBe('wonders');
   });
 
   it('brings an emblem for every place, and a display for every ring world', () => {
@@ -305,7 +310,7 @@ describe('what comes with the game', () => {
   });
 
   it('keeps the revisions that saved games rely on', () => {
-    expect(places.all().map(({ revision = 0 }) => revision)).toEqual([0, 0, 1, 1, 1, 1, 0, 0]);
+    expect(places.all().map(({ revision = 0 }) => revision)).toEqual([0, 0, 1, 1, 1, 1, 0, 0, ...SITES.map(() => 0)]);
   });
 });
 

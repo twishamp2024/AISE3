@@ -8,6 +8,7 @@ import { playerState } from '@/systems/player/playerState';
 import { useTravelStore } from '@/systems/portals/travelStore';
 import { standingBeside } from '@/systems/resting/rester';
 import { useSessionStore } from '@/systems/session/sessionStore';
+import { isRiding } from '@/systems/vehicles/vehicleStore';
 import { readValue, writeValue } from './database';
 import { isForgotten } from './forgotten';
 import { MOD_SAVE_VERSION, modSaveKey, parseModSave, shareOf, type ModSave, type Progress } from './modSave';
@@ -83,8 +84,8 @@ export async function loadModProgress(mods: readonly string[]): Promise<ModProgr
 async function saveGame(): Promise<void> {
   const { current, ready, visited } = usePlaceStore.getState();
   const exploring = useSessionStore.getState().phase !== 'title';
-  // Midway through a journey, on a rope or in mid-air, there is nowhere safe to resume.
-  const settled = useTravelStore.getState().phase === 'idle' && !isClimbing() && playerState.grounded;
+  // Midway through a journey, on a rope, on a ride or in mid-air, there is nowhere safe to resume.
+  const settled = useTravelStore.getState().phase === 'idle' && !isClimbing() && !isRiding() && playerState.grounded;
   if (!available || !current || !ready || !exploring || !settled) return;
 
   const { position, heading } = playerState;

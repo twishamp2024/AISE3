@@ -20,9 +20,9 @@ import { input } from '@/systems/input/inputManager';
 import type { Pose } from '@/systems/dimensions/place';
 import { isUsing } from '@/systems/inventory/bagStore';
 import { travelState } from '@/systems/portals/travelState';
-import { abandonRest, eyesMoved, stepRest } from '@/systems/resting/rester';
-import { isResting } from '@/systems/resting/restState';
-import { hasControl } from '@/systems/session/control';
+import { abandonRest, eyesMoved, standUp, stepRest } from '@/systems/resting/rester';
+import { isResting, restState } from '@/systems/resting/restState';
+import { canLook as hasControlOfView, hasControl } from '@/systems/session/control';
 import { ExplorerModel } from './ExplorerModel';
 import { headingOf, Locomotion, moveDirection } from './locomotion';
 import { playerState } from './playerState';
@@ -106,7 +106,8 @@ export function Player({ spawn, waterLevel }: PlayerProps) {
   function rest(dt: number): void {
     if (!body.current) return;
     locomotion.stop();
-    input.consumePress('jump');
+    // Where E uses something within reach of the seat, Space is how to get up.
+    if (input.consumePress('jump') && restState.run?.rest.use && hasControlOfView()) standUp();
     const motion = stepRest(body.current.translation(), playerState.heading, dt);
     if (!motion) {
       playerState.speed = 0;

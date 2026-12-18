@@ -29,6 +29,12 @@ export function Hud() {
           <p className="prompt">
             <kbd>E</kbd>
             {focus.prompt}
+            {focus.also && (
+              <>
+                <kbd className="prompt-also">{focus.also.key}</kbd>
+                {focus.also.prompt}
+              </>
+            )}
           </p>
         )}
       </div>

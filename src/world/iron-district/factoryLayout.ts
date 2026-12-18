@@ -1,4 +1,5 @@
 import type { Rect } from '@/lib/geometry2d';
+import type { Opening } from '@/world/shared/walls';
 
 /*
  * The factory hall. Positions are relative to the middle of the hall, with
@@ -23,11 +24,25 @@ export const TOOTH = 1.7;
 export const LOADING_DOOR = { from: -1.9, to: 1.9, top: 4 } as const;
 export const SIDE_DOOR = { from: 3, to: 4.5, top: 2.5 } as const;
 
+const windowAt = (center: number, sill = 2.95, top = 4.85): Opening => ({
+  from: center - 0.58, to: center + 0.58, sill, top,
+});
+const pair = (center: number) => [windowAt(center - 0.75), windowAt(center + 0.75)];
+
+/** Measured along each wall: x for the south wall, z for the west. */
+export const SOUTH_WINDOWS = [-10, -6, 6, 10].flatMap(pair);
+export const WEST_WINDOWS = [-2.8, 2.8].flatMap(pair);
+
 /** Raised above the hall floor in the north-east corner. */
 export const CONTROL_ROOM = {
   minX: 7, maxX: HALL.width / 2 - HALL.wall, minZ: -HALL.depth / 2 + HALL.wall, maxZ: -1.6,
   floor: 2.9, height: 2.3,
 } as const;
+
+/** In the east wall, looking out from the control room. */
+export const CONTROL_ROOM_WINDOW: Opening = {
+  from: -4.5, to: -2.9, sill: CONTROL_ROOM.floor + 1, top: CONTROL_ROOM.floor + 2,
+};
 
 /** Stairs climb east along the back wall to the control room door. */
 const STEPS = 8;

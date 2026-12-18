@@ -91,6 +91,27 @@ a chart of the worlds and flowers that shut when you hurry. Lights, doors, stone
 machines reset when you leave: only your position, visited places, journal, photos and
 bag are saved.
 
+**The factory travels to the Seven Wonders.** Sit on the stool in Iron District's
+control room and press E to use the console. Choose a four-bit code with the arrow keys
+and press Enter. The first bit (the MCB) chooses the list: 0 for the Seven Wonders of the
+Ancient World, 1 for the New Seven Wonders. The doors and shutters close, loose things
+float, and the whole factory moves, with you in it. Code 1111 brings it home.
+
+| Code | Wonder | Code | Wonder |
+| --- | --- | --- | --- |
+| 0000 | Great Pyramid of Giza | 1000 | Great Wall of China |
+| 0001 | Hanging Gardens of Babylon | 1001 | Petra |
+| 0010 | Statue of Zeus at Olympia | 1010 | Christ the Redeemer |
+| 0011 | Temple of Artemis at Ephesus | 1011 | Machu Picchu |
+| 0100 | Mausoleum at Halicarnassus | 1100 | Chichén Itzá |
+| 0101 | Colossus of Rhodes | 1101 | Colosseum |
+| 0110 | Lighthouse of Alexandria | 1110 | Taj Mahal |
+| 0111 | (no Wonder) | 1111 | Back to Iron District |
+
+Each Wonder has a stone with a glowing crystal near the factory. Study it to read its
+history, and choose whether to record it in your journal. Legends are labelled as legends.
+The lost ancient Wonders are reconstructions, and say so.
+
 **The discovery journal works.** Anything you inspect is noted down the first time you
 look at it. Press J to read it back, one page for each world you have visited. It
 never says how much is left to find.
@@ -176,6 +197,7 @@ src/
     interaction/  Finding, highlighting and using objects
     climbing/     Ropes and ladders, within a place or from one place to another
     resting/      Sitting and lying down, and getting up again
+    vehicles/     Whether the explorer is riding something, such as the factory
     dimensions/   Registry of places, loading them, and where you arrive
     extensions/   How content is registered, started, stopped and told about events
     portals/      The gate, hologram, vortex and the journey between places
@@ -195,6 +217,7 @@ src/
     <dimension>/  One folder per dimension
     undermere/    The world beneath Red Frontier, reached by the well
     well/         The well's shaft and rope, which both of its worlds build
+    wonders/      The fourteen Wonders the factory travels to, with their histories
     glade/        The milestone 1 island, kept for testing
 mods/           Two example mods, which the game does not include
 songs/          The recordings that the cabin's radio plays
