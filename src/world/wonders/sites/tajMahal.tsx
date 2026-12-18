@@ -69,12 +69,15 @@ function tomb(): Block[] {
       }
     }
   }
-  // Chamfered corners
+  // Chamfered corners. Twice the wall's thickness, grown inwards from the chamfer, so they
+  // overlap the ends of both walls inside too and leave no gap for daylight.
+  const corner = 2 * wall;
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      const cx = x + sx * (h - TOMB.chamfer / 2);
-      const cz = z + sz * (h - TOMB.chamfer / 2);
-      blocks.push({ at: [cx, y, cz], size: [TOMB.chamfer * 1.45, TOMB.height, 1], yaw: sx * sz > 0 ? -Math.PI / 4 : Math.PI / 4, color: MARBLE });
+      const inward = (corner / 2) * Math.SQRT1_2;
+      const cx = x + sx * (h - TOMB.chamfer / 2 - inward);
+      const cz = z + sz * (h - TOMB.chamfer / 2 - inward);
+      blocks.push({ at: [cx, y, cz], size: [TOMB.chamfer * 1.45, TOMB.height, corner], yaw: sx * sz > 0 ? -Math.PI / 4 : Math.PI / 4, color: MARBLE });
     }
   }
   // Roof, the drum, the onion dome and its finial
