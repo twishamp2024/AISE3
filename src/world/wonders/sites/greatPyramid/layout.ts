@@ -213,7 +213,13 @@ export const VOIDS: readonly Void[] = [
 
   // Up to the Grand Gallery, and along beneath it to the Queen's Chamber
   { id: 'ascending', x: PASSAGE, z: [0, 0], floor: ASCENDING, height: PASSAGE_HEIGHT },
-  { id: 'queens-passage', x: PASSAGE, z: [-21.5, -6], floor: GALLERY_FOOT, height: 2.5 },
+  // Open to the gallery above where the gallery's floor is missing, rather than roofed in the gallery's space
+  {
+    id: 'queens-passage', x: PASSAGE, z: [-21.5, -6], floor: GALLERY_FOOT, height: 2.5,
+    ceilingOpenings: [{ x: PASSAGE, z: [GALLERY.start, GALLERY.start + GALLERY_GAP * TREAD] }],
+  },
+  // Room for the modern wooden stair beside it, which starts lower than the missing floor would
+  { id: 'gallery-stair', x: P(-1.7, -0.8), z: [GALLERY.start, GALLERY.start + GALLERY_GAP * TREAD], floor: GALLERY_FOOT, height: 3 },
   { id: 'queens-step', x: PASSAGE, z: [-6, -2.8], floor: QUEENS, height: 3 },
   {
     id: 'queens', x: P(-2.6, 2.6), z: [-2.8, 2.8], floor: QUEENS, height: 6, across: 'z',
@@ -233,7 +239,8 @@ export const VOIDS: readonly Void[] = [
   { id: 'well-foot', x: P(-2.4, -0.8), z: [-8.5, -7], floor: -13.5, height: 2.5, rough: true },
 
   // The Grand Gallery, the Great Step, the Antechamber and the King's Chamber
-  { id: 'gallery', x: P(-1.7, 1.7), z: [0, 0], floor: GALLERY, height: 7.75, bands: corbelled(2.5, 7, 0.12) },
+  // The walls rise sheer for about 2.3 metres above the ramps before the corbelling begins
+  { id: 'gallery', x: P(-1.7, 1.7), z: [0, 0], floor: GALLERY, height: 7.75, bands: corbelled(3, 7, 0.12, (7.75 - 3) / 7) },
   {
     id: 'great-step', x: P(-1.7, 1.7), z: [0.5, 2.5], floor: KINGS, height: 7, bands: corbelled(2.5, 6, 0.12),
     ceilingOpenings: [DAVISON_OPEN],

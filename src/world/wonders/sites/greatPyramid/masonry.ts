@@ -3,8 +3,8 @@ import { PALETTE } from '@/art/palette';
 import { blockSpanning, type Block } from '@/world/shared/Blocks';
 import { holed } from '../../build';
 import {
-  ASCENDING, AX, BEDROCK, CAVE_STAIRS, cellsOf, COURSES, CRAWL_RAMP, DESCENDING, GALLERY, GALLERY_GAP, GALLERY_TOP, HALF,
-  holesBetween, KINGS, KINGS_CEILING, KINGS_ROOM, KINGS_WALL, PLUGGED, QUEENS, reachAt, ROBBERS, topOf, VOIDS, type Cell, type Span, type Void,
+  ASCENDING, AX, BEDROCK, CAVE_STAIRS, cellsOf, COURSES, CRAWL_RAMP, DESCENDING, GALLERY, GALLERY_FOOT, GALLERY_GAP, GALLERY_TOP, HALF,
+  holesBetween, KINGS, KINGS_CEILING, KINGS_ROOM, KINGS_WALL, PLUGGED, QUEENS, reachAt, RISE, ROBBERS, topOf, VOIDS, type Cell, type Span, type Void,
 } from './layout';
 
 /*
@@ -70,10 +70,65 @@ const PASSAGE: Span = [AX - 0.8, AX + 0.8];
 const UP_TO_STEP = 8;
 const at = (from: number, to: number): Span => [AX + from, AX + to];
 
+/** The inner edge of the east ramp, where the handrail stands. */
+const RAMP_EDGE = 1.2;
+const RAIL_HEIGHT = 1;
+/** Where the floor of the passage beneath meets the wooden stair beside it. */
+const STAIR_EDGE = PASSAGE[0] - AX;
+/** How many steps' length of landing the wooden stair starts with, one step up from the passage. */
+const LANDING = 4;
+
+/**
+ * The Grand Gallery. Its lowest stretch of floor is missing, leaving the passage beneath open,
+ * so a modern wooden stair climbs past it on the west side, starting with a landing so that
+ * whoever comes up the Ascending Passage has room to turn onto it. Above that, the modern walkway runs
+ * from the west wall to the east ramp, covering the west ramp, so the stair carries straight on
+ * with no edge between two heights to stumble along. A handrail keeps visitors off the east
+ * ramp's edge for the same reason.
+ */
+function grandGallery(): Block[] {
+  const gallery = cellsOf(GALLERY);
+  const upper = gallery.slice(GALLERY_GAP);
+  const lift = gallery[gallery.length - UP_TO_STEP - 1].top;
+  const rise = (KINGS - lift) / (UP_TO_STEP + 1);
+  /** What a visitor walks on at each step of the upper gallery: stone, then the wooden treads at the top. */
+  const walkway = (index: number) => {
+    const fromTop = upper.length - UP_TO_STEP;
+    return index < fromTop ? upper[index].top : lift + rise * (index - fromTop + 1);
+  };
+  const across = at(-1.7, RAMP_EDGE);
+  const wellMouth = VOIDS.find((v) => v.id === 'well-mouth')!;
+
+  return [
+    // The wooden stair: a landing a step up from the end of the Ascending Passage, with room to turn
+    // onto it, then even steps up to where the stone steps begin
+    ...gallery.slice(0, GALLERY_GAP).map(({ z }, index) => {
+      const [low, high] = [GALLERY_FOOT + RISE, upper[0].top];
+      const top = low + ((high - low) * Math.max(0, index - LANDING + 1)) / (GALLERY_GAP - LANDING + 1);
+      return blockSpanning(at(-1.7, STAIR_EDGE), [GALLERY_FOOT, top], z, { color: PALETTE.wood });
+    }),
+    // A rail along the stair's edge where it climbs past the well's mouth, which is reached from the landing
+    blockSpanning(at(-1.7, -1.64), [GALLERY_FOOT, gallery[LANDING].top + RAIL_HEIGHT], [gallery[LANDING].z[0], wellMouth.z[1]], { color: PALETTE.woodDark }),
+    ...upper.map(({ z, top }) => blockSpanning(across, [Math.max(top - 1.05, 15.5), top], z, { color: PALETTE.limestoneShade })),
+    // Modern wooden treads over the last steps, easing the climb onto the Great Step
+    ...upper.slice(-UP_TO_STEP).map(({ z, top }, index) =>
+      blockSpanning(across, [top - 0.05, walkway(upper.length - UP_TO_STEP + index)], z, { color: PALETTE.wood }),
+    ),
+    // The east ramp, with the paired slots cut into it
+    ...steps({ x: at(RAMP_EDGE, 1.7), cells: gallery, color: PALETTE.limestone, raise: 0.5 }),
+    ...gallery.filter((_, index) => index % 3 === 1).map(({ z, top }) =>
+      blockSpanning(at(1.35, 1.55), [top + 0.48, top + 0.52], [z[0] + 0.1, z[1] - 0.1], { color: PALETTE.ink, solid: false }),
+    ),
+    // The handrail along the east ramp's edge
+    ...upper.map(({ z }, index) =>
+      blockSpanning([AX + RAMP_EDGE - 0.06, AX + RAMP_EDGE], [walkway(index) - 0.05, walkway(index) + RAIL_HEIGHT], z, { color: PALETTE.woodDark }),
+    ),
+  ];
+}
+
 /** The passages' floors, as steps, and the granite plugs that still block the Ascending Passage. */
 export function stairs(): Block[] {
   const ascending = cellsOf(ASCENDING);
-  const gallery = cellsOf(GALLERY);
   const plugs = [[0, 2], [2, 4], [4, PLUGGED - 1]].map(([first, last]) => {
     const z: Span = [ascending[first].z[0] + 0.02, ascending[last].z[1] - (last === PLUGGED - 1 ? 0 : 0.02)];
     return blockSpanning(PASSAGE, [ASCENDING.base, ascending[last].top + 2.75], z, { color: PALETTE.granite, wear: 0.02 });
@@ -86,33 +141,10 @@ export function stairs(): Block[] {
     ...steps({ x: PASSAGE, cells: ascending.slice(PLUGGED), color: PALETTE.limestoneShade }),
     ...plugs,
 
-    // The Grand Gallery. Its lowest stretch of floor is missing, leaving the passage beneath
-    // open: a modern wooden stair climbs past it on the west side.
-    ...steps({ x: at(-1.7, -0.75), cells: gallery.slice(0, GALLERY_GAP), color: PALETTE.wood }),
-    ...steps({ x: at(-1.2, 1.2), cells: gallery.slice(GALLERY_GAP), color: PALETTE.limestoneShade, floor: 15.5 }),
-    // The ramps along each side, with the slots cut into them
-    ...steps({ x: at(1.2, 1.7), cells: gallery, color: PALETTE.limestone, raise: 0.5 }),
-    // The west ramp starts where the wooden stair ends, rising to its full height over four steps
-    // so the stair leads straight onto it rather than into its end.
-    ...gallery.slice(GALLERY_GAP).flatMap((cell, index) =>
-      steps({ x: at(-1.7, -1.2), cells: [cell], color: PALETTE.limestone, raise: Math.min(0.5, 0.125 * (index + 1)) }),
-    ),
-    ...gallery.filter((_, index) => index % 3 === 1).flatMap(({ z, top }) =>
-      [at(-1.55, -1.35), at(1.35, 1.55)].map((x, side) =>
-        side === 0 && top < gallery[GALLERY_GAP + 4].top
-          ? []
-          : blockSpanning(x, [top + 0.48, top + 0.52], [z[0] + 0.1, z[1] - 0.1], { color: PALETTE.ink, solid: false }),
-      ).flat(),
-    ),
+    ...grandGallery(),
+
     // The step down near the end of the Queen's Chamber passage, halved so it can be climbed back
     blockSpanning(PASSAGE, [QUEENS, QUEENS + 0.25], [-6, -5.6], { color: PALETTE.limestoneShade }),
-    // Modern wooden treads over the gallery's last steps, easing the climb onto the Great Step
-    ...gallery.slice(-UP_TO_STEP).map(({ z, top }, index) => {
-      const lift = gallery[gallery.length - UP_TO_STEP - 1].top;
-      const rise = (KINGS - lift) / (UP_TO_STEP + 1);
-      return blockSpanning(at(-1.2, 1.2), [top - 0.05, lift + rise * (index + 1)], z, { color: PALETTE.wood });
-    }),
-
     // The robbers' climb round the plugs, and the landing at the top
     ...Array.from({ length: CAVE_STAIRS.steps }, (_, index) =>
       blockSpanning(

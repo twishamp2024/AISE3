@@ -5,7 +5,7 @@ import { GREAT_PYRAMID } from '@/world/wonders/lore/ancient';
 import { journalText, type Certainty } from '@/world/wonders/lore/lore';
 import { details } from '@/world/wonders/sites/greatPyramid/details';
 import {
-  AX, CLIMBS, HALF, ORIGIN, PLAQUES, reachAt, SPOTS, topOf, VOIDS, cellsIn, type Point,
+  AX, CLIMBS, GALLERY_FOOT, HALF, ORIGIN, PLAQUES, reachAt, SPOTS, topOf, VOIDS, cellsIn, type Point,
 } from '@/world/wonders/sites/greatPyramid/layout';
 import { courses, kingsChamber, madeGood, stairs } from '@/world/wonders/sites/greatPyramid/masonry';
 
@@ -45,7 +45,11 @@ const inside = (x: number, y: number, z: number) => boxAround(x, y, z) !== undef
 
 // The whole body, with the gap the physics keeps round it.
 const RADIUS = PLAYER.radius + PLAYER.skin;
-const AROUND = [[0, 0], [RADIUS, 0], [-RADIUS, 0], [0, RADIUS], [0, -RADIUS]] as const;
+const DIAGONAL = RADIUS * Math.SQRT1_2;
+const AROUND = [
+  [0, 0], [RADIUS, 0], [-RADIUS, 0], [0, RADIUS], [0, -RADIUS],
+  [DIAGONAL, DIAGONAL], [DIAGONAL, -DIAGONAL], [-DIAGONAL, DIAGONAL], [-DIAGONAL, -DIAGONAL],
+] as const;
 
 /** Ground underfoot, and room for the explorer's body above it. */
 function standable(x: number, y: number, z: number): boolean {
@@ -104,7 +108,11 @@ function arrive(from: Node, x: number, z: number): Node | null {
     if (y > from.y + PLAYER.stepHeight) continue;
     // To step up, the physics first lifts the whole body by a full step, then moves it on:
     // there must be room for that over the step, or the explorer is stopped at its foot.
-    if (y > from.y + 0.01 && inside(x, from.y + PLAYER.stepHeight + PLAYER.height + 2 * PLAYER.skin + 0.03, z)) return null;
+    if (y > from.y + 0.01) {
+      // The body is lifted whole, so the room it needs is over all of it, not only its middle
+      const lifted = from.y + PLAYER.stepHeight + PLAYER.height + 2 * PLAYER.skin + 0.03;
+      if (AROUND.some(([dx, dz]) => inside(x + dx, lifted, z + dz))) return null;
+    }
     return nodes.get(nodeKey(x, y, z)) ?? null;
   }
   return null;
@@ -174,27 +182,61 @@ describe('the Great Pyramid, as an explorer meets it', () => {
     }
   }, 60_000);
 
-  it('lets the explorer climb the Grand Gallery from the roof of the passage under its missing floor', () => {
-    const shelf = nearestNode([AX + 0.4, 16, -17.5]);
-    const top = nearestNode(SPOTS['great-step']);
-    expect(shelf && top).toBeTruthy();
-    expect(reachable(shelf!).has(top!)).toBe(true);
+  it('leaves the passage under the gallery\u2019s missing floor open, with nothing over it at head height', () => {
+    for (let z = -21.25; z < -15.5; z += 0.5) {
+      for (let y = GALLERY_FOOT + 2.6; y < 17; y += 0.25) expect(inside(AX, y, z), `at z ${z}, height ${y}`).toBe(false);
+    }
   });
 
-  /** Walking only forward, as people do on a stair, from one point to a distance along the z axis. */
+  /**
+   * Walking only forward, as people do on a stair, from one point to a distance along the z axis,
+   * never stopped and never left straddling two heights of step for long, which makes climbing stumble.
+   */
   const straight = (from: Point, toZ: number) => {
-    let node = nearestNode(from);
-    expect(node, `start ${from}`).toBeTruthy();
-    for (let z = node!.z; z < toZ; z += STEP) {
-      const next = arrive(node!, node!.x, snap(z + STEP));
-      expect(next, `blocked at z ${z.toFixed(2)}, height ${node!.y}`).toBeTruthy();
+    // Keeping to the exact line given, between the points of the grid
+    const near = nearestNode(from);
+    expect(near && standable(from[0], near.y, near.z), `start ${from}`).toBe(true);
+    let node: Node | null = { ...near!, x: from[0] };
+    let straddled = 0;
+    for (let z = node!.z; z < toZ; ) {
+      const here: Node = node!;
+      // Beside a stair that climbs too, such as a ramp's edge, rather than beside something level
+      const straddling = [-1, 1].some((side) => {
+        const beside = (z: number) => floorsAt(here.x + side * (RADIUS - 0.1), z).find((y) => y < here.y + PLAYER.height);
+        const under = beside(here.z);
+        const climbing = under !== undefined && under !== beside(here.z - STEP);
+        return climbing && Math.abs(under - here.y) > 0.05 && Math.abs(under - here.y) <= PLAYER.stepHeight;
+      });
+      straddled = straddling ? straddled + 1 : 0;
+      expect(straddled, `straddling two heights along z ${here.z}, x ${here.x}`).toBeLessThan(4);
+      const next = arrive(here, here.x, snap(z + STEP));
+      expect(next, `blocked at x ${here.x}, z ${z.toFixed(2)}, height ${here.y}`).toBeTruthy();
       node = next;
+      z += STEP;
     }
   };
 
+  it('keeps the corbelled walls of the gallery clear of a climber\u2019s head, right by the west wall', () => {
+    // Room to lift the body a whole step, and some to spare, over every step and the steps either side
+    const needed = PLAYER.stepHeight + PLAYER.height + 0.25;
+    for (let z = -15.375; z < 0.5; z += 0.25) {
+      const line = GALLERY_FOOT + 0.25 * (Math.floor((z + 21.5) / 0.5) + 1);
+      const floor = floorsAt(AX - 1.3, z).find((y) => y <= line + 0.5)!;
+      for (let near = z - 0.5; near <= z + 0.5; near += 0.125) {
+        for (let up = 0.5; up < needed; up += 0.1) {
+          expect(inside(AX - 1.65, floor + up, near), `over z ${z}, ${up.toFixed(1)} up, at z ${near}`).toBe(false);
+        }
+      }
+    }
+  });
+
   it('lets someone walk straight up the gallery, by the wooden stair or the middle, into the King\u2019s Chamber', () => {
-    straight([AX - 1.25, 13.25, -21.2], 0);
+    // Anywhere across the wooden stair\u2019s width, not along one narrow line, even close by the
+    // corbelled west wall, all the way up
+    for (const x of [AX - 1.33, AX - 1.25, AX - 1.1, AX - 0.9]) straight([x, 13.25, -21.2], 0.4);
     straight([AX, 16.25, -15.2], 12.5);
+    // Close by the east handrail, too
+    straight([AX + 0.75, 16.25, -15.2], 0);
   });
 
   it('lets someone walk straight up the Ascending Passage and on into the Queen\u2019s Chamber', () => {
