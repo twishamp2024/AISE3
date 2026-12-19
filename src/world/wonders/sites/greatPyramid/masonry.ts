@@ -34,19 +34,25 @@ export function courses(): Block[] {
 const fillColor = (v: Void, y: number): FacetColor =>
   v.granite ? PALETTE.granite : v.rough ? (y < 0 ? PALETTE.bedrockShade : PALETTE.limestoneShade) : PALETTE.limestone;
 
-/** Courses are a metre deep, so a floor or ceiling between two joints is made good with a slab. */
+/**
+ * Courses are a metre deep, so a floor or ceiling between two joints is made good with a slab.
+ * Where rooms overlap, such as the antechamber and the slots for its portcullises, each stretch
+ * is made good once: two slabs in one place would flicker.
+ */
 export function madeGood(): Block[] {
   const blocks: Block[] = [];
+  const done: { y: Span; rect: { x: Span; z: Span } }[] = [];
+  const slab = (x: Span, y: Span, z: Span, openings: readonly { x: Span; z: Span }[], color: FacetColor) => {
+    const before = done.filter((made) => made.y[0] === y[0] && made.y[1] === y[1]).map((made) => made.rect);
+    blocks.push(...holed(x, y, z, [...openings, ...before], { color }));
+    done.push({ y, rect: { x, z } });
+  };
   for (const v of VOIDS) {
     if (typeof v.floor !== 'number' || v.id === 'kings' || v.id.startsWith('vyse-')) continue;
-    if (!whole(v.floor)) {
-      blocks.push(...holed(v.x, [Math.floor(v.floor), v.floor], v.z, v.floorOpenings ?? [], { color: fillColor(v, v.floor) }));
-    }
+    if (!whole(v.floor)) slab(v.x, [Math.floor(v.floor), v.floor], v.z, v.floorOpenings ?? [], fillColor(v, v.floor));
     const top = topOf(v);
     const ceiling = v.floor + top.height;
-    if (!whole(ceiling)) {
-      blocks.push(...holed(top.rect.x, [ceiling, Math.ceil(ceiling)], top.rect.z, v.ceilingOpenings ?? [], { color: fillColor(v, ceiling) }));
-    }
+    if (!whole(ceiling)) slab(top.rect.x, [ceiling, Math.ceil(ceiling)], top.rect.z, v.ceilingOpenings ?? [], fillColor(v, ceiling));
   }
   return blocks;
 }
@@ -134,7 +140,8 @@ function grandGallery(): Block[] {
 /** The passages' floors, as steps, and the granite plugs that still block the Ascending Passage. */
 export function stairs(): Block[] {
   const ascending = cellsOf(ASCENDING);
-  const plugs = [[0, 2], [2, 4], [4, PLUGGED - 1]].map(([first, last]) => {
+  // Three plugs, end to end with a joint between each
+  const plugs = [[0, 1], [2, 3], [4, PLUGGED - 1]].map(([first, last]) => {
     const z: Span = [ascending[first].z[0] + 0.02, ascending[last].z[1] - (last === PLUGGED - 1 ? 0 : 0.02)];
     return blockSpanning(PASSAGE, [ASCENDING.base, ascending[last].top + 2.75], z, { color: PALETTE.granite, wear: 0.02 });
   });
@@ -193,7 +200,7 @@ export function kingsChamber(): Block[] {
     // Courses of the walls
     ...[1.9, 3.8].flatMap((up) => [
       blockSpanning([x0, x1], [KINGS + up, KINGS + up + 0.03], [z1 - 0.02, z1], { color: PALETTE.graniteShade, solid: false }),
-      blockSpanning([x0, x0 + 0.02], [KINGS + up, KINGS + up + 0.03], [z0, z1], { color: PALETTE.graniteShade, solid: false }),
+      blockSpanning([x0, x0 + 0.02], [KINGS + up, KINGS + up + 0.03], [z0, z1 - 0.02], { color: PALETTE.graniteShade, solid: false }),
     ]),
     // The mouths of the two narrow shafts, north and south, which reach the outside
     blockSpanning([AX - 3.3, AX - 2.9], [KINGS + 0.9, KINGS + 1.3], [z0, z0 + 0.02], { color: PALETTE.ink, solid: false }),

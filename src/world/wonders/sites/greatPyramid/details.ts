@@ -2,7 +2,7 @@ import { PALETTE } from '@/art/palette';
 import { blockSpanning, type Block } from '@/world/shared/Blocks';
 import { gable } from '../../build';
 import {
-  AX, CORRIDOR, COURSES, ENTRANCE, GALLERY_FOOT, HALL, ISLAND, KINGS, KINGS_ROOM, PIT, QUEENS, RELIEVING,
+  AX, CORRIDOR, COURSES, ENTRANCE, GALLERY_FOOT, HALL, ISLAND, KINGS, KINGS_ROOM, PIT, QUEENS, reachAt, RELIEVING,
   RELIEVING_HEIGHT, ROBBERS, UNDER, VOID_FLOOR, VYSE_SHAFT, CHANNEL_STRIPS, type Point, type Span,
 } from './layout';
 
@@ -25,9 +25,10 @@ function approach(): Block[] {
     );
   return [
     ...flight([-1.1, 1.1], -62, 12),
-    blockSpanning([-1.1, 1.1], [0, ROBBERS], [-56, -54.5], { color: PALETTE.limestone, wear: 0.02 }),
+    // Each landing reaches the face, where the course it meets carries on as the floor inside
+    blockSpanning([-1.1, 1.1], [0, ROBBERS], [-56, -reachAt(ROBBERS - 1)], { color: PALETTE.limestone, wear: 0.02 }),
     ...flight(at(-0.9, 0.9), -70, 32),
-    blockSpanning(at(-0.9, 0.9), [0, ENTRANCE], [-54, -51.1], { color: PALETTE.limestone, wear: 0.02 }),
+    blockSpanning(at(-0.9, 0.9), [0, ENTRANCE], [-54, -reachAt(ENTRANCE - 1)], { color: PALETTE.limestone, wear: 0.02 }),
   ];
 }
 
@@ -55,9 +56,12 @@ function underground(): Block[] {
     // A grate over the pit, as there is today, of bars too close to fall between
     ...Array.from({ length: 9 }, (_, index) => {
       const x = PIT.x[0] + 0.1 + index * ((PIT.x[1] - PIT.x[0] - 0.2) / 8);
-      return blockSpanning([x - 0.04, x + 0.04], [UNDER - 0.06, UNDER], [PIT.z[0] - 0.1, PIT.z[1] + 0.1], { color: PALETTE.basalt });
+      return blockSpanning([x - 0.04, x + 0.04], [UNDER - 0.06, UNDER], [PIT.z[0] - 0.04, PIT.z[1] + 0.04], { color: PALETTE.basalt });
     }),
-    ...[PIT.z[0] - 0.1, PIT.z[1] + 0.05].map((z) => blockSpanning([PIT.x[0] - 0.1, PIT.x[1] + 0.1], [UNDER - 0.08, UNDER + 0.02], [z, z + 0.05], { color: PALETTE.basalt })),
+    // The bars' ends rest under the two crossbars, which overhang the pit's edges a little
+    ...([[PIT.z[0] - 0.06, PIT.z[0] + 0.01], [PIT.z[1] - 0.01, PIT.z[1] + 0.06]] as const).map((z) =>
+      blockSpanning([PIT.x[0] - 0.1, PIT.x[1] + 0.1], [UNDER - 0.08, UNDER + 0.02], z, { color: PALETTE.basalt }),
+    ),
     // Loose spoil against the dead end's west wall, leaving room to walk past to the face, and the
     // block worked out of that face: imagined
     { at: [1.125, UNDER, 16.5], size: [0.25, 0.3, 0.8], color: PALETTE.bedrockShade, wear: 0.1 },

@@ -151,6 +151,8 @@ export const CRAWL_RAMP: Flight = { start: 2, toward: -1, base: RELIEVING[0], st
 /** The King's Chamber's own room, inside the granite that lines it. */
 export const KINGS_ROOM = { x: P(-8.6, 1.85), z: [8.3, 13.5] as Span };
 export const KINGS_WALL = 0.5;
+/** The doorway through the King's Chamber's north wall. */
+const KINGS_DOOR: Rect = { x: P(-0.8, 0.8), z: [KINGS_ROOM.z[0] - KINGS_WALL, KINGS_ROOM.z[0]] };
 /** Where Vyse's men blasted up through the relieving chambers. */
 export const VYSE_SHAFT: Rect = { x: P(0.45, 1.85), z: [8.3, 9.7] };
 /** Where Davison's passage opens over the top of the gallery. */
@@ -251,7 +253,11 @@ export const VOIDS: readonly Void[] = [
   ...[[4.2, 4.6], [5.1, 5.5], [5.8, 6.2], [6.5, 6.9]].map(([from, to], index): Void => ({
     id: `slot-${index}`, x: P(-1.5, 1.5), z: [from, to], floor: KINGS, height: 3.75, granite: true,
   })),
-  { id: 'kings-passage', x: PASSAGE, z: [7.0, 8.3], floor: KINGS, height: 2.3 },
+  // Through the King's Chamber's granite north wall, which has its own floor and lintel
+  {
+    id: 'kings-passage', x: PASSAGE, z: [7.0, 8.3], floor: KINGS, height: 2.3,
+    floorOpenings: [KINGS_DOOR], ceilingOpenings: [KINGS_DOOR],
+  },
   {
     id: 'kings', x: [KINGS_ROOM.x[0] - KINGS_WALL, KINGS_ROOM.x[1] + KINGS_WALL],
     z: [KINGS_ROOM.z[0] - KINGS_WALL, KINGS_ROOM.z[1] + KINGS_WALL], floor: GALLERY_TOP, height: 31 - GALLERY_TOP,

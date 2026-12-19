@@ -261,34 +261,41 @@ describe('the Great Pyramid, as an explorer meets it', () => {
   });
 });
 
-describe('the Grand Gallery, as it is drawn', () => {
+describe('the pyramid, as it is drawn', () => {
   it('has no two faces in one plane where they can be seen, which would flicker', () => {
     const drawn = [...courses(), ...madeGood(), ...stairs(), ...kingsChamber(), ...details()]
       .filter((block) => !block.yaw && !block.tilt && !block.sides)
-      .map(boxOf)
-      .filter((b) => b[1] > AX - 1.8 && b[0] < AX + 1.8 && b[5] > -22 && b[4] < 0.5 && b[3] > GALLERY_FOOT - 0.1 && b[2] < 33);
+      .map(boxOf);
+    // Faces grouped by the plane they lie in, facing the same way
+    const planes = new Map<string, Box[]>();
+    for (const box of drawn) {
+      for (let axis = 0; axis < 3; axis++) {
+        for (const side of [0, 1]) {
+          const key = `${axis}${side}${box[axis * 2 + side].toFixed(5)}`;
+          if (!planes.has(key)) planes.set(key, []);
+          planes.get(key)!.push(box);
+        }
+      }
+    }
     const shared: string[] = [];
-    for (let i = 0; i < drawn.length; i++) {
-      for (let j = i + 1; j < drawn.length; j++) {
-        const [a, b] = [drawn[i], drawn[j]];
-        for (let axis = 0; axis < 3; axis++) {
-          for (const side of [0, 1]) {
-            const plane = a[axis * 2 + side];
-            if (Math.abs(plane - b[axis * 2 + side]) > 1e-6) continue;
-            const [u, v] = [0, 1, 2].filter((k) => k !== axis);
-            const lo = [Math.max(a[u * 2], b[u * 2]), Math.max(a[v * 2], b[v * 2])];
-            const hi = [Math.min(a[u * 2 + 1], b[u * 2 + 1]), Math.min(a[v * 2 + 1], b[v * 2 + 1])];
-            if (hi[0] - lo[0] < 0.005 || hi[1] - lo[1] < 0.005) continue;
-            // Seen if any of the shared patch has open space just in front of it
-            for (let p = 0; p < 25; p++) {
-              const point = [0, 0, 0];
-              point[axis] = plane + (side ? 0.01 : -0.01);
-              point[u] = lo[0] + ((hi[0] - lo[0]) * ((p % 5) + 0.5)) / 5;
-              point[v] = lo[1] + ((hi[1] - lo[1]) * (Math.floor(p / 5) + 0.5)) / 5;
-              if (!inside(point[0], point[1], point[2])) {
-                shared.push(`${'xyz'[axis]} = ${plane.toFixed(2)} near ${point.map((n) => n.toFixed(2)).join(', ')}`);
-                break;
-              }
+    for (const [key, boxes] of planes) {
+      const [axis, side] = [Number(key[0]), Number(key[1])];
+      const [u, v] = [0, 1, 2].filter((k) => k !== axis);
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+          const [a, b] = [boxes[i], boxes[j]];
+          const lo = [Math.max(a[u * 2], b[u * 2]), Math.max(a[v * 2], b[v * 2])];
+          const hi = [Math.min(a[u * 2 + 1], b[u * 2 + 1]), Math.min(a[v * 2 + 1], b[v * 2 + 1])];
+          if (hi[0] - lo[0] < 0.005 || hi[1] - lo[1] < 0.005) continue;
+          // Seen if any of the shared patch has open space just in front of it
+          for (let p = 0; p < 25; p++) {
+            const point = [0, 0, 0];
+            point[axis] = a[axis * 2 + side] + (side ? 0.01 : -0.01);
+            point[u] = lo[0] + ((hi[0] - lo[0]) * ((p % 5) + 0.5)) / 5;
+            point[v] = lo[1] + ((hi[1] - lo[1]) * (Math.floor(p / 5) + 0.5)) / 5;
+            if (!inside(point[0], point[1], point[2])) {
+              shared.push(`${'xyz'[axis]} = ${a[axis * 2 + side].toFixed(2)} near ${point.map((n) => n.toFixed(2)).join(', ')}`);
+              break;
             }
           }
         }
