@@ -1,178 +1,157 @@
 import { useMemo } from 'react';
+import { BoxGeometry } from 'three';
+import { merge, paint, place } from '@/art/geometry';
+import { radiantMaterial } from '@/art/materials';
 import { PALETTE } from '@/art/palette';
 import { hashPoint } from '@/art/random';
-import { distanceToRect } from '@/lib/geometry2d';
-import { lerp, smoothstep } from '@/lib/math';
+import { useDisposable } from '@/art/useDisposable';
+import { distanceToRect, type Rect } from '@/lib/geometry2d';
 import { YARD_HEIGHT } from '@/world/iron-district/terrain';
-import { Blocks, blockSpanning, type Block } from '@/world/shared/Blocks';
+import { Blocks, type Block } from '@/world/shared/Blocks';
 import { Grove } from '@/world/shared/Grove';
 import { broadleafGeometry, bushGeometry, grassGeometry, pineGeometry, rockGeometry } from '@/world/shared/plantGeometry';
 import { scatterIn, type ScatterArea } from '@/world/shared/scatter';
+import type { Rect as Area } from '../carve';
 import { Discovery } from '../Discovery';
 import { GREAT_WALL } from '../lore/modern';
+import { Plaque } from '../Plaque';
 import { LANDING, siteHeight, sitePlace, siteSounds, SiteWorld, type SiteSpec } from '../site';
+import { BRICK } from './greatWall/forms';
+import { beacon, fort } from './greatWall/fort';
+import {
+  BARRACKS, BEACON, FORT, groundAt, INDOORS, JOINTS, PLAQUES, RUNS, runPoint, TOWER, VAULTS, WALL, type Point,
+} from './greatWall/layout';
+import { wall } from './greatWall/wall';
 
 /*
- * A Ming section of brick on a mountain ridge, like those north of Beijing:
- * a walkway between parapets, watchtowers along it, and steps up from the
- * slope. At a smaller scale.
+ * A Ming pass on the Great Wall, like Badaling north of Beijing. The factory
+ * lands at the south end of a valley; a pass fort closes it, with a gate
+ * towards home and a gate towards the steppe, and the wall leaves the fort's
+ * northern corners to climb the ridges east and west from tower to tower. To
+ * the east it climbs steeply to a high tower and runs on, unrestored, to a
+ * breach; to the south-west a beacon tower stands alone on a knoll. Every
+ * space you can enter has a plaque saying how much of it is known.
  */
 
 const BASE = YARD_HEIGHT;
-/** The wall runs east to west along the ridge, south of the factory. */
-const LINE = 30;
-const HALF = 3;
-const WALK = 6.5;
-const SEGMENT = 2;
-const SPAN = 74;
-const TOWERS = [-38, 16, 58];
-const STAIRS_TO = -6;
+const toWorld = ([x, y, z]: Point): [number, number, number] => [x, y + BASE, z];
+const box = ({ x, z }: Area): Rect => ({ minX: x[0], maxX: x[1], minZ: z[0], maxZ: z[1] });
 
-/** The crest of the ridge under the wall. */
-const crest = (x: number) => BASE + 3.5 + Math.sin(x * 0.045 + 0.6) * 3.5 + Math.sin(x * 0.11) * 0.6;
-/** The walkway's height: always the same distance above the crest. */
-const walk = (x: number) => crest(x) + WALK;
+/** The road up the valley and through the fort, and the fort's courtyard. */
+const PAVED: Rect[] = [
+  { minX: -3.5, maxX: 3.5, minZ: -6, maxZ: 120 },
+  box(FORT.court),
+];
 
-const landscape = (x: number, z: number) => {
-  if (z <= LINE) return lerp(BASE, crest(x), smoothstep(4, LINE - HALF, z));
-  // Down into a valley beyond the wall, then up again into further mountains.
-  return crest(x) - smoothstep(LINE + HALF, LINE + 26, z) * 12 + smoothstep(LINE + 40, LINE + 70, z) * 26;
-};
+/** The wall's footprint, a rectangle round each stretch, kept clear of trees. */
+const WALL_BANDS: Rect[] = Object.values(RUNS).map((run) => {
+  const ends = [runPoint(run, -1, -WALL.half - 3), runPoint(run, -1, WALL.half + 3), runPoint(run, run.length + 1, -WALL.half - 3), runPoint(run, run.length + 1, WALL.half + 3)];
+  return {
+    minX: Math.min(...ends.map(([x]) => x)), maxX: Math.max(...ends.map(([x]) => x)),
+    minZ: Math.min(...ends.map(([, z]) => z)), maxZ: Math.max(...ends.map(([, z]) => z)),
+  };
+});
 
 const SITE: SiteSpec = {
   atmosphere: {
     sky: { top: '#5a96c6', middle: '#bcd7e2', horizon: '#f1dcc4' },
-    haze: { color: '#d9dfdc', near: 30, far: 180 },
+    haze: { color: '#d9dfdc', near: 50, far: 260 },
     sun: { color: '#ffecd0', intensity: 2.7 },
     ambient: { sky: '#dfe6e6', ground: '#8f9a76', intensity: 2.2 },
   },
-  shelter: (x, y, z) => (TOWERS.some((tower) => Math.abs(x - tower) < 4 && Math.abs(z - LINE) < 4 && y < walk(tower) + 4.5 && y > walk(tower) - 1) ? 0.8 : 0),
-  landscape,
+  shelter: (x, y, z) => {
+    const local = y - BASE;
+    return INDOORS.some(({ rect, y: [y0, y1] }) => distanceToRect(x, z, box(rect)) < 0 && local > y0 && local < y1) ? 0.85 : 0;
+  },
+  landscape: (x, z) => BASE + groundAt(x, z),
   ground: ({ x, y, z, upness }) => {
     const patch = hashPoint(x, y, z, 37);
-    if (upness < 0.74) return PALETTE.cliff;
-    if (distanceToRect(x, z, LANDING) < 1) return PALETTE.path;
+    if (upness < 0.72) return patch > 0 ? PALETTE.cliff : PALETTE.stoneDark;
+    if (distanceToRect(x, z, LANDING) < 1 || PAVED.some((rect) => distanceToRect(x, z, rect) < 0)) return patch > 0.3 ? PALETTE.path : '#b9ad92';
+    if (y > BASE + 14 && patch > 0.2) return '#c58a3e';
     if (patch > 0.55) return PALETTE.grassLight;
     return patch < -0.55 ? PALETTE.grassDeep : PALETTE.grass;
   },
-  radius: 82,
-  size: 210,
-  peaks: { shape: 'peak', count: 30, distance: [100, 170], height: [24, 46], light: PALETTE.andes, shade: PALETTE.andesDeep, cap: PALETTE.cliff },
+  radius: 165,
+  size: 420,
+  ridge: false,
+  peaks: { shape: 'peak', count: 34, distance: [190, 240], height: [40, 70], light: PALETTE.andes, shade: PALETTE.andesDeep, cap: PALETTE.cliff },
   clouds: { light: '#ffffff', shade: '#e6e8ea' },
 };
 
 const height = siteHeight(SITE);
 
-const BRICK = PALETTE.wallBrick;
-const SHADE = PALETTE.wallBrickShade;
-const inTower = (x: number) => TOWERS.some((tower) => Math.abs(x - tower) < 4.5);
+/** Lamps in the dark rooms, glowing without lighting anything. */
+const towerLamps = (Object.values(JOINTS).filter((joint) => joint.kind === 'hollow')).flatMap(({ at: [x, z], floor }): Point[] => [
+  [x - 3.2, floor + TOWER.storey - 0.5, z + 3.2], [x + 3.2, floor + TOWER.storey - 0.5, z + 3.2], [x, floor + TOWER.storey - 0.5, z],
+]);
+const LAMPS: Point[] = [
+  ...towerLamps,
+  ...VAULTS.map((vault): Point => [(vault.x[0] + vault.x[1]) / 2, 2.6, vault.z[1] - 0.3]),
+  [-2, 3.8, 33.5], [2, 3.8, 66.5],
+  [(BARRACKS.rect.x[0] + BARRACKS.rect.x[1]) / 2, 2.6, BARRACKS.rect.z[0] + 0.6],
+  [-5.2, FORT.top + 2.8, 33.5], [5.2, FORT.top + 2.8, 66.5],
+];
 
-function wall(): Block[] {
-  const blocks: Block[] = [];
-  for (let x0 = -SPAN; x0 < SPAN; x0 += SEGMENT) {
-    const x1 = x0 + SEGMENT;
-    const mid = x0 + SEGMENT / 2;
-    const top = walk(mid);
-    const ground = Math.min(height(x0, LINE - HALF), height(x1, LINE - HALF), height(x0, LINE + HALF), height(x1, LINE + HALF)) - 1;
-    const index = Math.round((x0 + SPAN) / SEGMENT);
-    blocks.push(blockSpanning([x0, x1], [ground, top], [LINE - HALF, LINE + HALF], { color: index % 2 ? BRICK : SHADE, wear: 0.04 }));
-    if (inTower(mid)) continue;
-    // A low parapet facing home, crenellations facing the steppe, and a gap where the stairs come up.
-    if (Math.abs(mid - STAIRS_TO) > 1.2) blocks.push(blockSpanning([x0, x1], [top, top + 1], [LINE - HALF, LINE - HALF + 0.5], { color: SHADE }));
-    blocks.push(blockSpanning([x0, x1], [top, top + (index % 2 ? 1.6 : 0.9)], [LINE + HALF - 0.5, LINE + HALF], { color: SHADE }));
-  }
-  return blocks;
+const GLOWS: { at: Point; intensity: number; distance: number }[] = [
+  { at: [JOINTS.east1.at[0], JOINTS.east1.floor + 2.6, JOINTS.east1.at[1]], intensity: 7, distance: 9 },
+  { at: [JOINTS.east2.at[0], JOINTS.east2.floor + 2.6, JOINTS.east2.at[1]], intensity: 7, distance: 9 },
+  { at: [JOINTS.west1.at[0], JOINTS.west1.floor + 2.6, JOINTS.west1.at[1]], intensity: 7, distance: 9 },
+  { at: [-6.5, 2.4, 65], intensity: 6, distance: 9 },
+  { at: [6.5, 2.4, 65], intensity: 6, distance: 9 },
+  { at: [-7, 2.5, 50], intensity: 5, distance: 8 },
+];
+
+function Lamps() {
+  const geometry = useDisposable(() => merge(LAMPS.map((point) => place(paint(new BoxGeometry(0.2, 0.16, 0.2), PALETTE.lamp, 0), { at: toWorld(point) }))));
+  return <mesh geometry={geometry} material={radiantMaterial} />;
 }
 
-/** A watchtower, hollow, with arches where the walkway runs through and windows north and south. */
-function tower(x: number): Block[] {
-  const floor = walk(x);
-  const roof = floor + 4.2;
-  const half = 4.5;
-  const wallT = 0.7;
-  const blocks: Block[] = [
-    blockSpanning([x - half, x + half], [floor - 0.05, floor], [LINE - half, LINE + half], { color: SHADE }),
-    blockSpanning([x - half, x + half], [crest(x) - 1, floor - 0.05], [LINE - half, LINE + half], { color: BRICK }),
-    blockSpanning([x - half, x + half], [roof, roof + 0.6], [LINE - half, LINE + half], { color: SHADE }),
-  ];
-  for (const side of [-1, 1]) {
-    // North and south walls with a window each
-    const z0 = LINE + side * half - (side > 0 ? wallT : 0);
-    const z1 = z0 + wallT;
-    blocks.push(
-      blockSpanning([x - half, x - 0.7], [floor, roof], [z0, z1], { color: BRICK }),
-      blockSpanning([x + 0.7, x + half], [floor, roof], [z0, z1], { color: BRICK }),
-      blockSpanning([x - 0.7, x + 0.7], [floor, floor + 1.2], [z0, z1], { color: BRICK }),
-      blockSpanning([x - 0.7, x + 0.7], [floor + 2.6, roof], [z0, z1], { color: BRICK }),
-    );
-    // East and west walls with an arch for the walkway
-    const x0 = x + side * half - (side > 0 ? wallT : 0);
-    const x1 = x0 + wallT;
-    blocks.push(
-      blockSpanning([x0, x1], [floor, roof], [LINE - half, LINE - 1.3], { color: BRICK }),
-      blockSpanning([x0, x1], [floor, roof], [LINE + 1.3, LINE + half], { color: BRICK }),
-      blockSpanning([x0, x1], [floor + 2.8, roof], [LINE - 1.3, LINE + 1.3], { color: BRICK }),
-    );
-  }
-  // Crenellations round the roof
-  for (let i = -2; i <= 2; i++) {
-    for (const side of [-1, 1]) {
-      blocks.push(
-        blockSpanning([x + i * 1.8 - 0.45, x + i * 1.8 + 0.45], [roof + 0.6, roof + 1.4], [LINE + side * half - 0.3, LINE + side * half + 0.3], { color: SHADE, solid: false }),
-        blockSpanning([x + side * half - 0.3, x + side * half + 0.3], [roof + 0.6, roof + 1.4], [LINE + i * 1.8 - 0.45, LINE + i * 1.8 + 0.45], { color: SHADE, solid: false }),
-      );
-    }
-  }
-  return blocks;
-}
+const placedAt = (blocks: Block[]) => blocks.map((block): Block => ({ ...block, at: [block.at[0], block.at[1] + BASE, block.at[2]] }));
 
-/** Steps up the north face of the wall, from the slope to the gap in the parapet. */
-function climb(): Block[] {
-  const top = walk(STAIRS_TO);
-  const run = 0.5;
-  const z = LINE - HALF - 1.1;
-  let start = height(STAIRS_TO - 14, z);
-  const steps = Math.ceil((top - start) / 0.36);
-  const from = STAIRS_TO + 1 - steps * run;
-  start = height(from, z);
-  const rise = (top - start) / steps;
-  return Array.from({ length: steps }, (_, index) => {
-    const x0 = from + index * run;
-    const below = Math.min(start, height(x0, z - 1.1), height(x0 + run, z - 1.1)) - 1;
-    return blockSpanning([x0, x0 + run], [below, start + (index + 1) * rise], [z - 1.1, z + 1.1], { color: index % 2 ? BRICK : SHADE });
-  }).concat([blockSpanning([STAIRS_TO + 1 - 0.01, STAIRS_TO + 1.6], [start, top], [z - 1.1, LINE - HALF], { color: SHADE })]);
-}
-
+/** Where trees may grow: on the slopes, clear of the road, the fort, the wall and the beacon. */
 const AREA: ScatterArea = {
   height,
-  within: { x: 0, z: 10, radius: 78 },
-  floors: [LANDING, { minX: -SPAN - 2, maxX: SPAN + 2, minZ: LINE - HALF - 3, maxZ: LINE + HALF + 1 }],
-  clear: [],
+  within: { x: 0, z: 40, radius: 160 },
+  floors: [
+    LANDING,
+    { minX: -8, maxX: 8, minZ: -8, maxZ: 120 },
+    { minX: -26, maxX: 26, minZ: 26, maxZ: 74 },
+    ...WALL_BANDS,
+  ],
+  clear: [{ x: BEACON.at[0], z: BEACON.at[1], radius: 10 }],
 };
 
-function Badaling() {
+function GreatWall() {
   const growth = useMemo(
     () => ({
-      pines: scatterIn(AREA, { seed: 11, count: 40, spacing: 5, scale: [0.8, 1.4] }),
-      autumn: scatterIn(AREA, { seed: 12, count: 34, spacing: 4, scale: [0.6, 1] }),
-      bushes: scatterIn(AREA, { seed: 13, count: 60, spacing: 2.5, scale: [0.5, 1] }),
-      grass: scatterIn(AREA, { seed: 14, count: 240, spacing: 0.9, scale: [0.8, 1.4] }),
-      rocks: scatterIn(AREA, { seed: 15, count: 24, spacing: 4, scale: [0.5, 1.2] }),
+      pines: scatterIn(AREA, { seed: 11, count: 150, spacing: 5, scale: [0.8, 1.4], maxSlope: 1 }),
+      autumn: scatterIn(AREA, { seed: 12, count: 120, spacing: 4, scale: [0.6, 1], maxSlope: 1 }),
+      bushes: scatterIn(AREA, { seed: 13, count: 160, spacing: 2.5, scale: [0.5, 1], maxSlope: 1 }),
+      grass: scatterIn({ ...AREA, within: { x: 0, z: 30, radius: 70 } }, { seed: 14, count: 280, spacing: 0.9, scale: [0.8, 1.4] }),
+      rocks: scatterIn(AREA, { seed: 15, count: 60, spacing: 4, scale: [0.5, 1.2], maxSlope: 1.4 }),
     }),
     [],
   );
-  const blocks = useMemo(() => [...wall(), ...climb()], []);
-  const towers = useMemo(() => TOWERS.flatMap(tower), []);
+  const built = useMemo(() => ({ wall: placedAt(wall()), fort: placedAt(fort()), beacon: placedAt(beacon()) }), []);
   return (
     <SiteWorld site={SITE} height={height}>
-      <Blocks blocks={blocks} />
-      <Blocks blocks={towers} />
+      <Blocks blocks={built.wall} />
+      <Blocks blocks={built.fort} />
+      <Blocks blocks={built.beacon} />
+      <Lamps />
+      {GLOWS.map(({ at, intensity, distance }) => (
+        <pointLight key={at.join()} color={PALETTE.lamp} intensity={intensity} distance={distance} decay={2} position={toWorld(at)} />
+      ))}
+      {PLAQUES.map(({ space, at, yaw }) => (
+        <Plaque key={space} lore={GREAT_WALL} space={space} position={toWorld(at)} yaw={yaw} mount="post" />
+      ))}
       <Grove geometry={() => pineGeometry(PALETTE.pineLight, PALETTE.pine)} items={growth.pines} solid="pine" />
       <Grove geometry={() => broadleafGeometry('#e3a248', '#c0662f')} items={growth.autumn} solid="broadleaf" />
       <Grove geometry={() => bushGeometry(PALETTE.leafLight, PALETTE.grassDeep)} items={growth.bushes} />
       <Grove geometry={() => grassGeometry(PALETTE.grassLight)} items={growth.grass} castShadow={false} />
       <Grove geometry={() => rockGeometry(PALETTE.moss, PALETTE.cliff, PALETTE.stoneDark)} items={growth.rocks} solid="rock" />
-      <Discovery lore={GREAT_WALL} position={[STAIRS_TO - 20, height(STAIRS_TO - 20, 18), 18]} yaw={Math.PI} stone={BRICK} />
+      <Discovery lore={GREAT_WALL} position={toWorld([-6, 0, 8])} yaw={Math.PI} stone={BRICK} />
     </SiteWorld>
   );
 }
@@ -188,4 +167,4 @@ const SOUNDS = siteSounds(height, {
   outdoors: 'grass',
 });
 
-export default sitePlace(Badaling, height, SOUNDS);
+export default sitePlace(GreatWall, height, SOUNDS);
