@@ -23,6 +23,12 @@ the browser you play in, and nowhere else.
 If the game is blank or very slow, turn on hardware acceleration in your browser's
 settings, then restart the browser.
 
+**On a Windows laptop with two graphics chips**, the browser may run on the weaker
+built-in one, and busy places such as inside the Great Pyramid can then lag. Open
+**Settings → System → Display → Graphics**, choose your browser, set it to
+**High performance** and restart the browser. To check, open `chrome://gpu` in
+Chrome: the renderer should name your dedicated graphics card, such as NVIDIA.
+
 ### Run it on your own computer
 
 You only need this to play without the website or to change the game. It takes a few
